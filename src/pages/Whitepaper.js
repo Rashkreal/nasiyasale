@@ -299,7 +299,7 @@ export default function Whitepaper() {
           <h2><Map size={20} className="wp-icon" /> 8. {lm("Yo'l xaritasi")}</h2>
           <p>{lm("Quyidagilar rejalashtirilgan yo'nalishlar, kafolat emas:")}</p>
           <ul className="wp-list">
-            <li><strong>{lm("Taklif va likvidlik bloklarini yakunlash va bajarish.")}</strong> {lm("Taqsimotni belgilash, bloklarni Arbitrum One'da qo'yish va tranzaksiya havolalarini shu yerda e'lon qilish.")}</li>
+            <li><strong>{lm("Likvidlik bloklarini bajarish.")}</strong> {lm("Likvidlik bloklarini Arbitrum One'da qo'yish va tranzaksiya havolalarini shu yerda e'lon qilish.")}</li>
             <li><strong>{lm("Mustaqil xavfsizlik auditi.")}</strong> {lm("Murakkabroq kontraktlar (NasiyaSale va Vault) keng ommaviy ishga tushirishdan oldin professional tashqi auditdan o'tishi rejalashtirilgan.")}</li>
             <li><strong>{lm("Islom moliyasi ekspertizasi.")}</strong> {lm("Foizsiz savdo modeli bo'yicha malakali islom moliyasi olimi yoki kengashidan rasmiy ekspertiza va, berilsa, sertifikat olish.")}</li>
             <li><strong>{lm("Markazsizlashtirishni davom ettirish.")}</strong> {lm("DUR ko'proq qo'llarda bo'lishi uchun uni vaqt o'tishi bilan yanada keng tarqatish.")}</li>
