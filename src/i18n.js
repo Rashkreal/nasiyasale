@@ -6,6 +6,8 @@ export const translations = {
     network: "Arbitrum One",
     // ── Vault ──────────────────────────────────────────────────
     vaultTitle: "Vault",
+    vaultInfo: "Tokenlar ochilish vaqtigacha qulflanadi va faqat belgilangan yechish manziliga chiqadi.",
+    vaultWithdrawalAddr: "(yechish manzili)",
     vaultOwnerPanel: "Owner paneli faol",
     vaultRefresh: "Yangilash",
     vaultActiveLocks: "Faol locklar",
@@ -482,6 +484,8 @@ export const translations = {
     network: "Arbitrum One",
     // ── Vault ──────────────────────────────────────────────────
     vaultTitle: "Vault",
+    vaultInfo: "Токенлар очилиш вақтигача қулфланади ва фақат белгиланган ечиш манзилига чиқади.",
+    vaultWithdrawalAddr: "(ечиш манзили)",
     vaultOwnerPanel: "Owner панели фаол",
     vaultRefresh: "Янгилаш",
     vaultActiveLocks: "Фаол локлар",
@@ -938,6 +942,8 @@ export const translations = {
     network: "ОП Мейннет",
     // ── Vault ──────────────────────────────────────────────────
     vaultTitle: "Vault",
+    vaultInfo: "Токены заблокированы до даты разблокировки и выводятся только на заданный адрес.",
+    vaultWithdrawalAddr: "(адрес вывода)",
     vaultOwnerPanel: "Панель владельца активна",
     vaultRefresh: "Обновить",
     vaultActiveLocks: "Активные локи",
@@ -1394,6 +1400,8 @@ export const translations = {
     network: "Arbitrum One",
     // ── Vault ──────────────────────────────────────────────────
     vaultTitle: "Vault",
+    vaultInfo: "Tokens stay locked until the unlock time and can only go to a fixed withdrawal address.",
+    vaultWithdrawalAddr: "(withdrawal address)",
     vaultOwnerPanel: "Owner panel active",
     vaultRefresh: "Refresh",
     vaultActiveLocks: "Active locks",

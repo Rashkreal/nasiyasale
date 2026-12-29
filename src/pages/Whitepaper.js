@@ -205,11 +205,11 @@ export default function Whitepaper() {
           <ul className="wp-list">
             <li><strong>No airdrop or free distribution.</strong> Anyone who wants DUR buys it on the open Uniswap market.</li>
             <li><strong>Price grows only through trading.</strong> There is no artificial price mechanism.</li>
-            <li>99% of supply (99,000,000 DUR) is locked in the Vault — 95,000,000 DUR in three non-cancellable streams (15,000,000 DUR vesting between years 2 and 3, 30,000,000 DUR between years 3 and 5, and 50,000,000 DUR between years 5 and 10) plus a 4,000,000 DUR fixed-term lock — verifiable on-chain (see Security &amp; Locks).</li>
+            <li>95% of supply (95,000,000 DUR) is locked in the Vault in three non-cancellable streams (15,000,000 DUR vesting between years 2 and 3, 30,000,000 DUR between years 3 and 5, and 50,000,000 DUR between years 5 and 10) — verifiable on-chain (see Security &amp; Locks).</li>
           </ul>
           <div className="wp-note">
-            Confirmed breakdown: 99% locked in the Vault (see Security &amp; Locks for the
-            on-chain transactions), with the remaining 1,000,000 DUR (1%) covering liquidity
+            Confirmed breakdown: 95% locked in the Vault (see Security &amp; Locks for the
+            on-chain transactions), with the remaining 5,000,000 DUR (5%) not locked, including liquidity
             seeding and free float.
           </div>
         </div>
@@ -281,7 +281,7 @@ export default function Whitepaper() {
           </p>
 
           <div className="wp-note">
-            <strong>Status:</strong> Four supply locks totalling 99,000,000 DUR (99% of supply) have
+            <strong>Status:</strong> Three streaming locks totalling 95,000,000 DUR (95% of supply) are active. A fourth, 4,000,000 DUR fixed-term lock has ended. All four have
             been executed on Arbitrum One and are listed below with their transaction links.
             As remaining small amounts of DUR accumulate, they too are locked for longer or
             shorter terms, and each new lock is appended here once executed.
@@ -299,9 +299,8 @@ export default function Whitepaper() {
           <h3>7.2 Executed locks</h3>
           <ul className="wp-list">
             <li>
-              <strong>4,000,000 DUR (4% of total supply) — fixed-term lock until 3 September 2026.</strong>{' '}
-              A shorter rolling lock on near-term reserves; on unlock it can be withdrawn or
-              re-locked.{' '}
+              <strong>4,000,000 DUR (4% of total supply) — fixed-term lock, ended 3 September 2026.</strong>{' '}
+              It was withdrawn from the Vault on 28 December 2026 and is no longer locked.{' '}
               <a className="wp-addr" href="https://arbiscan.io/tx/0x0581fc02e1ba98a855ef202359ddf6f6ff71b15c706539e975d79fb5e9c97db8" target="_blank" rel="noreferrer">
                 Deposit transaction <ExternalLink size={12} />
               </a>

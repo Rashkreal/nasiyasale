@@ -305,7 +305,7 @@ export default function Layout({ children }) {
         {/* More menu */}
         <button className="bottom-nav-item" onClick={() => setMobileMenuOpen(true)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
           <Menu size={20} color="var(--text-muted)" />
-          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>В·В·В·</span>
+          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Menu</span>
         </button>
       </nav>
     </div>

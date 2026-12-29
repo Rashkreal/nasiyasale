@@ -121,7 +121,7 @@ export default function Dashboard() {
           { to: '/listings', icon: List, title: t('dashListingsT'), desc: t('dashListingsD'), color: 'var(--warning)' },
           { to: '/approved', icon: CheckCircle, title: t('dashApprovedT'), desc: t('dashApprovedD'), color: 'var(--dur-color)' },
         ].map(({ to, icon: Icon, title, desc, color }) => (
-          <Link key={to} to={to} style={{ textDecoration: 'none' }}>
+          <Link key={to} to={to} style={{ textDecoration: 'none', color: 'var(--text-primary)' }}>
             <div className="card" style={{ cursor: 'pointer', display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
               <div style={{
                 width: 44, height: 44, borderRadius: '12px',
