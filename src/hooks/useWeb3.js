@@ -14,6 +14,13 @@ import toast from 'react-hot-toast';
 const Web3Context = createContext(null);
 
 const ALL_TOKENS = ['DUR', 'USDC', 'WBTC', 'WETH'];
+
+// "Barcha approve'larni bekor qilish" tekshiradigan kontraktlar
+const REVOKE_SPENDERS = [
+  { name: 'CreditSale', address: CONTRACT_ADDRESS },
+  { name: 'ListingMarket', address: '0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e' },
+  { name: 'Vault', address: '0x334ABa8643C7B7C97d5CeF5b73991e2af7D43462' },
+];
 const emptyBals = () => Object.fromEntries(ALL_TOKENS.map((k) => [k, '0']));
 
 const WC_PROJECT_ID = '931c40a15bee2387d84ff99b93520df7';
@@ -460,17 +467,17 @@ export function Web3Provider({ children }) {
     if (!account || !signer) throw new Error('Avval walletni ulang');
     const roProvider = signer.provider;
     const toRevoke = [];
-    for (const tokenKey of ALL_TOKENS) {
-      try {
-        const tokenAddr = TOKEN_ADDRESSES[tokenKey];
+    for (const spender of REVOKE_SPENDERS) {
+      for (const tokenKey of ALL_TOKENS) {
         const roToken = new ethers.Contract(
-          tokenAddr,
+          TOKEN_ADDRESSES[tokenKey],
           ['function allowance(address,address) view returns (uint256)'],
           roProvider
         );
-        const allowance = await roToken.allowance(account, CONTRACT_ADDRESS);
-        if (allowance > 0n) toRevoke.push(tokenKey);
-      } catch (_) {}
+        // O'qib bo'lmasa xato chiqadi: "approve yo'q" deb noto'g'ri aytmaslik uchun
+        const allowance = await roToken.allowance(account, spender.address);
+        if (allowance > 0n) toRevoke.push({ tokenKey, spender });
+      }
     }
     if (toRevoke.length === 0) {
       return { total: 0, revoked: 0, message: 'no_approvals' };
@@ -478,22 +485,23 @@ export function Web3Provider({ children }) {
     const total = toRevoke.length;
     let done = 0, revoked = 0;
     const failed = [];
-    for (const tokenKey of toRevoke) {
+    for (const { tokenKey, spender } of toRevoke) {
       if (actionAbortRef.current) break;
+      const label = `${tokenKey} (${spender.name})`;
       try {
-        if (typeof onProgress === 'function') onProgress(done, total, tokenKey);
+        if (typeof onProgress === 'function') onProgress(done, total, label);
         const tokenWithSigner = tokens[tokenKey];
         openWalletForRequest();
         const tx = await withTimeout(
-          tokenWithSigner.connect(signer).approve(CONTRACT_ADDRESS, 0),
+          tokenWithSigner.connect(signer).approve(spender.address, 0),
           90000,
-          `${tokenKey} cancel window did not open`
+          `${label} cancel window did not open`
         );
-        await withTimeout(tx.wait(), 90000, `${tokenKey} cancel not confirmed`);
+        await withTimeout(tx.wait(), 90000, `${label} cancel not confirmed`);
         revoked++;
       } catch (e) {
-        failed.push(tokenKey);
-        console.error('revoke error:', tokenKey, e);
+        failed.push(label);
+        console.error('revoke error:', label, e);
       }
       done++;
     }
