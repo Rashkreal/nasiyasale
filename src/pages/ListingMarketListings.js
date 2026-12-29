@@ -442,7 +442,7 @@ export default function ListingMarketListings() {
         <button
           className={`card ${tab === 'listings' ? 'card-selected' : ''}`}
           onClick={() => setTab('listings')}
-          style={{ textAlign: 'left', cursor: 'pointer', border: tab === 'listings' ? '1px solid var(--accent)' : undefined }}
+          style={{ textAlign: 'left', cursor: 'pointer', color: 'var(--text-primary)', border: tab === 'listings' ? '1px solid var(--accent)' : undefined }}
         >
           <Tag size={20} color="var(--accent-bright)" />
           <div style={{ fontWeight: 600, marginTop: 8 }}>{lm("Sotuv e'lonlari")}</div>
@@ -451,7 +451,7 @@ export default function ListingMarketListings() {
         <button
           className={`card ${tab === 'offers' ? 'card-selected' : ''}`}
           onClick={() => setTab('offers')}
-          style={{ textAlign: 'left', cursor: 'pointer', border: tab === 'offers' ? '1px solid var(--accent)' : undefined }}
+          style={{ textAlign: 'left', cursor: 'pointer', color: 'var(--text-primary)', border: tab === 'offers' ? '1px solid var(--accent)' : undefined }}
         >
           <ShoppingCart size={20} color="var(--accent-bright)" />
           <div style={{ fontWeight: 600, marginTop: 8 }}>{lm("Xarid takliflari")}</div>

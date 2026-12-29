@@ -377,7 +377,7 @@ export default function ListingMarket() {
         <button
           className={`card ${mode === 'sell' ? 'card-selected' : ''}`}
           onClick={() => setMode('sell')}
-          style={{ textAlign: 'left', cursor: 'pointer', border: mode === 'sell' ? '1px solid var(--accent)' : undefined }}
+          style={{ textAlign: 'left', cursor: 'pointer', color: 'var(--text-primary)', border: mode === 'sell' ? '1px solid var(--accent)' : undefined }}
         >
           <Tag size={20} color="var(--accent-bright)" />
           <div style={{ fontWeight: 600, marginTop: 8 }}>{lm("WBTC sotish")}</div>
@@ -386,7 +386,7 @@ export default function ListingMarket() {
         <button
           className={`card ${mode === 'buy' ? 'card-selected' : ''}`}
           onClick={() => setMode('buy')}
-          style={{ textAlign: 'left', cursor: 'pointer', border: mode === 'buy' ? '1px solid var(--accent)' : undefined }}
+          style={{ textAlign: 'left', cursor: 'pointer', color: 'var(--text-primary)', border: mode === 'buy' ? '1px solid var(--accent)' : undefined }}
         >
           <ShoppingCart size={20} color="var(--accent-bright)" />
           <div style={{ fontWeight: 600, marginTop: 8 }}>{lm("WBTC sotib olish taklifi")}</div>
