@@ -22,8 +22,6 @@ const CREDITSALE_ADDRESS = "0x61a011ca9a21Ec4073fA7E20448cbec86958B182";
 const VAULT_ADDRESS      = "0x334ABa8643C7B7C97d5CeF5b73991e2af7D43462";
 
 const TOTAL_SUPPLY  = 100_000_000;
-// 95M Vault'da qulflangan (stream). 4M muddatli lock 28.12.2026 da yechildi.
-const CIRCULATING_SUPPLY = 5_000_000;
 
 const Q192 = BigInt(2) ** BigInt(192);
 
@@ -88,7 +86,6 @@ function AddrChip({ addr, label, isToken }) {
 function TokenCard({ symbol, color, price, loading, t }) {
   const priceUSD  = price || 0;
   const totalMcap = TOTAL_SUPPLY * priceUSD;
-  const circMcap = CIRCULATING_SUPPLY * priceUSD;
 
   return (
     <div style={{
@@ -125,11 +122,6 @@ function TokenCard({ symbol, color, price, loading, t }) {
           <div className="stat-label">{t("tokenTotalSupply")}</div>
           <div className="stat-value" style={{ fontSize: 20 }}>{fmtNum(TOTAL_SUPPLY, 0)}</div>
           <div className="stat-sub">{symbol} · fixed</div>
-        </div>
-        <div className="stat-card" style={{ padding: 14 }}>
-          <div className="stat-label">Circulating Market Cap</div>
-          <div className="stat-value" style={{ fontSize: 18 }}>{loading ? "..." : fmtUSD(circMcap)}</div>
-          <div className="stat-sub">5M unlocked · 95M locked</div>
         </div>
         <div className="stat-card" style={{ padding: 14 }}>
           <div className="stat-label">FDV (fully diluted)</div>
@@ -198,13 +190,11 @@ export default function Tokenomics() {
           </div>
           <div style={{ flex: 1, minWidth: 240, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
             Total DUR supply is <strong>100,000,000</strong> — fixed and cannot be increased.
-            Distribution is confirmed: <strong>95% locked in the Vault</strong>, 5% not locked.
+            Distribution is confirmed: <strong>95% locked in the Vault</strong>.
             <div style={{ marginTop: 10 }}>
               <div>• <strong>50M (50%)</strong> — stream, vests from year 5 to year 10</div>
               <div>• <strong>30M (30%)</strong> — stream, vests from year 3 to year 5</div>
               <div>• <strong>15M (15%)</strong> — stream, vests from year 2 to year 3</div>
-              <div>• <strong>4M (4%)</strong> — fixed-term lock ended in September 2026; withdrawn on 28 December 2026</div>
-              <div>• <strong>1M (1%)</strong> — liquidity and free circulation</div>
             </div>
             <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-muted)' }}>
               Each lock's on-chain transaction link is listed in the Whitepaper's

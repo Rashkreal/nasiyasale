@@ -209,8 +209,7 @@ export default function Whitepaper() {
           </ul>
           <div className="wp-note">
             Confirmed breakdown: 95% locked in the Vault (see Security &amp; Locks for the
-            on-chain transactions), with the remaining 5,000,000 DUR (5%) not locked, including liquidity
-            seeding and free float.
+            on-chain transactions).
           </div>
         </div>
 
@@ -281,8 +280,7 @@ export default function Whitepaper() {
           </p>
 
           <div className="wp-note">
-            <strong>Status:</strong> Three streaming locks totalling 95,000,000 DUR (95% of supply) are active. A fourth, 4,000,000 DUR fixed-term lock has ended. All four have
-            been executed on Arbitrum One and are listed below with their transaction links.
+            <strong>Status:</strong> Three streaming locks totalling 95,000,000 DUR (95% of supply) are active. All three have been executed on Arbitrum One and are listed below with their transaction links.
             As remaining small amounts of DUR accumulate, they too are locked for longer or
             shorter terms, and each new lock is appended here once executed.
           </div>
@@ -298,13 +296,6 @@ export default function Whitepaper() {
 
           <h3>7.2 Executed locks</h3>
           <ul className="wp-list">
-            <li>
-              <strong>4,000,000 DUR (4% of total supply) — fixed-term lock, ended 3 September 2026.</strong>{' '}
-              It was withdrawn from the Vault on 28 December 2026 and is no longer locked.{' '}
-              <a className="wp-addr" href="https://arbiscan.io/tx/0x0581fc02e1ba98a855ef202359ddf6f6ff71b15c706539e975d79fb5e9c97db8" target="_blank" rel="noreferrer">
-                Deposit transaction <ExternalLink size={12} />
-              </a>
-            </li>
             <li>
               <strong>15,000,000 DUR (15% of total supply) — streaming lock with a 2-year cliff.</strong>{' '}
               Nothing unlocks before 3 July 2028; the locked amount then vests linearly until
