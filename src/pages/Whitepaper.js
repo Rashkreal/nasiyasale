@@ -1,4 +1,6 @@
 import React from 'react';
+import { useLang } from '../hooks/useLang';
+import { lm } from '../i18nLM';
 import { FileText, Lock, Coins, Shield, Map, AlertTriangle, ExternalLink, BarChart3 } from 'lucide-react';
 
 // ─── Ma'lumotlar (Arbitrum One, zanjirdan tasdiqlangan) ──────────────────────
@@ -71,6 +73,7 @@ const wpStyles = `
 `;
 
 export default function Whitepaper() {
+  useLang(); // til almashganda qayta chizish
   return (
     <>
       <style>{wpStyles}</style>
@@ -79,97 +82,77 @@ export default function Whitepaper() {
         <div className="wp-hero">
           <FileText size={40} className="wp-icon" style={{ margin: "0 auto" }} />
           <h1>NasiyaSale Whitepaper</h1>
-          <div className="wp-sub">Version 1.0 · 2026 · Arbitrum One</div>
+          <div className="wp-sub">{lm("Versiya 1.0")} · 2026 · Arbitrum One</div>
         </div>
 
         {/* 1. Introduction */}
         <div className="wp-section">
-          <h2><FileText size={20} className="wp-icon" /> 1. Introduction</h2>
+          <h2><FileText size={20} className="wp-icon" /> 1. {lm("Kirish")}</h2>
           <p>
-            NasiyaSale is a decentralized platform for buying and selling the DUR token on a
-            deferred-payment ("nasiya") basis. All trades are executed through autonomous smart
-            contracts on Arbitrum One, with no intermediary, custodian, or administrator
-            controlling user funds.
+            {lm("NasiyaSale — DUR tokenini nasiyaga (to'lovni keyinga qoldirib) sotib olish va sotish uchun markazlashmagan platforma. Barcha bitimlar Arbitrum One'dagi avtonom smart-kontraktlar orqali bajariladi, foydalanuvchi mablag'ini boshqaradigan vositachi, saqlovchi yoki administrator yo'q.")}
           </p>
           <p>
-            The project is inspired by the principle of interest-free (riba-free) trade. Instead of
-            lending money at interest, NasiyaSale lets people transact with one another through
-            deferred-payment sales — a structure rooted in traditional commerce and in Islamic
-            finance principles. The goal is twofold: to bring local installment-based trade (common
-            in Uzbekistan and the region) onto a transparent blockchain, and to demonstrate that
-            cryptocurrency can be used in a way that aligns with interest-free commercial principles.
+            {lm("Loyiha foizsiz (ribosiz) savdo tamoyilidan ilhomlangan. NasiyaSale pulni foizga qarz berish o'rniga odamlarga nasiya savdo orqali bitim qilish imkonini beradi — bu an'anaviy tijorat va islom moliyasi tamoyillariga asoslangan tuzilma. Maqsad ikkita: O'zbekiston va mintaqada keng tarqalgan bo'lib to'lash savdosini shaffof blokcheynga olib chiqish va kriptovalyutadan foizsiz tijorat tamoyillariga mos tarzda foydalanish mumkinligini ko'rsatish.")}
           </p>
           <div className="wp-note">
-            <strong>Note on compliance:</strong> NasiyaSale is <em>designed to align</em> with
-            interest-free trade principles. It has <strong>not</strong> yet received formal
-            certification from an Islamic finance scholar or Sharia board. Such certification is
-            planned (see Roadmap). Until then, no claim of formal Sharia compliance is made.
+            <strong>{lm("Muvofiqlik haqida eslatma:")}</strong> {lm("NasiyaSale foizsiz savdo tamoyillariga mos bo'lishi uchun ishlab chiqilgan. U hali islom moliyasi olimi yoki Shariat kengashining rasmiy sertifikatini olmagan. Bunday sertifikat rejalashtirilgan (Yo'l xaritasiga qarang). Ungacha rasmiy Shariatga muvofiqlik da'vo qilinmaydi.")}
           </div>
         </div>
 
         {/* 2. The Problem */}
         <div className="wp-section">
-          <h2><AlertTriangle size={20} className="wp-icon" /> 2. The Problem</h2>
+          <h2><AlertTriangle size={20} className="wp-icon" /> 2. {lm("Muammo")}</h2>
           <p>
-            Conventional lending relies on interest (riba), which a significant part of the world —
-            and the global Muslim community in particular — considers impermissible. People who wish
-            to avoid interest have limited options for credit-based commerce, especially on-chain.
+            {lm("Odatiy kreditlash foizga (ribo) tayanadi, dunyoning katta qismi, xususan musulmonlar jamoasi buni joiz emas deb hisoblaydi. Foizdan qochmoqchi bo'lganlarda, ayniqsa blokcheynda, nasiya savdo uchun imkoniyat kam.")}
           </p>
           <p>
-            At the same time, traditional installment trade in regions like Uzbekistan happens
-            informally, based on personal trust, with no transparent record and no protection if one
-            side fails to pay.
+            {lm("Shu bilan birga O'zbekiston kabi mintaqalarda an'anaviy bo'lib to'lash savdosi norasmiy, shaxsiy ishonchga asoslanib olib boriladi: shaffof yozuv yo'q va bir tomon to'lamasa himoya yo'q.")}
           </p>
           <p>
-            NasiyaSale addresses both: it provides a transparent, rule-based, interest-free way to
-            trade on credit, where the terms are enforced by code rather than by a middleman.
+            {lm("NasiyaSale ikkala muammoni hal qiladi: nasiyaga savdo qilishning shaffof, qoidaga asoslangan, foizsiz yo'lini beradi, shartlarni esa vositachi emas, kod ta'minlaydi.")}
           </p>
         </div>
 
         {/* 3. How it works */}
         <div className="wp-section">
-          <h2><Coins size={20} className="wp-icon" /> 3. How NasiyaSale Works</h2>
+          <h2><Coins size={20} className="wp-icon" /> 3. {lm("NasiyaSale qanday ishlaydi")}</h2>
           <p>
-            NasiyaSale facilitates deferred-payment sales of the DUR token. A seller offers DUR; a
-            buyer agrees to receive it now and pay later, under terms enforced by the smart contract.
-            Only DUR is traded on the platform; other tokens are used solely as collateral or payment.
+            {lm("NasiyaSale DUR tokenini nasiyaga sotishni ta'minlaydi. Sotuvchi DUR taklif qiladi; xaridor uni hozir olib, keyin to'lashga rozi bo'ladi, shartlarni smart-kontrakt ta'minlaydi. Platformada faqat DUR savdo qilinadi; boshqa tokenlar faqat garov yoki to'lov sifatida ishlatiladi.")}
           </p>
 
-          <h3>3.1 Listing types</h3>
+          <h3>{lm("3.1 E'lon turlari")}</h3>
           <table className="wp-table">
-            <thead><tr><th>Type</th><th>Creator</th><th>Collateral</th></tr></thead>
+            <thead><tr><th>{lm("Turi")}</th><th>{lm("Kim joylaydi")}</th><th>{lm("Garov")}</th></tr></thead>
             <tbody>
-              <tr><td>Seller – Collateral</td><td>Seller (provides DUR)</td><td>Buyer provides</td></tr>
-              <tr><td>Buyer – Collateral</td><td>Buyer (provides collateral)</td><td>At listing time</td></tr>
-              <tr><td>Seller – No Collateral</td><td>Seller (provides DUR)</td><td>None (requires BL)</td></tr>
-              <tr><td>Buyer – No Collateral</td><td>Buyer</td><td>None (requires BL)</td></tr>
+              <tr><td>{lm("Sotuvchi – garovli")}</td><td>{lm("Sotuvchi (DUR beradi)")}</td><td>{lm("Xaridor beradi")}</td></tr>
+              <tr><td>{lm("Xaridor – garovli")}</td><td>{lm("Xaridor (garov beradi)")}</td><td>{lm("E'lon joylaganda")}</td></tr>
+              <tr><td>{lm("Sotuvchi – garovsiz")}</td><td>{lm("Sotuvchi (DUR beradi)")}</td><td>{lm("Yo'q (BL kerak)")}</td></tr>
+              <tr><td>{lm("Xaridor – garovsiz")}</td><td>{lm("Xaridor")}</td><td>{lm("Yo'q (BL kerak)")}</td></tr>
             </tbody>
           </table>
 
-          <h3>3.2 Business Level (BL) — a trust system</h3>
+          <h3>{lm("3.2 Business Level (BL) — ishonch tizimi")}</h3>
           <p>
-            Because no-collateral trades carry more risk, the contract tracks a Business Level (BL)
-            for each address — an on-chain reputation earned by completing trades honestly:
+            {lm("Garovsiz bitimlarda xavf kattaroq, shuning uchun kontrakt har bir manzil uchun Business Level (BL) hisoblaydi — bu bitimlarni halol yakunlash orqali blokcheynda to'planadigan obro':")}
           </p>
           <ul className="wp-list">
-            <li>A collateralized deal paid in full: BL increases by (DUR amount ÷ 10)</li>
-            <li>A no-collateral deal paid in full: BL increases by the full DUR amount</li>
-            <li>A deal left unpaid: BL resets to 0</li>
-            <li>To create a no-collateral listing: BL must be at least 10× the listing's DUR amount</li>
+            <li>{lm("Garovli bitim to'liq to'lansa: BL (DUR miqdori ÷ 10) ga oshadi")}</li>
+            <li>{lm("Garovsiz bitim to'liq to'lansa: BL DUR miqdorining to'liq hajmiga oshadi")}</li>
+            <li>{lm("Bitim to'lanmay qolsa: o'sha sotuvchidagi BL 0 ga tushadi")}</li>
+            <li>{lm("Garovsiz e'lon joylash uchun: BL e'londagi DUR miqdoridan kamida 10 barobar katta bo'lishi kerak")}</li>
           </ul>
-          <p>Trust is built gradually, on-chain, and is lost immediately if obligations are not met.</p>
+          <p>{lm("Ishonch blokcheynda asta-sekin to'planadi va majburiyat bajarilmasa darhol yo'qoladi.")}</p>
 
-          <h3>3.3 Collateral system</h3>
+          <h3>{lm("3.3 Garov tizimi")}</h3>
           <ul className="wp-list">
-            <li>Accepted collateral: WBTC and WETH</li>
-            <li>Collateral prices are read from Chainlink and snapshotted at listing time to protect against flash-loan manipulation</li>
-            <li>Payments are made in USDC directly to the seller — the contract never custodies payment</li>
+            <li>{lm("Qabul qilinadigan garov: WBTC va WETH")}</li>
+            <li>{lm("Garov narxlari Chainlink'dan olinadi va flash-loan manipulyatsiyasidan himoya uchun e'lon joylangan paytda qayd etiladi")}</li>
+            <li>{lm("To'lov USDC'da to'g'ridan-to'g'ri sotuvchiga o'tadi — kontrakt to'lovni hech qachon o'zida saqlamaydi")}</li>
           </ul>
 
-          <h3>3.4 Autonomy</h3>
+          <h3>{lm("3.4 Avtonomlik")}</h3>
           <p>
-            The NasiyaSale contract is autonomous. It has no admin or owner function that can seize
-            funds, alter balances, or change the rules after deployment.
+            {lm("NasiyaSale kontrakti avtonom. Unda joylangandan keyin mablag'ni olib qo'yadigan, balanslarni o'zgartiradigan yoki qoidalarni almashtiradigan admin yoki egasi funksiyasi yo'q.")}
           </p>
           <a className="wp-addr" href={addrUrl(CREDITSALE_ADDR)} target="_blank" rel="noreferrer">
             {short(CREDITSALE_ADDR)} <ExternalLink size={12} />
@@ -178,56 +161,55 @@ export default function Whitepaper() {
 
         {/* 4. DUR Token */}
         <div className="wp-section">
-          <h2><Coins size={20} className="wp-icon" /> 4. The DUR Token</h2>
-          <p>DUR (Durvodik) is the single asset traded on NasiyaSale. Its contract is intentionally minimal.</p>
+          <h2><Coins size={20} className="wp-icon" /> 4. {lm("DUR tokeni")}</h2>
+          <p>{lm("DUR (Durvodik) — NasiyaSale'da savdo qilinadigan yagona aktiv. Uning kontrakti ataylab juda sodda.")}
+          </p>
           <ul className="wp-list">
-            <li>Address: <a className="wp-addr" href={addrUrl(DUR_ADDRESS)} target="_blank" rel="noreferrer">{short(DUR_ADDRESS)} <ExternalLink size={12} /></a></li>
-            <li>Standard: OpenZeppelin ERC-20 (unmodified)</li>
-            <li>Total supply: 100,000,000 DUR (fixed)</li>
-            <li>Price: approximately $0.01 (live Uniswap V4 market price)</li>
+            <li>{lm("Manzil:")} <a className="wp-addr" href={addrUrl(DUR_ADDRESS)} target="_blank" rel="noreferrer">{short(DUR_ADDRESS)} <ExternalLink size={12} /></a></li>
+            <li>{lm("Standart: OpenZeppelin ERC-20 (o'zgartirilmagan)")}</li>
+            <li>{lm("Umumiy miqdor: 100 000 000 DUR (qat'iy)")}</li>
+            <li>{lm("Narx: taxminan $0.01 (Uniswap V4'dagi jonli bozor narxi)")}</li>
           </ul>
-          <p>The verified on-chain source is a standard OpenZeppelin ERC-20 with a one-time mint in the constructor. There is:</p>
+          <p>{lm("Blokcheyndagi tasdiqlangan kod — konstruktorda bir marta chiqarilgan standart OpenZeppelin ERC-20. Unda:")}</p>
           <ul className="wp-list">
-            <li><strong>No mint function</strong> after deployment — supply is permanently fixed</li>
-            <li><strong>No owner / no admin</strong> — the contract has no privileged roles</li>
-            <li><strong>No pause, blacklist, or transfer tax</strong> — no mechanism that could block selling</li>
+            <li><strong>{lm("Mint funksiyasi yo'q")}</strong> {lm("— joylangandan keyin miqdor butunlay qat'iy")}</li>
+            <li><strong>{lm("Egasi / admin yo'q")}</strong> {lm("— kontraktda imtiyozli rollar yo'q")}</li>
+            <li><strong>{lm("Pauza, qora ro'yxat yoki o'tkazma solig'i yo'q")}</strong> {lm("— sotishni to'sadigan mexanizm yo'q")}</li>
           </ul>
           <p>
-            Because all transfer logic is the unmodified OpenZeppelin standard, the token is
-            technically incapable of behaving as a honeypot.
+            {lm("O'tkazma mantig'i to'liq o'zgartirilmagan OpenZeppelin standarti bo'lgani uchun token texnik jihatdan honeypot (sotib bo'lmaydigan tuzoq) bo'la olmaydi.")}
           </p>
         </div>
 
         {/* 5. Tokenomics */}
         <div className="wp-section">
-          <h2><BarChart3 size={20} className="wp-icon" /> 5. Tokenomics</h2>
-          <p>Total DUR supply: <strong>100,000,000</strong> (fixed, no further minting possible).</p>
+          <h2><BarChart3 size={20} className="wp-icon" /> 5. {lm("Tokenomika")}</h2>
+          <p>{lm("DUR umumiy miqdori: 100 000 000 (qat'iy, qo'shimcha chiqarib bo'lmaydi).")}
+          </p>
           <ul className="wp-list">
-            <li><strong>No airdrop or free distribution.</strong> Anyone who wants DUR buys it on the open Uniswap market.</li>
-            <li><strong>Price grows only through trading.</strong> There is no artificial price mechanism.</li>
-            <li>95% of supply (95,000,000 DUR) is locked in the Vault in three non-cancellable streams (15,000,000 DUR vesting between years 2 and 3, 30,000,000 DUR between years 3 and 5, and 50,000,000 DUR between years 5 and 10) — verifiable on-chain (see Security &amp; Locks).</li>
+            <li><strong>{lm("Airdrop yoki bepul tarqatish yo'q.")}</strong> {lm("DUR olmoqchi bo'lgan har kim uni ochiq Uniswap bozoridan sotib oladi.")}</li>
+            <li><strong>{lm("Narx faqat savdo orqali o'sadi.")}</strong> {lm("Sun'iy narx mexanizmi yo'q.")}</li>
+            <li>{lm("Umumiy miqdorning 95% (95 000 000 DUR) Vault'da bekor qilib bo'lmaydigan uchta oqimda bloklangan (15 000 000 DUR 2–3-yillar oralig'ida, 30 000 000 DUR 3–5-yillar oralig'ida va 50 000 000 DUR 5–10-yillar oralig'ida ochiladi) — blokcheynda tekshirish mumkin (Xavfsizlik va bloklar bo'limiga qarang).")}
+          </li>
           </ul>
           <div className="wp-note">
-            Confirmed breakdown: 95% locked in the Vault (see Security &amp; Locks for the
-            on-chain transactions).
+            {lm("Tasdiqlangan taqsimot: 95% Vault'da bloklangan (blokcheyndagi tranzaksiyalar uchun Xavfsizlik va bloklar bo'limiga qarang).")}
           </div>
         </div>
 
         {/* 6. Liquidity Strategy */}
         <div className="wp-section">
-          <h2><BarChart3 size={20} className="wp-icon" /> 6. Liquidity Strategy</h2>
+          <h2><BarChart3 size={20} className="wp-icon" /> 6. {lm("Likvidlik strategiyasi")}</h2>
           <p>
-            DUR/USDC liquidity is seeded gradually using concentrated Uniswap V4 positions.
-            Liquidity is added range by range; each range spans a price doubling and is split
-            into 10 segments; each segment moves the price a few percent, such that a roughly $100 trade shifts the price by about 1%.
+            {lm("DUR/USDC likvidligi jamlangan Uniswap V4 pozitsiyalari orqali asta-sekin kiritiladi. Likvidlik diapazonma-diapazon qo'shiladi; har bir diapazon narxning ikki barobar oshishini qamraydi va 10 segmentga bo'linadi; har bir segment narxni bir necha foizga siljitadi, taxminan $100 lik bitim narxni 1% atrofida o'zgartiradi.")}
           </p>
           <ul className="wp-list">
-            <li>Each range is filled with approximately <strong>7,000 USDC</strong> (the first range ~7,400).</li>
-            <li>As the price rises, the DUR placed in each successive range roughly <strong>halves</strong>, because the same USDC buys less DUR at a higher price.</li>
-            <li>The goal is orderly, gradual price discovery — no sudden spikes or dumps.</li>
+            <li>{lm("Har bir diapazon taxminan 7 000 USDC bilan to'ldiriladi (birinchisi ~7 400).")}</li>
+            <li>{lm("Narx o'sgani sari har keyingi diapazonga qo'yiladigan DUR taxminan ikki barobar kamayadi, chunki yuqori narxda o'sha USDC'ga kamroq DUR keladi.")}</li>
+            <li>{lm("Maqsad — narxning tartibli, asta-sekin shakllanishi, keskin sakrash yoki qulashsiz.")}</li>
           </ul>
           <table className="wp-table">
-            <thead><tr><th>Range</th><th>Price band</th><th>DUR (~)</th><th>USDC (~)</th><th>Status</th></tr></thead>
+            <thead><tr><th>{lm("Diapazon")}</th><th>{lm("Narx oralig'i")}</th><th>DUR (~)</th><th>USDC (~)</th><th>{lm("Holat")}</th></tr></thead>
             <tbody>
               {liquidityRanges.map((r) => (
                 <tr key={r.n}>
@@ -241,7 +223,7 @@ export default function Whitepaper() {
                       : r.kind === "projected" ? { color: "var(--text-muted, #4a5568)", background: "rgba(120,130,150,0.1)", borderColor: "var(--border, #2a3040)" }
                       : {}
                     }>
-                      {r.kind === "seeding" ? "Seeding" : r.kind === "planned" ? "Planned" : "Projected"}
+                      {r.kind === "seeding" ? lm("Kiritilmoqda") : r.kind === "planned" ? lm("Rejalashtirilgan") : lm("Proyeksiya")}
                     </span>
                   </td>
                 </tr>
@@ -249,79 +231,64 @@ export default function Whitepaper() {
             </tbody>
           </table>
           <p>
-            <strong>Live status:</strong> seeding of range 1 has begun — the first tranche is a live
-            concentrated DUR/USDC position in the 0.3% Uniswap V4 pool at the $0.01 price level.
-            Further tranches will extend it across the full range.{' '}
+            <strong>{lm("Joriy holat:")}</strong> {lm("1-diapazonni to'ldirish boshlandi — birinchi qism $0.01 narx darajasida 0.3% li Uniswap V4 pulidagi ishlab turgan jamlangan DUR/USDC pozitsiyasi. Keyingi qismlar uni butun diapazonga kengaytiradi.")}
+          {' '}
             <a className="wp-addr" href="https://arbiscan.io/token/0xd88F38F930b7952f2DB2432Cb002E7abbF3dD869?a=184527" target="_blank" rel="noreferrer">
-              Position #184527 <ExternalLink size={12} />
+              {lm("Pozitsiya")} #184527 <ExternalLink size={12} />
             </a>
           </p>
           <p>
-            Ranges 1–5 are the concrete seeding plan; ranges 6–10 are a projection of the same
-            rule (price doubling, ~7,000 USDC per range, DUR halving). Through range 10 this seeds
-            roughly <strong>946,500 DUR</strong> (~0.95% of total supply) paired with about
-            <strong> 70,400 USDC</strong>, carrying the price from $0.01 toward ~$10.
+            {lm("1–5-diapazonlar aniq kiritish rejasi; 6–10-diapazonlar shu qoidaning proyeksiyasi (narx ikki barobar oshadi, har diapazonga ~7 000 USDC, DUR ikki barobar kamayadi). 10-diapazongacha taxminan 946 500 DUR (umumiy miqdorning ~0.95%) va 70 400 USDC atrofida kiritiladi, narx $0.01 dan ~$10 ga qarab boradi.")}
           </p>
           <div className="wp-note">
-            This seeding is a bootstrap mechanism, not a permanent price control. The cycle can
-            continue into further ranges, but each new range needs progressively less DUR. Planned
-            seeding stops once organic, community-supplied liquidity is deep enough for the open
-            market to set the DUR price on its own.
+            {lm("Bu kiritish boshlang'ich turtki mexanizmi, narxni doimiy boshqarish emas. Sikl keyingi diapazonlarda davom etishi mumkin, lekin har yangi diapazonga tobora kamroq DUR kerak bo'ladi. Jamoa kiritayotgan organik likvidlik ochiq bozor DUR narxini o'zi belgilashiga yetarli darajada chuqurlashgach, rejali kiritish to'xtaydi.")}
           </div>
         </div>
 
         {/* 7. Security & Locks */}
         <div className="wp-section">
-          <h2><Shield size={20} className="wp-icon" /> 7. Security &amp; Locks</h2>
+          <h2><Shield size={20} className="wp-icon" /> 7. {lm("Xavfsizlik va bloklar")}</h2>
           <p>
-            NasiyaSale uses a dedicated Vault contract to lock tokens and liquidity for fixed terms,
-            reducing supply concentration and demonstrating long-term commitment. Any lock placed in
-            the Vault is publicly verifiable on Arbitrum One.
+            {lm("NasiyaSale token va likvidlikni belgilangan muddatga bloklash uchun alohida Vault kontraktidan foydalanadi; bu taklifning to'planib qolishini kamaytiradi va uzoq muddatli majburiyatni ko'rsatadi. Vault'dagi har qanday blokni Arbitrum One'da ochiq tekshirish mumkin.")}
           </p>
 
           <div className="wp-note">
-            <strong>Status:</strong> Three streaming locks totalling 95,000,000 DUR (95% of supply) are active. All three have been executed on Arbitrum One and are listed below with their transaction links.
-            As remaining small amounts of DUR accumulate, they too are locked for longer or
-            shorter terms, and each new lock is appended here once executed.
+            <strong>{lm("Holat")}:</strong> {lm("Jami 95 000 000 DUR (umumiy miqdorning 95%) bo'lgan uchta oqimli blok faol. Uchalasi Arbitrum One'da bajarilgan va quyida tranzaksiya havolalari bilan berilgan. Qolgan kichik DUR miqdorlari to'plangani sari ular ham uzoqroq yoki qisqaroq muddatga bloklanadi, har bir yangi blok bajarilgach shu yerga qo'shiladi.")}
           </div>
 
-          <h3>7.1 The Vault contract</h3>
+          <h3>{lm("7.1 Vault kontrakti")}</h3>
           <ul className="wp-list">
-            <li>Address: <a className="wp-addr" href={addrUrl(VAULT_ADDR)} target="_blank" rel="noreferrer">{short(VAULT_ADDR)} <ExternalLink size={12} /></a></li>
-            <li>Streaming locks release linearly over time and cannot be cancelled once created. An optional cliff lets a lock release nothing until a chosen start date, then vest linearly to its end date.</li>
-            <li>Fixed-term locks hold tokens until a chosen unlock time, after which they can be withdrawn.</li>
-            <li>An emergency-withdraw path exists only 48 hours after a lock's unlock time.</li>
-            <li>Lock status is publicly visible on the Vault page of this site.</li>
+            <li>{lm("Manzil:")} <a className="wp-addr" href={addrUrl(VAULT_ADDR)} target="_blank" rel="noreferrer">{short(VAULT_ADDR)} <ExternalLink size={12} /></a></li>
+            <li>{lm("Oqimli bloklar vaqt o'tishi bilan bir tekis ochiladi va yaratilgach bekor qilib bo'lmaydi. Ixtiyoriy cliff bilan blok tanlangan boshlanish sanasigacha hech narsa ochmaydi, keyin tugash sanasigacha bir tekis ochiladi.")}</li>
+            <li>{lm("Muddatli bloklar tokenlarni tanlangan ochilish vaqtigacha ushlab turadi, keyin ularni yechib olish mumkin.")}</li>
+            <li>{lm("Favqulodda yechib olish yo'li faqat blok ochilish vaqtidan 48 soat o'tgach ishlaydi.")}</li>
+            <li>{lm("Bloklar holati saytning Vault sahifasida ochiq ko'rinadi.")}</li>
           </ul>
 
-          <h3>7.2 Executed locks</h3>
+          <h3>{lm("7.2 Bajarilgan bloklar")}</h3>
           <ul className="wp-list">
             <li>
-              <strong>15,000,000 DUR (15% of total supply) — streaming lock with a 2-year cliff.</strong>{' '}
-              Nothing unlocks before 3 July 2028; the locked amount then vests linearly until
-              3 July 2029 — ending exactly when the 30M lock's cliff opens, extending the
-              continuous release schedule one step earlier.{' '}
+              <strong>{lm("15 000 000 DUR (umumiy miqdorning 15%) — 2 yillik cliff bilan oqimli blok.")}</strong>{' '}
+              {lm("2028-yil 3-iyulgacha hech narsa ochilmaydi; keyin bloklangan miqdor 2029-yil 3-iyulgacha bir tekis ochiladi — aynan 30M blokining cliff'i ochiladigan paytda tugab, uzluksiz ochilish jadvalini bir qadam oldinga uzaytiradi.")}
+          {' '}
               <a className="wp-addr" href="https://arbiscan.io/tx/0x792897db1db0b9627d77fd4565329b5ba98e05350993d3948a5da88ddee88410" target="_blank" rel="noreferrer">
-                Deposit transaction <ExternalLink size={12} />
+                {lm("Depozit tranzaksiyasi")} <ExternalLink size={12} />
               </a>
             </li>
             <li>
-              <strong>30,000,000 DUR (30% of total supply) — streaming lock with a 3-year cliff.</strong>{' '}
-              Nothing unlocks before 2 July 2029; the locked amount then vests linearly until
-              2 July 2031 — ending exactly when the 50M lock's cliff opens, so the two locks form
-              one continuous, gradually decreasing release schedule.{' '}
+              <strong>{lm("30 000 000 DUR (umumiy miqdorning 30%) — 3 yillik cliff bilan oqimli blok.")}</strong>{' '}
+              {lm("2029-yil 2-iyulgacha hech narsa ochilmaydi; keyin bloklangan miqdor 2031-yil 2-iyulgacha bir tekis ochiladi — aynan 50M blokining cliff'i ochiladigan paytda tugaydi, shunda ikki blok uzluksiz, asta kamayuvchi ochilish jadvalini hosil qiladi.")}
+          {' '}
               <a className="wp-addr" href="https://arbiscan.io/tx/0x458fcc0e61186a3d66e1b23ccbdb5b576065864400e98655580c4c4508b5f229" target="_blank" rel="noreferrer">
-                Deposit transaction <ExternalLink size={12} />
+                {lm("Depozit tranzaksiyasi")} <ExternalLink size={12} />
               </a>
             </li>
             <li>
-              <strong>50,000,000 DUR (50% of total supply) — streaming lock with a 5-year cliff.</strong>{' '}
-              Nothing unlocks before 2 July 2031; the locked amount then vests linearly until
-              30 June 2036. The stream cannot be cancelled, and even the emergency path only opens
-              48 hours after the end date — the tokens are provably out of circulation for the
-              full term.{' '}
+              <strong>{lm("50 000 000 DUR (umumiy miqdorning 50%) — 5 yillik cliff bilan oqimli blok.")}</strong>{' '}
+              {lm("2031-yil 2-iyulgacha hech narsa ochilmaydi; keyin bloklangan miqdor 2036-yil 30-iyungacha bir tekis ochiladi. Oqimni bekor qilib bo'lmaydi, favqulodda yo'l ham faqat tugash sanasidan 48 soat o'tgach ochiladi — tokenlar butun muddat davomida muomaladan tashqarida ekanini isbotlash mumkin.")}
+          {' '}
               <a className="wp-addr" href="https://arbiscan.io/tx/0xa3c81c00229dbd1eed74447218c32c052286fde65b50dfbaabd1b8deef0d0339" target="_blank" rel="noreferrer">
-                Deposit transaction <ExternalLink size={12} />
+                {lm("Depozit tranzaksiyasi")} <ExternalLink size={12} />
               </a>
             </li>
           </ul>
@@ -329,26 +296,26 @@ export default function Whitepaper() {
 
         {/* 8. Roadmap */}
         <div className="wp-section">
-          <h2><Map size={20} className="wp-icon" /> 8. Roadmap</h2>
-          <p>The following are planned directions, not guarantees:</p>
+          <h2><Map size={20} className="wp-icon" /> 8. {lm("Yo'l xaritasi")}</h2>
+          <p>{lm("Quyidagilar rejalashtirilgan yo'nalishlar, kafolat emas:")}</p>
           <ul className="wp-list">
-            <li><strong>Finalize and execute supply &amp; liquidity locks.</strong> Set the supply breakdown, place the locks on Arbitrum One, and publish their transaction links here.</li>
-            <li><strong>Independent security audit.</strong> The more complex contracts (NasiyaSale and Vault) are intended to undergo professional third-party audit before any wider public launch.</li>
-            <li><strong>Islamic finance review.</strong> Seek formal review and, if granted, certification from a qualified Islamic finance scholar or board regarding the interest-free trade model.</li>
-            <li><strong>Continued decentralization.</strong> Further distribute DUR over time so that supply is held more widely.</li>
+            <li><strong>{lm("Taklif va likvidlik bloklarini yakunlash va bajarish.")}</strong> {lm("Taqsimotni belgilash, bloklarni Arbitrum One'da qo'yish va tranzaksiya havolalarini shu yerda e'lon qilish.")}</li>
+            <li><strong>{lm("Mustaqil xavfsizlik auditi.")}</strong> {lm("Murakkabroq kontraktlar (NasiyaSale va Vault) keng ommaviy ishga tushirishdan oldin professional tashqi auditdan o'tishi rejalashtirilgan.")}</li>
+            <li><strong>{lm("Islom moliyasi ekspertizasi.")}</strong> {lm("Foizsiz savdo modeli bo'yicha malakali islom moliyasi olimi yoki kengashidan rasmiy ekspertiza va, berilsa, sertifikat olish.")}</li>
+            <li><strong>{lm("Markazsizlashtirishni davom ettirish.")}</strong> {lm("DUR ko'proq qo'llarda bo'lishi uchun uni vaqt o'tishi bilan yanada keng tarqatish.")}</li>
           </ul>
         </div>
 
         {/* 9. Disclaimer */}
         <div className="wp-section">
-          <h2><AlertTriangle size={20} className="wp-icon" /> 9. Disclaimer</h2>
+          <h2><AlertTriangle size={20} className="wp-icon" /> 9. {lm("Ogohlantirish")}</h2>
           <div className="wp-disclaimer">
             <ul style={{ paddingLeft: 18, margin: 0 }}>
-              <li>This document is informational and does not constitute financial, legal, or religious advice.</li>
-              <li>DUR has no guaranteed value. Its price is determined entirely by the open market and may go down as well as up.</li>
-              <li>The smart contracts have not yet been independently audited at the time of writing. Users interact with them at their own risk.</li>
-              <li>NasiyaSale is not yet certified as Sharia-compliant; such review is planned but not complete.</li>
-              <li>Cryptocurrency regulations vary by country. Users are responsible for complying with the laws of their own jurisdiction.</li>
+              <li>{lm("Bu hujjat ma'lumot uchun, moliyaviy, huquqiy yoki diniy maslahat emas.")}</li>
+              <li>{lm("DUR qiymati kafolatlanmagan. Narxini to'liq ochiq bozor belgilaydi, u oshishi ham, tushishi ham mumkin.")}</li>
+              <li>{lm("Yozilayotgan paytda smart-kontraktlar hali mustaqil auditdan o'tmagan. Foydalanuvchilar ular bilan o'z xavfi ostida ishlaydi.")}</li>
+              <li>{lm("NasiyaSale hali Shariatga muvofiq deb sertifikatlanmagan; bunday ekspertiza rejalashtirilgan, lekin tugallanmagan.")}</li>
+              <li>{lm("Kriptovalyuta qoidalari davlatga qarab farq qiladi. Foydalanuvchilar o'z yurisdiksiyasi qonunlariga rioya qilishga o'zlari javobgar.")}</li>
             </ul>
           </div>
         </div>
