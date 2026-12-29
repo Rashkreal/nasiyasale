@@ -1,3 +1,5 @@
+import { useLang } from '../hooks/useLang';
+import { lm } from '../i18nLM';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
 import toast from 'react-hot-toast';
@@ -124,7 +126,7 @@ const DEX_INTERFACE = new ethers.Interface(DEX_ABI);
 function translateContractError(e, decimalsForBalanceErr = TOKEN_DECIMALS.USDC) {
   const rawMsg = (e?.reason || e?.shortMessage || e?.message || '').toLowerCase();
   if (rawMsg.includes('rejected') || rawMsg.includes('denied') || rawMsg.includes('user denied')) {
-    return 'Rad etildi';
+    return lm("Rad etildi");
   }
   const candidates = [e?.data, e?.error?.data, e?.info?.error?.data, e?.error?.error?.data];
   for (const data of candidates) {
@@ -134,18 +136,18 @@ function translateContractError(e, decimalsForBalanceErr = TOKEN_DECIMALS.USDC) 
       if (parsed?.name === 'ERC20InsufficientBalance') {
         const balance = ethers.formatUnits(parsed.args.balance, decimalsForBalanceErr);
         const needed = ethers.formatUnits(parsed.args.needed, decimalsForBalanceErr);
-        return `Token yetarli emas — sizda ${balance}, kerak ${needed}`;
+        return lm("Token yetarli emas — sizda {0}, kerak {1}", balance, needed);
       }
       if (parsed?.name === 'ERC20InsufficientAllowance') {
-        return "Ruxsat yetarli emas — qayta urinib ko'ring";
+        return lm("Ruxsat yetarli emas — qayta urinib ko'ring");
       }
-      if (parsed?.name) return ERROR_MESSAGES[parsed.name] || `Kontrakt xatosi: ${parsed.name}`;
+      if (parsed?.name) return ERROR_MESSAGES[parsed.name] ? lm(ERROR_MESSAGES[parsed.name]) : lm("Kontrakt xatosi: {0}", parsed.name);
     } catch { /* keyingisini sinaymiz */ }
   }
   for (const [name, msg] of Object.entries(ERROR_MESSAGES)) {
-    if (rawMsg.includes(name.toLowerCase())) return msg;
+    if (rawMsg.includes(name.toLowerCase())) return lm(msg);
   }
-  return e?.reason || e?.shortMessage || "Noma'lum xatolik yuz berdi — birozdan keyin qayta urinib ko'ring";
+  return e?.reason || e?.shortMessage || lm("Noma'lum xatolik yuz berdi — birozdan keyin qayta urinib ko'ring");
 }
 
 const RPC        = 'https://rpc.ankr.com/arbitrum/e531710028d0852baae1e1de9993017d4025b2d30d21d0ac5f812150724416b5';
@@ -164,11 +166,11 @@ async function getReadProvider() {
 function withWalletTimeout(promise, ms, message) {
   return Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(message || "Wallet javob bermadi")), ms)),
+    new Promise((_, reject) => setTimeout(() => reject(new Error(message || lm("Wallet javob bermadi"))), ms)),
   ]);
 }
 function withProgressToast(promise, toastId, stages) {
-  const timers = stages.map(([ms, msg]) => setTimeout(() => toast.loading(msg, { id: toastId }), ms));
+  const timers = stages.map(([ms, msg]) => setTimeout(() => toast.loading(lm(msg), { id: toastId }), ms));
   return promise.finally(() => timers.forEach(clearTimeout));
 }
 const WALLET_STAGES = [
@@ -186,7 +188,7 @@ async function ensureDexApproval(tokenKey, signer, account, amountRaw, openWalle
   const allowance = await token.allowance(account, DEX_ADDRESS);
   if (allowance >= amountRaw) return true;
 
-  const tid = toast.loading(`${tokenKey} uchun ruxsat so'ralmoqda...`);
+  const tid = toast.loading(lm("{0} uchun ruxsat so'ralmoqda...", tokenKey));
   try {
     const mult = loadApproveMultiplier();
     const approveAmount = mult === 'max' ? ethers.MaxUint256 : amountRaw * BigInt(mult);
@@ -194,10 +196,10 @@ async function ensureDexApproval(tokenKey, signer, account, amountRaw, openWalle
     const tx = await withWalletTimeout(
       token.approve(DEX_ADDRESS, approveAmount),
       90000,
-      `${tokenKey} approval oynasi chiqmadi yoki wallet javob bermadi`
+      lm("{0} approval oynasi chiqmadi yoki wallet javob bermadi", tokenKey)
     );
-    await withWalletTimeout(tx.wait(), 90000, `${tokenKey} approval tasdiqlanmadi`);
-    toast.success(`${tokenKey} ruxsat berildi! Endi tugmani yana bosing.`, { id: tid });
+    await withWalletTimeout(tx.wait(), 90000, lm("{0} approval tasdiqlanmadi", tokenKey));
+    toast.success(lm("{0} ruxsat berildi! Endi tugmani yana bosing.", tokenKey), { id: tid });
     return false;
   } catch (e) {
     console.error('approval error:', e);
@@ -228,7 +230,7 @@ const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', '
 function fmtDate(unixSeconds) {
   if (!unixSeconds || unixSeconds === 0n) return '—';
   const d = new Date(Number(unixSeconds) * 1000);
-  return `${d.getDate()}-${UZ_MONTHS[d.getMonth()]}, ${d.getFullYear()}`;
+  return `${d.getDate()}-${lm(UZ_MONTHS[d.getMonth()])}, ${d.getFullYear()}`;
 }
 
 // CreditSale'ning Approved.js'dagi timeLeft() bilan bir xil mantiq.
@@ -237,23 +239,24 @@ function timeLeft(dueDate) {
   const due = Number(dueDate);
   const diff = due - now;
 
-  if (diff <= 0) return { expired: true, text: "Muddati o'tgan" };
+  if (diff <= 0) return { expired: true, text: lm("Muddati o'tgan") };
 
   const d = Math.floor(diff / 86400);
   const h = Math.floor((diff % 86400) / 3600);
   const m = Math.floor((diff % 3600) / 60);
   const s = diff % 60;
 
-  if (d > 0) return { expired: false, text: `${d} kun ${h} soat qoldi` };
-  if (h > 0) return { expired: false, text: `${h} soat ${m} daqiqa qoldi` };
-  if (m > 0) return { expired: false, text: `${m} daqiqa ${s} soniya qoldi` };
-  return { expired: false, text: `${s} soniya qoldi` };
+  if (d > 0) return { expired: false, text: lm("{0} kun {1} soat qoldi", d, h) };
+  if (h > 0) return { expired: false, text: lm("{0} soat {1} daqiqa qoldi", h, m) };
+  if (m > 0) return { expired: false, text: lm("{0} daqiqa {1} soniya qoldi", m, s) };
+  return { expired: false, text: lm("{0} soniya qoldi", s) };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const STATUS_LABELS = ['Ochiq', "To'langan", 'Likvidatsiya qilingan'];
 
 export default function ListingMarketPositions() {
+  useLang(); // til almashganda qayta chizish
   const { account, signer, isCorrectNetwork, ensureCorrectChain, openWalletForRequest, refreshBalances } = useWeb3();
 
   const [positions, setPositions] = useState([]);
@@ -313,8 +316,8 @@ export default function ListingMarketPositions() {
       setPositions(loaded.sort((a, b) => Number(b.id - a.id)));
     } catch (e) {
       console.error('load positions error:', e);
-      const rawMsg = e?.reason || e?.shortMessage || e?.info?.error?.message || e?.message || "Noma'lum";
-      toast.error(`Yuklashda xato: ${rawMsg}`, { duration: 10000 });
+      const rawMsg = e?.reason || e?.shortMessage || e?.info?.error?.message || e?.message || lm("Noma'lum");
+      toast.error(lm("Yuklashda xato: {0}", rawMsg), { duration: 10000 });
     } finally {
       setLoading(false);
     }
@@ -335,36 +338,36 @@ export default function ListingMarketPositions() {
     const decimals = tokenDecimalsFor(position.collateralTokenId);
     const tokenKey = tokenSymbolFor(position.collateralTokenId);
     let amountRaw;
-    try { amountRaw = ethers.parseUnits(amountStr, decimals); } catch { toast.error("Noto'g'ri miqdor"); return; }
-    if (amountRaw <= 0n) { toast.error("Miqdor 0 dan katta bo'lishi kerak"); return; }
+    try { amountRaw = ethers.parseUnits(amountStr, decimals); } catch { toast.error(lm("Noto'g'ri miqdor")); return; }
+    if (amountRaw <= 0n) { toast.error(lm("Miqdor 0 dan katta bo'lishi kerak")); return; }
 
     setActionLoading(position.id.toString() + '-add');
-    const tid = toast.loading('Tekshirilmoqda...');
+    const tid = toast.loading(lm("Tekshirilmoqda..."));
     try {
       await ensureCorrectChain();
       const token = new ethers.Contract(TOKEN_ADDRESSES[tokenKey], ERC20_ABI, signer);
       const balance = await token.balanceOf(account);
       if (balance < amountRaw) {
-        toast.error(`${tokenKey} yetarli emas — sizda ${fmt(balance, decimals)}, kerak ${fmt(amountRaw, decimals)}`, { id: tid });
+        toast.error(lm("{0} yetarli emas — sizda {1}, kerak {2}", tokenKey, fmt(balance, decimals), fmt(amountRaw, decimals)), { id: tid });
         return;
       }
 
       const approved = await ensureDexApproval(tokenKey, signer, account, amountRaw, openWalletForRequest);
       if (!approved) { toast.dismiss(tid); return; }
-      toast.loading('Garov qo\'shilmoqda...', { id: tid });
+      toast.loading(lm("Garov qo'shilmoqda..."), { id: tid });
 
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.addMargin(position.id, amountRaw), 90000, "MetaMask ochilmadi yoki wallet javob bermadi"),
+        withWalletTimeout(dex.addMargin(position.id, amountRaw), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
-      await withProgressToast(withWalletTimeout(tx.wait(), 180000, "Tranzaksiya juda uzoq tasdiqlanmoqda"), tid, CHAIN_STAGES);
+      await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);
 
-      toast.success('Garov qo\'shildi!', { id: tid });
+      toast.success(lm("Garov qo'shildi!"), { id: tid });
       saveLocalTxHistory({
         type: 'listingMarketAddMargin',
-        label: "ListingMarket: Garov qo'shildi",
+        label: lm("ListingMarket: Garov qo'shildi"),
         listingId: position.id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -383,29 +386,29 @@ export default function ListingMarketPositions() {
   const handleRemoveMargin = async (position, amountStr) => {
     const decimals = tokenDecimalsFor(position.collateralTokenId);
     let amountRaw;
-    try { amountRaw = ethers.parseUnits(amountStr, decimals); } catch { toast.error("Noto'g'ri miqdor"); return; }
-    if (amountRaw <= 0n) { toast.error("Miqdor 0 dan katta bo'lishi kerak"); return; }
+    try { amountRaw = ethers.parseUnits(amountStr, decimals); } catch { toast.error(lm("Noto'g'ri miqdor")); return; }
+    if (amountRaw <= 0n) { toast.error(lm("Miqdor 0 dan katta bo'lishi kerak")); return; }
     if (position.withdrawable !== null && amountRaw > position.withdrawable) {
-      toast.error(`Maksimal olib qo'yish mumkin: ${fmt(position.withdrawable, decimals)}`);
+      toast.error(lm("Maksimal olib qo'yish mumkin: {0}", fmt(position.withdrawable, decimals)));
       return;
     }
 
     setActionLoading(position.id.toString() + '-remove');
-    const tid = toast.loading("Garov olib qo'yilmoqda...");
+    const tid = toast.loading(lm("Garov olib qo'yilmoqda..."));
     try {
       await ensureCorrectChain();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.removeMargin(position.id, amountRaw), 90000, "MetaMask ochilmadi yoki wallet javob bermadi"),
+        withWalletTimeout(dex.removeMargin(position.id, amountRaw), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
-      await withProgressToast(withWalletTimeout(tx.wait(), 180000, "Tranzaksiya juda uzoq tasdiqlanmoqda"), tid, CHAIN_STAGES);
+      await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);
 
-      toast.success("Garov olib qo'yildi!", { id: tid });
+      toast.success(lm("Garov olib qo'yildi!"), { id: tid });
       saveLocalTxHistory({
         type: 'listingMarketRemoveMargin',
-        label: "ListingMarket: Garov olib qo'yildi",
+        label: lm("ListingMarket: Garov olib qo'yildi"),
         listingId: position.id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -426,21 +429,21 @@ export default function ListingMarketPositions() {
   // targetTokenId bilan.
   const handleSwapCollateral = async (position, targetTokenId) => {
     setActionLoading(position.id.toString() + '-swapcoll');
-    const tid = toast.loading('Garov svop qilinmoqda...');
+    const tid = toast.loading(lm("Garov svop qilinmoqda..."));
     try {
       await ensureCorrectChain();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.swapCollateral(position.id, targetTokenId, 0), 90000, "MetaMask ochilmadi yoki wallet javob bermadi"),
+        withWalletTimeout(dex.swapCollateral(position.id, targetTokenId, 0), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
-      await withProgressToast(withWalletTimeout(tx.wait(), 180000, "Tranzaksiya juda uzoq tasdiqlanmoqda"), tid, CHAIN_STAGES);
+      await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);
 
-      toast.success(`Garov ${tokenSymbolFor(targetTokenId)}'ga aylantirildi!`, { id: tid });
+      toast.success(lm("Garov {0}'ga aylantirildi!", tokenSymbolFor(targetTokenId)), { id: tid });
       saveLocalTxHistory({
         type: 'listingMarketSwapCollateral',
-        label: `ListingMarket: Garov ${tokenSymbolFor(targetTokenId)}'ga aylantirildi`,
+        label: lm("ListingMarket: Garov {0}'ga aylantirildi", tokenSymbolFor(targetTokenId)),
         listingId: position.id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -456,32 +459,32 @@ export default function ListingMarketPositions() {
 
   const handleRepay = async (position) => {
     setActionLoading(position.id.toString() + '-repay');
-    const tid = toast.loading('Tekshirilmoqda...');
+    const tid = toast.loading(lm("Tekshirilmoqda..."));
     try {
       await ensureCorrectChain();
       const usdc = new ethers.Contract(TOKEN_ADDRESSES.USDC, ERC20_ABI, signer);
       const balance = await usdc.balanceOf(account);
       if (balance < position.priceUSDC) {
-        toast.error(`USDC yetarli emas — sizda ${fmt(balance, TOKEN_DECIMALS.USDC)}, kerak ${fmt(position.priceUSDC, TOKEN_DECIMALS.USDC)}`, { id: tid });
+        toast.error(lm("USDC yetarli emas — sizda {0}, kerak {1}", fmt(balance, TOKEN_DECIMALS.USDC), fmt(position.priceUSDC, TOKEN_DECIMALS.USDC)), { id: tid });
         return;
       }
 
       const approved = await ensureDexApproval('USDC', signer, account, position.priceUSDC, openWalletForRequest);
       if (!approved) { toast.dismiss(tid); return; }
-      toast.loading("To'lanmoqda...", { id: tid });
+      toast.loading(lm("To'lanmoqda..."), { id: tid });
 
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.repay(position.id), 90000, "MetaMask ochilmadi yoki wallet javob bermadi"),
+        withWalletTimeout(dex.repay(position.id), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
-      await withProgressToast(withWalletTimeout(tx.wait(), 180000, "Tranzaksiya juda uzoq tasdiqlanmoqda"), tid, CHAIN_STAGES);
+      await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);
 
-      toast.success("To'lov amalga oshirildi! Garov qaytarildi.", { id: tid });
+      toast.success(lm("To'lov amalga oshirildi! Garov qaytarildi."), { id: tid });
       saveLocalTxHistory({
         type: 'listingMarketRepay',
-        label: "ListingMarket: To'lov amalga oshirildi",
+        label: lm("ListingMarket: To'lov amalga oshirildi"),
         listingId: position.id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -499,21 +502,21 @@ export default function ListingMarketPositions() {
 
   const handleLiquidate = async (position) => {
     setActionLoading(position.id.toString() + '-liquidate');
-    const tid = toast.loading('Likvidatsiya qilinmoqda...');
+    const tid = toast.loading(lm("Likvidatsiya qilinmoqda..."));
     try {
       await ensureCorrectChain();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.liquidate(position.id), 90000, "MetaMask ochilmadi yoki wallet javob bermadi"),
+        withWalletTimeout(dex.liquidate(position.id), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
-      await withProgressToast(withWalletTimeout(tx.wait(), 180000, "Tranzaksiya juda uzoq tasdiqlanmoqda"), tid, CHAIN_STAGES);
+      await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);
 
-      toast.success('Likvidatsiya bajarildi!', { id: tid });
+      toast.success(lm("Likvidatsiya bajarildi!"), { id: tid });
       saveLocalTxHistory({
         type: 'listingMarketLiquidate',
-        label: 'ListingMarket: Likvidatsiya qilindi',
+        label: lm("ListingMarket: Likvidatsiya qilindi"),
         listingId: position.id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -531,21 +534,21 @@ export default function ListingMarketPositions() {
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-        <h2 style={{ margin: 0 }}>P2P Market — pozitsiyalarim</h2>
+        <h2 style={{ margin: 0 }}>{lm("P2P Market — pozitsiyalarim")}</h2>
         <button className="btn btn-outline btn-sm" onClick={load} disabled={loading}>
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
         </button>
       </div>
       <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 16 }}>
-        Ochiq pozitsiyalaringizni boshqaring — garov qo'shing, svop qiling yoki to'lang.
+        {lm("Ochiq pozitsiyalaringizni boshqaring — garov qo'shing, svop qiling yoki to'lang.")}
       </p>
 
       {loading && positions.length === 0 && (
-        <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>Yuklanmoqda...</div>
+        <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>{lm("Yuklanmoqda...")}</div>
       )}
       {!loading && positions.length === 0 && (
         <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
-          Hozircha pozitsiyalaringiz yo'q. Bir e'lonni tasdiqlagach, shu yerda paydo bo'ladi.
+          {lm("Hozircha pozitsiyalaringiz yo'q. Bir e'lonni tasdiqlagach, shu yerda paydo bo'ladi.")}
         </div>
       )}
 
@@ -559,14 +562,14 @@ export default function ListingMarketPositions() {
           const overdue = isOpen && Date.now() / 1000 > Number(p.dueDate);
 
           let healthColor = 'var(--success)';
-          let healthLabel = 'Sog\'lom';
-          if (!isOpen) { healthColor = 'var(--text-muted)'; healthLabel = STATUS_LABELS[p.status]; }
-          else if (p.liquidatable) { healthColor = 'var(--danger)'; healthLabel = overdue ? 'Muddati o\'tgan' : 'Likvidatsiya xavfi'; }
-          else if (overdue) { healthColor = 'var(--danger)'; healthLabel = 'Muddati o\'tgan'; }
+          let healthLabel = lm("Sog'lom");
+          if (!isOpen) { healthColor = 'var(--text-muted)'; healthLabel = lm(STATUS_LABELS[p.status]); }
+          else if (p.liquidatable) { healthColor = 'var(--danger)'; healthLabel = overdue ? lm("Muddati o'tgan") : lm("Likvidatsiya xavfi"); }
+          else if (overdue) { healthColor = 'var(--danger)'; healthLabel = lm("Muddati o'tgan"); }
           else if (p.value !== null && p.threshold !== null && p.floor !== null) {
             const buffer = p.value - p.threshold;
             const range = p.floor - p.threshold;
-            if (range > 0n && buffer * 100n / range < 25n) { healthColor = 'var(--warning)'; healthLabel = 'Ehtiyot bo\'ling'; }
+            if (range > 0n && buffer * 100n / range < 25n) { healthColor = 'var(--warning)'; healthLabel = lm("Ehtiyot bo'ling"); }
           }
 
           return (
@@ -581,7 +584,7 @@ export default function ListingMarketPositions() {
                     {healthLabel}
                   </span>
                   <span style={{ fontSize: 13 }}>
-                    Qarz: <b>{fmt(p.priceUSDC, TOKEN_DECIMALS.USDC)} USDC</b>
+                    {lm("Qarz:")}{' '}<b>{fmt(p.priceUSDC, TOKEN_DECIMALS.USDC)} USDC</b>
                   </span>
                 </div>
                 {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
@@ -590,24 +593,24 @@ export default function ListingMarketPositions() {
               {isExpanded && (
                 <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--bg-secondary)', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                    Muddat: {fmtDate(p.dueDate)}
+                    {lm("Muddat: {0}", fmtDate(p.dueDate))}
                     {isOpen && (overdue
-                      ? <span style={{ color: 'var(--danger)' }}> (o'tib ketgan)</span>
+                      ? <span style={{ color: 'var(--danger)' }}>{' '}{lm("(o'tib ketgan)")}</span>
                       : <span style={{ color: 'var(--success)' }}> · {timeLeft(p.dueDate).text}</span>
                     )}
                   </div>
 
                   <div style={{ fontSize: 13 }}>
-                    Garov: <b>{fmt(p.collateralAmount, collDecimals)} {collSymbol}</b>
+                    {lm("Garov:")}{' '}<b>{fmt(p.collateralAmount, collDecimals)} {collSymbol}</b>
                   </div>
                   {p.value !== null && (
                     <div style={{ fontSize: 13, fontWeight: 600 }}>
-                      Jami qiymat: {fmt(p.value, TOKEN_DECIMALS.USDC)} USDC
+                      {lm("Jami qiymat: {0} USDC", fmt(p.value, TOKEN_DECIMALS.USDC))}
                     </div>
                   )}
                   {p.floor !== null && (
                     <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                      Talab qilinadigan minimal: {fmt(p.floor, TOKEN_DECIMALS.USDC)} USDC · Likvidatsiya chegarasi: {fmt(p.threshold, TOKEN_DECIMALS.USDC)} USDC
+                      {lm("Talab qilinadigan minimal: {0} USDC · Likvidatsiya chegarasi: {1} USDC", fmt(p.floor, TOKEN_DECIMALS.USDC), fmt(p.threshold, TOKEN_DECIMALS.USDC))}
                     </div>
                   )}
 
@@ -624,30 +627,30 @@ export default function ListingMarketPositions() {
                             </button>
                           </div>
                           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, textAlign: 'center' }}>
-                            Garovni diversifikatsiya qilish ({feeBps / 100}% komissiya)
+                            {lm("Garovni diversifikatsiya qilish ({0}% komissiya)", feeBps / 100)}
                           </div>
                         </div>
                       )}
                       {p.collateralTokenId !== TOKEN_USDC && (
                         <div>
                           <button className="btn btn-outline btn-sm" style={{ width: '100%' }} disabled={actionLoading === idStr + '-swapcoll'} onClick={() => handleSwapCollateral(p, TOKEN_USDC)}>
-                            <ArrowRightLeft size={14} /> {collSymbol}'ni USDC'ga qaytarish
+                            <ArrowRightLeft size={14} />{' '}{lm("{0}'ni USDC'ga qaytarish", collSymbol)}
                           </button>
                           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, textAlign: 'center' }}>
-                            Boshqa tokenga o'tish uchun: avval USDC'ga qaytaring, keyin qayta svop qiling
+                            {lm("Boshqa tokenga o'tish uchun: avval USDC'ga qaytaring, keyin qayta svop qiling")}
                           </div>
                         </div>
                       )}
 
                       <MarginRow
-                        label={`Garov qo'shish (${collSymbol})`}
+                        label={lm("Garov qo'shish ({0})", collSymbol)}
                         icon={<PlusCircle size={14} />}
                         onSubmit={(amt) => handleAddMargin(p, amt)}
                         disabled={actionLoading === idStr + '-add'}
                       />
                       {p.withdrawable !== null && p.withdrawable > 0n && (
                         <MarginRow
-                          label={`Garov olib qo'yish (max ${fmt(p.withdrawable, collDecimals)} ${collSymbol})`}
+                          label={lm("Garov olib qo'yish (max {0} {1})", fmt(p.withdrawable, collDecimals), collSymbol)}
                           icon={<MinusCircle size={14} />}
                           onSubmit={(amt) => handleRemoveMargin(p, amt)}
                           disabled={actionLoading === idStr + '-remove'}
@@ -655,12 +658,12 @@ export default function ListingMarketPositions() {
                       )}
 
                       <button className="btn btn-primary btn-sm" disabled={actionLoading === idStr + '-repay'} onClick={() => handleRepay(p)}>
-                        <CheckCircle2 size={14} /> To'lash ({fmt(p.priceUSDC, TOKEN_DECIMALS.USDC)} USDC)
+                        <CheckCircle2 size={14} />{' '}{lm("To'lash ({0} USDC)", fmt(p.priceUSDC, TOKEN_DECIMALS.USDC))}
                       </button>
 
                       {p.liquidatable && (
                         <button className="btn btn-sm" style={{ background: 'var(--danger)', color: '#fff' }} disabled={actionLoading === idStr + '-liquidate'} onClick={() => handleLiquidate(p)}>
-                          <AlertTriangle size={14} /> Likvidatsiya qilish (1% mukofot)
+                          <AlertTriangle size={14} />{' '}{lm("Likvidatsiya qilish (1% mukofot)")}
                         </button>
                       )}
                     </div>
@@ -674,7 +677,7 @@ export default function ListingMarketPositions() {
 
       {!account && (
         <div style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', marginTop: 16 }}>
-          Pozitsiyalaringizni ko'rish uchun hamyonni ulang
+          {lm("Pozitsiyalaringizni ko'rish uchun hamyonni ulang")}
         </div>
       )}
     </div>
@@ -682,6 +685,7 @@ export default function ListingMarketPositions() {
 }
 
 function MarginRow({ label, icon, onSubmit, disabled }) {
+  useLang(); // til almashganda qayta chizish
   const [value, setValue] = useState('');
   return (
     <div>

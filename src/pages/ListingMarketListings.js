@@ -1,3 +1,5 @@
+import { useLang } from '../hooks/useLang';
+import { lm } from '../i18nLM';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
 import toast from 'react-hot-toast';
@@ -114,7 +116,7 @@ const DEX_INTERFACE = new ethers.Interface(DEX_ABI);
 function translateContractError(e) {
   const rawMsg = (e?.reason || e?.shortMessage || e?.message || '').toLowerCase();
   if (rawMsg.includes('rejected') || rawMsg.includes('denied') || rawMsg.includes('user denied')) {
-    return 'Rad etildi';
+    return lm("Rad etildi");
   }
   const candidates = [e?.data, e?.error?.data, e?.info?.error?.data, e?.error?.error?.data];
   for (const data of candidates) {
@@ -124,18 +126,18 @@ function translateContractError(e) {
       if (parsed?.name === 'ERC20InsufficientBalance') {
         const balance = ethers.formatUnits(parsed.args.balance, TOKEN_DECIMALS.WBTC);
         const needed = ethers.formatUnits(parsed.args.needed, TOKEN_DECIMALS.WBTC);
-        return `WBTC yetarli emas — sizda ${balance}, kerak ${needed}`;
+        return lm("WBTC yetarli emas — sizda {0}, kerak {1}", balance, needed);
       }
       if (parsed?.name === 'ERC20InsufficientAllowance') {
-        return "Ruxsat yetarli emas — qayta urinib ko'ring (approve avtomatik so'raladi)";
+        return lm("Ruxsat yetarli emas — qayta urinib ko'ring (approve avtomatik so'raladi)");
       }
-      if (parsed?.name) return ERROR_MESSAGES[parsed.name] || `Kontrakt xatosi: ${parsed.name}`;
+      if (parsed?.name) return ERROR_MESSAGES[parsed.name] ? lm(ERROR_MESSAGES[parsed.name]) : lm("Kontrakt xatosi: {0}", parsed.name);
     } catch { /* keyingisini sinaymiz */ }
   }
   for (const [name, msg] of Object.entries(ERROR_MESSAGES)) {
-    if (rawMsg.includes(name.toLowerCase())) return msg;
+    if (rawMsg.includes(name.toLowerCase())) return lm(msg);
   }
-  return e?.reason || e?.shortMessage || "Noma'lum xatolik yuz berdi — birozdan keyin qayta urinib ko'ring";
+  return e?.reason || e?.shortMessage || lm("Noma'lum xatolik yuz berdi — birozdan keyin qayta urinib ko'ring");
 }
 
 const RPC        = 'https://rpc.ankr.com/arbitrum/e531710028d0852baae1e1de9993017d4025b2d30d21d0ac5f812150724416b5';
@@ -154,11 +156,11 @@ async function getReadProvider() {
 function withWalletTimeout(promise, ms, message) {
   return Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(message || "Wallet javob bermadi")), ms)),
+    new Promise((_, reject) => setTimeout(() => reject(new Error(message || lm("Wallet javob bermadi"))), ms)),
   ]);
 }
 function withProgressToast(promise, toastId, stages) {
-  const timers = stages.map(([ms, msg]) => setTimeout(() => toast.loading(msg, { id: toastId }), ms));
+  const timers = stages.map(([ms, msg]) => setTimeout(() => toast.loading(lm(msg), { id: toastId }), ms));
   return promise.finally(() => timers.forEach(clearTimeout));
 }
 const WALLET_STAGES = [
@@ -176,7 +178,7 @@ async function ensureDexApproval(tokenKey, signer, account, amountRaw, openWalle
   const allowance = await token.allowance(account, DEX_ADDRESS);
   if (allowance >= amountRaw) return true;
 
-  const tid = toast.loading(`${tokenKey} uchun ruxsat so'ralmoqda...`);
+  const tid = toast.loading(lm("{0} uchun ruxsat so'ralmoqda...", tokenKey));
   try {
     const mult = loadApproveMultiplier();
     const approveAmount = mult === 'max' ? ethers.MaxUint256 : amountRaw * BigInt(mult);
@@ -184,10 +186,10 @@ async function ensureDexApproval(tokenKey, signer, account, amountRaw, openWalle
     const tx = await withWalletTimeout(
       token.approve(DEX_ADDRESS, approveAmount),
       90000,
-      `${tokenKey} approval oynasi chiqmadi yoki wallet javob bermadi`
+      lm("{0} approval oynasi chiqmadi yoki wallet javob bermadi", tokenKey)
     );
-    await withWalletTimeout(tx.wait(), 90000, `${tokenKey} approval tasdiqlanmadi`);
-    toast.success(`${tokenKey} ruxsat berildi! Endi tugmani yana bosing.`, { id: tid });
+    await withWalletTimeout(tx.wait(), 90000, lm("{0} approval tasdiqlanmadi", tokenKey));
+    toast.success(lm("{0} ruxsat berildi! Endi tugmani yana bosing.", tokenKey), { id: tid });
     return false;
   } catch (e) {
     console.error('approval error:', e);
@@ -211,6 +213,7 @@ function fmt(raw, decimals, sigFigs = 4) {
 const PAGE_SIZE = 20;
 
 export default function ListingMarketListings() {
+  useLang(); // til almashganda qayta chizish
   const { account, signer, isCorrectNetwork, ensureCorrectChain, openWalletForRequest, refreshBalances } = useWeb3();
 
   const [tab, setTab] = useState('listings'); // 'listings' | 'offers'
@@ -267,7 +270,7 @@ export default function ListingMarketListings() {
       );
     } catch (e) {
       console.error('load pending error:', e);
-      toast.error("E'lonlarni yuklashda xato");
+      toast.error(lm("E'lonlarni yuklashda xato"));
     } finally {
       setLoading(false);
     }
@@ -280,9 +283,9 @@ export default function ListingMarketListings() {
   }, [load]);
 
   const handleApproveListing = async (listing, amountRaw) => {
-    if (!account) { toast.error('Avval hamyonni ulang'); return; }
+    if (!account) { toast.error(lm("Avval hamyonni ulang")); return; }
     setActionLoading(listing.id.toString());
-    const tid = toast.loading("E'lon tasdiqlanmoqda...");
+    const tid = toast.loading(lm("E'lon tasdiqlanmoqda..."));
     try {
       await ensureCorrectChain();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
@@ -299,18 +302,18 @@ export default function ListingMarketListings() {
 
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.approveListing(listing.id, amountRaw), 90000, "MetaMask ochilmadi yoki wallet javob bermadi"),
+        withWalletTimeout(dex.approveListing(listing.id, amountRaw), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
       await withProgressToast(
-        withWalletTimeout(tx.wait(), 180000, "Tranzaksiya blockchain'da juda uzoq tasdiqlanmoqda"),
+        withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya blockchain'da juda uzoq tasdiqlanmoqda")),
         tid, CHAIN_STAGES
       );
 
-      toast.success("E'lon tasdiqlandi! Pozitsiya ochildi.", { id: tid });
+      toast.success(lm("E'lon tasdiqlandi! Pozitsiya ochildi."), { id: tid });
       saveLocalTxHistory({
         type: 'listingMarketApproveListing',
-        label: "ListingMarket: E'lon tasdiqlandi",
+        label: lm("ListingMarket: E'lon tasdiqlandi"),
         listingId: listing.id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -327,9 +330,9 @@ export default function ListingMarketListings() {
   };
 
   const handleFulfillOffer = async (offer, amountRaw) => {
-    if (!account) { toast.error('Avval hamyonni ulang'); return; }
+    if (!account) { toast.error(lm("Avval hamyonni ulang")); return; }
     setActionLoading('offer-' + offer.id.toString());
-    const tid = toast.loading('Tekshirilmoqda...');
+    const tid = toast.loading(lm("Tekshirilmoqda..."));
     try {
       await ensureCorrectChain();
 
@@ -347,29 +350,29 @@ export default function ListingMarketListings() {
       if (balance < totalNeeded) {
         const have = ethers.formatUnits(balance, TOKEN_DECIMALS.WBTC);
         const need = ethers.formatUnits(totalNeeded, TOKEN_DECIMALS.WBTC);
-        toast.error(`WBTC yetarli emas — sizda ${have}, kerak ${need} (komissiya bilan)`, { id: tid });
+        toast.error(lm("WBTC yetarli emas — sizda {0}, kerak {1} (komissiya bilan)", have, need), { id: tid });
         return;
       }
 
-      toast.loading('Taklif bajarilmoqda...', { id: tid });
+      toast.loading(lm("Taklif bajarilmoqda..."), { id: tid });
       const approved = await ensureDexApproval('WBTC', signer, account, totalNeeded, openWalletForRequest);
       if (!approved) { toast.dismiss(tid); return; }
 
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.fulfillBuyOffer(offer.id, amountRaw), 90000, "MetaMask ochilmadi yoki wallet javob bermadi"),
+        withWalletTimeout(dex.fulfillBuyOffer(offer.id, amountRaw), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
       await withProgressToast(
-        withWalletTimeout(tx.wait(), 180000, "Tranzaksiya blockchain'da juda uzoq tasdiqlanmoqda"),
+        withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya blockchain'da juda uzoq tasdiqlanmoqda")),
         tid, CHAIN_STAGES
       );
 
-      toast.success('Taklif bajarildi! Pozitsiya ochildi.', { id: tid });
+      toast.success(lm("Taklif bajarildi! Pozitsiya ochildi."), { id: tid });
       saveLocalTxHistory({
         type: 'listingMarketFulfillBuyOffer',
-        label: 'ListingMarket: Taklif bajarildi',
+        label: lm("ListingMarket: Taklif bajarildi"),
         listingId: offer.id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -387,20 +390,20 @@ export default function ListingMarketListings() {
 
   const handleCancel = async (kind, id) => {
     setActionLoading((kind === 'listing' ? '' : 'offer-') + id.toString());
-    const tid = toast.loading('Bekor qilinmoqda...');
+    const tid = toast.loading(lm("Bekor qilinmoqda..."));
     try {
       await ensureCorrectChain();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
       openWalletForRequest();
       const tx = await withWalletTimeout(
         kind === 'listing' ? dex.cancelListing(id) : dex.cancelBuyOffer(id),
-        90000, "MetaMask ochilmadi yoki wallet javob bermadi"
+        90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")
       );
-      await withWalletTimeout(tx.wait(), 90000, 'Bekor qilish tasdiqlanmadi');
-      toast.success('Bekor qilindi', { id: tid });
+      await withWalletTimeout(tx.wait(), 90000, lm("Bekor qilish tasdiqlanmadi"));
+      toast.success(lm("Bekor qilindi"), { id: tid });
       saveLocalTxHistory({
         type: kind === 'listing' ? 'listingMarketCancelListing' : 'listingMarketCancelBuyOffer',
-        label: kind === 'listing' ? "ListingMarket: E'lon bekor qilindi" : 'ListingMarket: Taklif bekor qilindi',
+        label: kind === 'listing' ? lm("ListingMarket: E'lon bekor qilindi") : lm("ListingMarket: Taklif bekor qilindi"),
         listingId: id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -426,13 +429,13 @@ export default function ListingMarketListings() {
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-        <h2 style={{ margin: 0 }}>P2P Market — e'lonlar</h2>
+        <h2 style={{ margin: 0 }}>{lm("P2P Market — e'lonlar")}</h2>
         <button className="btn btn-outline btn-sm" onClick={load} disabled={loading}>
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
         </button>
       </div>
       <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 20 }}>
-        Kutilayotgan e'lonlar va takliflarni ko'ring, tasdiqlang yoki bekor qiling.
+        {lm("Kutilayotgan e'lonlar va takliflarni ko'ring, tasdiqlang yoki bekor qiling.")}
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
@@ -442,8 +445,8 @@ export default function ListingMarketListings() {
           style={{ textAlign: 'left', cursor: 'pointer', border: tab === 'listings' ? '1px solid var(--accent)' : undefined }}
         >
           <Tag size={20} color="var(--accent-bright)" />
-          <div style={{ fontWeight: 600, marginTop: 8 }}>Sotuv e'lonlari</div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{listings.length} ta kutilmoqda</div>
+          <div style={{ fontWeight: 600, marginTop: 8 }}>{lm("Sotuv e'lonlari")}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{lm("{0} ta kutilmoqda", listings.length)}</div>
         </button>
         <button
           className={`card ${tab === 'offers' ? 'card-selected' : ''}`}
@@ -451,20 +454,20 @@ export default function ListingMarketListings() {
           style={{ textAlign: 'left', cursor: 'pointer', border: tab === 'offers' ? '1px solid var(--accent)' : undefined }}
         >
           <ShoppingCart size={20} color="var(--accent-bright)" />
-          <div style={{ fontWeight: 600, marginTop: 8 }}>Xarid takliflari</div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{offers.length} ta kutilmoqda</div>
+          <div style={{ fontWeight: 600, marginTop: 8 }}>{lm("Xarid takliflari")}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{lm("{0} ta kutilmoqda", offers.length)}</div>
         </button>
       </div>
 
       {loading && items.length === 0 && (
         <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
-          Yuklanmoqda...
+          {lm("Yuklanmoqda...")}
         </div>
       )}
 
       {!loading && items.length === 0 && (
         <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
-          {tab === 'listings' ? "Hozircha kutilayotgan e'lon yo'q" : "Hozircha kutilayotgan taklif yo'q"}
+          {tab === 'listings' ? lm("Hozircha kutilayotgan e'lon yo'q") : lm("Hozircha kutilayotgan taklif yo'q")}
         </div>
       )}
 
@@ -498,7 +501,7 @@ export default function ListingMarketListings() {
                     </span>
                     {mine && (
                       <span className="badge" style={{ fontSize: 11, background: 'rgba(99,102,241,0.1)', color: 'var(--accent-bright)', border: '1px solid var(--accent)' }}>
-                        Sizniki
+                        {lm("Sizniki")}
                       </span>
                     )}
                   </div>
@@ -506,14 +509,14 @@ export default function ListingMarketListings() {
                     <b>{fmt(remaining, TOKEN_DECIMALS.WBTC)} WBTC</b>
                     {isPartiallyTaken && (
                       <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>
-                        {' '}(jami {fmt(item.wbtcAmount, TOKEN_DECIMALS.WBTC)} dan qoldi)
+                        {' '}{lm("(jami {0} dan qoldi)", fmt(item.wbtcAmount, TOKEN_DECIMALS.WBTC))}
                       </span>
                     )}
                     {'-'}<b>{fmt(item.priceUSDC, TOKEN_DECIMALS.USDC)} USDC</b>
-                    {tab === 'listings' ? ' (ga sotiladi)' : ' (ga sotib olinmoqchi)'}
+                    {tab === 'listings' ? lm(" (ga sotiladi)") : lm(" (ga sotib olinmoqchi)")}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                    Muddat: {item.paymentPeriodDays.toString()} kun
+                    {lm("Muddat: {0} kun", item.paymentPeriodDays.toString())}
                   </div>
                 </div>
 
@@ -523,7 +526,7 @@ export default function ListingMarketListings() {
                     disabled={actionLoading === idKey}
                     onClick={() => handleCancel(tab === 'listings' ? 'listing' : 'offer', item.id)}
                   >
-                    <X size={14} /> Bekor qilish
+                    <X size={14} />{' '}{lm("Bekor qilish")}
                   </button>
                 )}
               </div>
@@ -538,7 +541,7 @@ export default function ListingMarketListings() {
                   tab={tab}
                   previewFn={previewFn}
                   disabled={actionLoading === idKey}
-                  actionLabel={tab === 'listings' ? 'WBTC sotib olish' : 'WBTC sotish'}
+                  actionLabel={tab === 'listings' ? lm("WBTC sotib olish") : lm("WBTC sotish")}
                   actionIcon={tab === 'listings' ? <ShoppingCart size={14} /> : <Tag size={14} />}
                   onSubmit={(amountRaw) => (tab === 'listings' ? handleApproveListing(item, amountRaw) : handleFulfillOffer(item, amountRaw))}
                 />
@@ -550,7 +553,7 @@ export default function ListingMarketListings() {
 
       {!account && (
         <div style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', marginTop: 16 }}>
-          Tasdiqlash yoki bekor qilish uchun hamyonni ulang
+          {lm("Tasdiqlash yoki bekor qilish uchun hamyonni ulang")}
         </div>
       )}
     </div>
@@ -560,6 +563,7 @@ export default function ListingMarketListings() {
 // Miqdor tanlash + garov (va komissiya) ko'rish + tasdiqlash tugmasi.
 // Garov (garovPreview) va komissiya (feeRaw) endi ikkalasi ham WBTC'da.
 function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, previewFn, disabled, actionLabel, actionIcon, onSubmit }) {
+  useLang(); // til almashganda qayta chizish
   const [amountStr, setAmountStr] = useState(() => ethers.formatUnits(remaining, TOKEN_DECIMALS.WBTC));
   const [garovPreview, setGarovPreview] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -604,7 +608,7 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
     <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--bg-secondary)' }}>
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 120 }}>
-          <label className="input-label" style={{ fontSize: 12 }}>Miqdor (WBTC)</label>
+          <label className="input-label" style={{ fontSize: 12 }}>{lm("Miqdor (WBTC)")}</label>
           <input
             className="input"
             type="number"
@@ -618,7 +622,7 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
           className="btn btn-outline btn-sm"
           onClick={() => setAmountStr(ethers.formatUnits(remaining, TOKEN_DECIMALS.WBTC))}
         >
-          Hammasi
+          {lm("Hammasi")}
         </button>
         <button
           className="btn btn-primary btn-sm"
@@ -629,14 +633,14 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
         </button>
       </div>
       <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
-        {previewLoading && 'Hisoblanmoqda...'}
+        {previewLoading && lm("Hisoblanmoqda...")}
         {!previewLoading && garovPreview !== null && (
           tab === 'listings'
-            ? `Garov: ${fmt(garovPreview, TOKEN_DECIMALS.WBTC)} WBTC · sizdan: ${fmt(amountRaw + (feeRaw || 0n), TOKEN_DECIMALS.WBTC)} WBTC (komissiya bilan)`
-            : `Garov (sizga tegishli emas): ${fmt(garovPreview, TOKEN_DECIMALS.WBTC)} WBTC · sizdan: ${fmt(amountRaw + (feeRaw || 0n), TOKEN_DECIMALS.WBTC)} WBTC (komissiya bilan)`
+            ? lm("Garov: {0} WBTC · sizdan: {1} WBTC (komissiya bilan)", fmt(garovPreview, TOKEN_DECIMALS.WBTC), fmt(amountRaw + (feeRaw || 0n), TOKEN_DECIMALS.WBTC))
+            : lm("Garov (sizga tegishli emas): {0} WBTC · sizdan: {1} WBTC (komissiya bilan)", fmt(garovPreview, TOKEN_DECIMALS.WBTC), fmt(amountRaw + (feeRaw || 0n), TOKEN_DECIMALS.WBTC))
         )}
         {!previewLoading && garovPreview === null && belowMin && minFillWbtc !== null &&
-          `Qisman olishda kamida ~${fmt(minFillWbtc, TOKEN_DECIMALS.WBTC)} WBTC kerak (yoki hammasini oling)`}
+          lm("Qisman olishda kamida ~{0} WBTC kerak (yoki hammasini oling)", fmt(minFillWbtc, TOKEN_DECIMALS.WBTC))}
       </div>
     </div>
   );

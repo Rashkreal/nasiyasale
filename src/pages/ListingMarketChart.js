@@ -1,3 +1,5 @@
+import { useLang } from '../hooks/useLang';
+import { lm } from '../i18nLM';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ethers } from 'ethers';
 import { createChart, ColorType, CandlestickSeries, HistogramSeries, CrosshairMode } from 'lightweight-charts';
@@ -92,20 +94,20 @@ const DEX_INTERFACE = new ethers.Interface(DEX_ABI);
 function translateContractError(e) {
   const rawMsg = (e?.reason || e?.shortMessage || e?.message || '').toLowerCase();
   if (rawMsg.includes('rejected') || rawMsg.includes('denied') || rawMsg.includes('user denied')) {
-    return 'Rad etildi';
+    return lm("Rad etildi");
   }
   const candidates = [e?.data, e?.error?.data, e?.info?.error?.data, e?.error?.error?.data];
   for (const data of candidates) {
     if (!data || typeof data !== 'string') continue;
     try {
       const parsed = DEX_INTERFACE.parseError(data);
-      if (parsed?.name) return ERROR_MESSAGES[parsed.name] || `Kontrakt xatosi: ${parsed.name}`;
+      if (parsed?.name) return ERROR_MESSAGES[parsed.name] ? lm(ERROR_MESSAGES[parsed.name]) : lm("Kontrakt xatosi: {0}", parsed.name);
     } catch { /* keyingisini sinaymiz */ }
   }
   for (const [name, msg] of Object.entries(ERROR_MESSAGES)) {
-    if (rawMsg.includes(name.toLowerCase())) return msg;
+    if (rawMsg.includes(name.toLowerCase())) return lm(msg);
   }
-  return e?.reason || e?.shortMessage || "Noma'lum xatolik yuz berdi — birozdan keyin qayta urinib ko'ring";
+  return e?.reason || e?.shortMessage || lm("Noma'lum xatolik yuz berdi — birozdan keyin qayta urinib ko'ring");
 }
 
 const RPC        = 'https://rpc.ankr.com/arbitrum/e531710028d0852baae1e1de9993017d4025b2d30d21d0ac5f812150724416b5';
@@ -124,11 +126,11 @@ async function getReadProvider() {
 function withWalletTimeout(promise, ms, message) {
   return Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(message || "Wallet javob bermadi")), ms)),
+    new Promise((_, reject) => setTimeout(() => reject(new Error(message || lm("Wallet javob bermadi"))), ms)),
   ]);
 }
 function withProgressToast(promise, toastId, stages) {
-  const timers = stages.map(([ms, msg]) => setTimeout(() => toast.loading(msg, { id: toastId }), ms));
+  const timers = stages.map(([ms, msg]) => setTimeout(() => toast.loading(lm(msg), { id: toastId }), ms));
   return promise.finally(() => timers.forEach(clearTimeout));
 }
 const WALLET_STAGES = [
@@ -175,6 +177,7 @@ const INTERVALS = [
 ];
 
 export default function ListingMarketChart() {
+  useLang(); // til almashganda qayta chizish
   const { account, signer, ensureCorrectChain, openWalletForRequest, refreshBalances } = useWeb3();
 
   const chartContainerRef = useRef(null);
@@ -422,7 +425,7 @@ export default function ListingMarketChart() {
       if (!diagonalStartRef.current) {
         diagonalStartRef.current = tp;
         setAwaitingSecondPoint(true);
-        toast.loading("Tugash nuqtasini bosing...", { id: 'diagonal-hint', duration: 4000 });
+        toast.loading(lm("Tugash nuqtasini bosing..."), { id: 'diagonal-hint', duration: 4000 });
       } else {
         setDrawings((prev) => [...prev, {
           id: Date.now(),
@@ -473,7 +476,7 @@ export default function ListingMarketChart() {
       const res = await fetch(
         `https://api.binance.com/api/v3/klines?symbol=BTCUSDC&interval=${iv}&limit=1000`
       );
-      if (!res.ok) throw new Error(`Binance API xato: ${res.status}`);
+      if (!res.ok) throw new Error(lm("Binance API xato: {0}", res.status));
       const raw = await res.json();
 
       const candles = raw.map((k) => ({
@@ -512,7 +515,7 @@ export default function ListingMarketChart() {
       }
     } catch (e) {
       console.error('chart data load error:', e);
-      toast.error("Grafik ma'lumotini yuklashda xato");
+      toast.error(lm("Grafik ma'lumotini yuklashda xato"));
     } finally {
       setChartLoading(false);
     }
@@ -662,7 +665,7 @@ export default function ListingMarketChart() {
     } else {
       fullscreenWrapperRef.current.requestFullscreen().catch((e) => {
         console.error('fullscreen error:', e);
-        toast.error("To'liq ekran rejimi qo'llab-quvvatlanmaydi");
+        toast.error(lm("To'liq ekran rejimi qo'llab-quvvatlanmaydi"));
       });
     }
   }, []);
@@ -677,21 +680,21 @@ export default function ListingMarketChart() {
   // targetTokenId bilan.
   const handleSwapCollateral = async (position, targetTokenId) => {
     setActionLoading(position.id.toString() + '-swapcoll');
-    const tid = toast.loading('Garov svop qilinmoqda...');
+    const tid = toast.loading(lm("Garov svop qilinmoqda..."));
     try {
       await ensureCorrectChain();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.swapCollateral(position.id, targetTokenId, 0), 90000, "MetaMask ochilmadi yoki wallet javob bermadi"),
+        withWalletTimeout(dex.swapCollateral(position.id, targetTokenId, 0), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
-      await withProgressToast(withWalletTimeout(tx.wait(), 180000, "Tranzaksiya juda uzoq tasdiqlanmoqda"), tid, CHAIN_STAGES);
+      await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);
 
-      toast.success(`Garov ${tokenSymbolFor(targetTokenId)}'ga aylantirildi!`, { id: tid });
+      toast.success(lm("Garov {0}'ga aylantirildi!", tokenSymbolFor(targetTokenId)), { id: tid });
       saveLocalTxHistory({
         type: 'listingMarketSwapCollateral',
-        label: `ListingMarket: Garov ${tokenSymbolFor(targetTokenId)}'ga aylantirildi`,
+        label: lm("ListingMarket: Garov {0}'ga aylantirildi", tokenSymbolFor(targetTokenId)),
         listingId: position.id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -708,24 +711,24 @@ export default function ListingMarketChart() {
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: '20px 16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, flexWrap: 'wrap', gap: 10 }}>
-        <h2 style={{ margin: 0 }}>BTC/USDC grafigi</h2>
+        <h2 style={{ margin: 0 }}>{lm("BTC/USDC grafigi")}</h2>
         <button className="btn btn-outline btn-sm" onClick={() => { loadChart(); loadPositions(); }} disabled={chartLoading}>
           <RefreshCw size={14} className={chartLoading ? 'spin' : ''} />
         </button>
       </div>
       <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 16 }}>
-        Bozor ma'lumoti (Binance) — narxni ko'rgan holda, ochiq pozitsiyalaringizning svop amallarini shu yerda bajaring.
+        {lm("Bozor ma'lumoti (Binance) — narxni ko'rgan holda, ochiq pozitsiyalaringizning svop amallarini shu yerda bajaring.")}
       </p>
 
       {lastPrice !== null && (
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 16 }}>
           <div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Joriy narx</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{lm("Joriy narx")}</div>
             <div style={{ fontSize: 22, fontWeight: 700 }}>${lastPrice.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
           </div>
           {priceChange !== null && (
             <div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>O'zgarish</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{lm("O'zgarish")}</div>
               <div style={{ fontSize: 16, fontWeight: 600, color: priceChange >= 0 ? 'var(--success)' : 'var(--danger)' }}>
                 {priceChange >= 0 ? '+' : ''}{priceChange.toFixed(2)}%
               </div>
@@ -748,30 +751,30 @@ export default function ListingMarketChart() {
       </div>
 
       <div style={{ display: 'flex', gap: 4, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <span style={{ fontSize: 11, color: 'var(--text-muted)', marginRight: 2 }}>Chizish:</span>
+        <span style={{ fontSize: 11, color: 'var(--text-muted)', marginRight: 2 }}>{lm("Chizish:")}</span>
         <button
           className={`btn btn-sm ${activeDrawTool === 'vertical' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => selectDrawTool('vertical')}
-          title="Vertikal chiziq"
+          title={lm("Vertikal chiziq")}
         >
           <MoveVertical size={14} />
         </button>
         <button
           className={`btn btn-sm ${activeDrawTool === 'diagonal' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => selectDrawTool('diagonal')}
-          title="Diagonal (trend) chiziq"
+          title={lm("Diagonal (trend) chiziq")}
         >
           <TrendingUp size={14} />
         </button>
         <button
           className={`btn btn-sm ${activeDrawTool === 'horizontal' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => selectDrawTool('horizontal')}
-          title="Gorizontal chiziq (narx darajasi)"
+          title={lm("Gorizontal chiziq (narx darajasi)")}
         >
           <MoveHorizontal size={14} />
         </button>
         {drawings.length > 0 && (
-          <button className="btn btn-outline btn-sm" onClick={clearDrawings} title="Barcha chiziqlarni tozalash">
+          <button className="btn btn-outline btn-sm" onClick={clearDrawings} title={lm("Barcha chiziqlarni tozalash")}>
             <Eraser size={14} />
           </button>
         )}
@@ -779,14 +782,14 @@ export default function ListingMarketChart() {
         <button
           className="btn btn-outline btn-sm"
           onClick={() => chartRef.current?.timeScale().fitContent()}
-          title="Ko'rinishni asl holatga qaytarish"
+          title={lm("Ko'rinishni asl holatga qaytarish")}
         >
-          Sig'dirish
+          {lm("Sig'dirish")}
         </button>
         <button
           className="btn btn-outline btn-sm"
           onClick={toggleFullscreen}
-          title={isFullscreen ? "To'liq ekrandan chiqish" : "To'liq ekran"}
+          title={isFullscreen ? lm("To'liq ekrandan chiqish") : lm("To'liq ekran")}
         >
           {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
         </button>
@@ -795,9 +798,9 @@ export default function ListingMarketChart() {
       <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>
         {activeDrawTool
           ? (activeDrawTool === 'diagonal' && awaitingSecondPoint
-              ? "Ikkinchi (tugash) nuqtani bosing"
-              : "Chiziq chizish uchun grafikda bosing")
-          : "Sichqoncha g'ildiragi — kattalashtirish · Ushlab surish — harakatlanish · O'q/narx shkalasida ikki marta bosish — asl holat"}
+              ? lm("Ikkinchi (tugash) nuqtani bosing")
+              : lm("Chiziq chizish uchun grafikda bosing"))
+          : lm("Sichqoncha g'ildiragi — kattalashtirish · Ushlab surish — harakatlanish · O'q/narx shkalasida ikki marta bosish — asl holat")}
       </div>
 
       <div
@@ -830,25 +833,24 @@ export default function ListingMarketChart() {
       </div>
 
       {/* ── Ochiq pozitsiyalar + svop amallari ──────────────────────── */}
-      <h3 style={{ marginBottom: 4 }}>Ochiq pozitsiyalarim</h3>
+      <h3 style={{ marginBottom: 4 }}>{lm("Ochiq pozitsiyalarim")}</h3>
       <p style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 12 }}>
-        Garov qo'shish, olib qo'yish, to'lash yoki likvidatsiya — "ListingMarket - Pozitsiyalarim" sahifasida.
-        Bu yerda faqat svop amallari mavjud.
+        {lm("Garov qo'shish, olib qo'yish, to'lash yoki likvidatsiya — \"ListingMarket - Pozitsiyalarim\" sahifasida. Bu yerda faqat svop amallari mavjud.")}
       </p>
 
       {!account && (
         <div className="card" style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)' }}>
-          Pozitsiyalaringizni ko'rish uchun hamyonni ulang
+          {lm("Pozitsiyalaringizni ko'rish uchun hamyonni ulang")}
         </div>
       )}
 
       {account && positionsLoading && positions.length === 0 && (
-        <div className="card" style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)' }}>Yuklanmoqda...</div>
+        <div className="card" style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)' }}>{lm("Yuklanmoqda...")}</div>
       )}
 
       {account && !positionsLoading && positions.length === 0 && (
         <div className="card" style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)' }}>
-          Ochiq pozitsiyalaringiz yo'q.
+          {lm("Ochiq pozitsiyalaringiz yo'q.")}
         </div>
       )}
 
@@ -868,11 +870,11 @@ export default function ListingMarketChart() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span className="mono" style={{ color: 'var(--accent-bright)', fontWeight: 700 }}>#{idStr}</span>
                   <span style={{ fontSize: 13 }}>
-                    Qarz: <b>{fmt(p.priceUSDC, TOKEN_DECIMALS.USDC)} USDC</b>
+                    {lm("Qarz:")}{' '}<b>{fmt(p.priceUSDC, TOKEN_DECIMALS.USDC)} USDC</b>
                   </span>
                   {p.value !== null && (
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                      · Qiymat: {fmt(p.value, TOKEN_DECIMALS.USDC)} USDC
+                      {lm("· Qiymat: {0} USDC", fmt(p.value, TOKEN_DECIMALS.USDC))}
                     </span>
                   )}
                 </div>
@@ -882,7 +884,7 @@ export default function ListingMarketChart() {
               {isExpanded && (
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--bg-secondary)', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div style={{ fontSize: 13 }}>
-                    Garov: <b>{fmt(p.collateralAmount, collDecimals)} {collSymbol}</b>
+                    {lm("Garov:")}{' '}<b>{fmt(p.collateralAmount, collDecimals)} {collSymbol}</b>
                   </div>
 
                   {p.collateralTokenId === TOKEN_USDC && (

@@ -1,3 +1,5 @@
+import { useLang } from '../hooks/useLang';
+import { lm } from '../i18nLM';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
 import toast from 'react-hot-toast';
@@ -53,20 +55,20 @@ const DEX_INTERFACE = new ethers.Interface(DEX_ABI);
 function translateContractError(e) {
   const rawMsg = (e?.reason || e?.shortMessage || e?.message || '').toLowerCase();
   if (rawMsg.includes('rejected') || rawMsg.includes('denied') || rawMsg.includes('user denied')) {
-    return 'Rad etildi';
+    return lm("Rad etildi");
   }
   const candidates = [e?.data, e?.error?.data, e?.info?.error?.data, e?.error?.error?.data];
   for (const data of candidates) {
     if (!data || typeof data !== 'string') continue;
     try {
       const parsed = DEX_INTERFACE.parseError(data);
-      if (parsed?.name) return ERROR_MESSAGES[parsed.name] || `Kontrakt xatosi: ${parsed.name}`;
+      if (parsed?.name) return ERROR_MESSAGES[parsed.name] ? lm(ERROR_MESSAGES[parsed.name]) : lm("Kontrakt xatosi: {0}", parsed.name);
     } catch { /* keyingisini sinaymiz */ }
   }
   for (const [name, msg] of Object.entries(ERROR_MESSAGES)) {
-    if (rawMsg.includes(name.toLowerCase())) return msg;
+    if (rawMsg.includes(name.toLowerCase())) return lm(msg);
   }
-  return e?.reason || e?.shortMessage || "Noma'lum xatolik yuz berdi — birozdan keyin qayta urinib ko'ring";
+  return e?.reason || e?.shortMessage || lm("Noma'lum xatolik yuz berdi — birozdan keyin qayta urinib ko'ring");
 }
 
 const RPC        = 'https://rpc.ankr.com/arbitrum/e531710028d0852baae1e1de9993017d4025b2d30d21d0ac5f812150724416b5';
@@ -85,11 +87,11 @@ async function getReadProvider() {
 function withWalletTimeout(promise, ms, message) {
   return Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(message || "Wallet javob bermadi")), ms)),
+    new Promise((_, reject) => setTimeout(() => reject(new Error(message || lm("Wallet javob bermadi"))), ms)),
   ]);
 }
 function withProgressToast(promise, toastId, stages) {
-  const timers = stages.map(([ms, msg]) => setTimeout(() => toast.loading(msg, { id: toastId }), ms));
+  const timers = stages.map(([ms, msg]) => setTimeout(() => toast.loading(lm(msg), { id: toastId }), ms));
   return promise.finally(() => timers.forEach(clearTimeout));
 }
 const WALLET_STAGES = [
@@ -124,7 +126,7 @@ const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', '
 function fmtDate(unixSeconds) {
   if (!unixSeconds || unixSeconds === 0n) return '—';
   const d = new Date(Number(unixSeconds) * 1000);
-  return `${d.getDate()}-${UZ_MONTHS[d.getMonth()]}, ${d.getFullYear()}`;
+  return `${d.getDate()}-${lm(UZ_MONTHS[d.getMonth()])}, ${d.getFullYear()}`;
 }
 
 function timeLeft(dueDate) {
@@ -132,17 +134,17 @@ function timeLeft(dueDate) {
   const due = Number(dueDate);
   const diff = due - now;
 
-  if (diff <= 0) return { expired: true, text: "Muddati o'tgan" };
+  if (diff <= 0) return { expired: true, text: lm("Muddati o'tgan") };
 
   const d = Math.floor(diff / 86400);
   const h = Math.floor((diff % 86400) / 3600);
   const m = Math.floor((diff % 3600) / 60);
   const s = diff % 60;
 
-  if (d > 0) return { expired: false, text: `${d} kun ${h} soat qoldi` };
-  if (h > 0) return { expired: false, text: `${h} soat ${m} daqiqa qoldi` };
-  if (m > 0) return { expired: false, text: `${m} daqiqa ${s} soniya qoldi` };
-  return { expired: false, text: `${s} soniya qoldi` };
+  if (d > 0) return { expired: false, text: lm("{0} kun {1} soat qoldi", d, h) };
+  if (h > 0) return { expired: false, text: lm("{0} soat {1} daqiqa qoldi", h, m) };
+  if (m > 0) return { expired: false, text: lm("{0} daqiqa {1} soniya qoldi", m, s) };
+  return { expired: false, text: lm("{0} soniya qoldi", s) };
 }
 
 function shortAddr(addr) {
@@ -153,6 +155,7 @@ function shortAddr(addr) {
 const STATUS_LABELS = ['Ochiq', "To'langan", 'Likvidatsiya qilingan'];
 
 export default function ListingMarketSellerPositions() {
+  useLang(); // til almashganda qayta chizish
   const { account, signer, ensureCorrectChain, openWalletForRequest, refreshBalances } = useWeb3();
 
   const [positions, setPositions] = useState([]);
@@ -192,8 +195,8 @@ export default function ListingMarketSellerPositions() {
       setPositions(loaded.sort((a, b) => Number(b.id - a.id)));
     } catch (e) {
       console.error('load seller positions error:', e);
-      const rawMsg = e?.reason || e?.shortMessage || e?.info?.error?.message || e?.message || "Noma'lum";
-      toast.error(`Yuklashda xato: ${rawMsg}`, { duration: 10000 });
+      const rawMsg = e?.reason || e?.shortMessage || e?.info?.error?.message || e?.message || lm("Noma'lum");
+      toast.error(lm("Yuklashda xato: {0}", rawMsg), { duration: 10000 });
     } finally {
       setLoading(false);
     }
@@ -207,21 +210,21 @@ export default function ListingMarketSellerPositions() {
 
   const handleLiquidate = async (position) => {
     setActionLoading(position.id.toString());
-    const tid = toast.loading('Likvidatsiya qilinmoqda...');
+    const tid = toast.loading(lm("Likvidatsiya qilinmoqda..."));
     try {
       await ensureCorrectChain();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.liquidate(position.id), 90000, "MetaMask ochilmadi yoki wallet javob bermadi"),
+        withWalletTimeout(dex.liquidate(position.id), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
-      await withProgressToast(withWalletTimeout(tx.wait(), 180000, "Tranzaksiya juda uzoq tasdiqlanmoqda"), tid, CHAIN_STAGES);
+      await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);
 
-      toast.success('Likvidatsiya bajarildi! Qarzingiz qaytarildi.', { id: tid });
+      toast.success(lm("Likvidatsiya bajarildi! Qarzingiz qaytarildi."), { id: tid });
       saveLocalTxHistory({
         type: 'listingMarketLiquidate',
-        label: 'ListingMarket: Likvidatsiya qilindi (sotuvchi)',
+        label: lm("ListingMarket: Likvidatsiya qilindi (sotuvchi)"),
         listingId: position.id.toString(),
         txHash: tx.hash,
         status: 'success',
@@ -240,21 +243,21 @@ export default function ListingMarketSellerPositions() {
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-        <h2 style={{ margin: 0 }}>P2P Market — sotganlarim</h2>
+        <h2 style={{ margin: 0 }}>{lm("P2P Market — sotganlarim")}</h2>
         <button className="btn btn-outline btn-sm" onClick={load} disabled={loading}>
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
         </button>
       </div>
       <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 16 }}>
-        WBTC sotgan pozitsiyalaringizni kuzating — qarz, muddat va garov holati.
+        {lm("WBTC sotgan pozitsiyalaringizni kuzating — qarz, muddat va garov holati.")}
       </p>
 
       {loading && positions.length === 0 && (
-        <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>Yuklanmoqda...</div>
+        <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>{lm("Yuklanmoqda...")}</div>
       )}
       {!loading && positions.filter((p) => p.status === 0).length === 0 && (
         <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
-          Hozircha faol sotuvlaringiz yo'q. Elon joylab, birov tasdiqlagach, shu yerda paydo bo'ladi.
+          {lm("Hozircha faol sotuvlaringiz yo'q. Elon joylab, birov tasdiqlagach, shu yerda paydo bo'ladi.")}
         </div>
       )}
 
@@ -267,9 +270,9 @@ export default function ListingMarketSellerPositions() {
           const overdue = Date.now() / 1000 > Number(p.dueDate);
 
           let healthColor = 'var(--success)';
-          let healthLabel = 'Sog\'lom';
-          if (p.liquidatable) { healthColor = 'var(--danger)'; healthLabel = overdue ? 'Muddati o\'tgan' : 'Likvidatsiya xavfi'; }
-          else if (overdue) { healthColor = 'var(--danger)'; healthLabel = 'Muddati o\'tgan'; }
+          let healthLabel = lm("Sog'lom");
+          if (p.liquidatable) { healthColor = 'var(--danger)'; healthLabel = overdue ? lm("Muddati o'tgan") : lm("Likvidatsiya xavfi"); }
+          else if (overdue) { healthColor = 'var(--danger)'; healthLabel = lm("Muddati o'tgan"); }
 
           return (
             <div key={idStr} className="card">
@@ -283,7 +286,7 @@ export default function ListingMarketSellerPositions() {
                     {healthLabel}
                   </span>
                   <span style={{ fontSize: 13 }}>
-                    Qarzdor to'laydi: <b>{fmt(p.priceUSDC, TOKEN_DECIMALS.USDC)} USDC</b>
+                    {lm("Qarzdor to'laydi:")}{' '}<b>{fmt(p.priceUSDC, TOKEN_DECIMALS.USDC)} USDC</b>
                   </span>
                 </div>
                 {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
@@ -292,17 +295,17 @@ export default function ListingMarketSellerPositions() {
               {isExpanded && (
                 <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--bg-secondary)', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                    Xaridor: <span className="mono">{shortAddr(p.buyer)}</span>
+                    {lm("Xaridor:")}{' '}<span className="mono">{shortAddr(p.buyer)}</span>
                   </div>
                   <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                    Muddat: {fmtDate(p.dueDate)}
+                    {lm("Muddat: {0}", fmtDate(p.dueDate))}
                     {overdue
-                      ? <span style={{ color: 'var(--danger)' }}> (o'tib ketgan)</span>
+                      ? <span style={{ color: 'var(--danger)' }}>{' '}{lm("(o'tib ketgan)")}</span>
                       : <span style={{ color: 'var(--success)' }}> · {timeLeft(p.dueDate).text}</span>
                     }
                   </div>
                   <div style={{ fontSize: 13 }}>
-                    Xaridorning garovi: <b>{fmt(p.collateralAmount, collDecimals)} {collSymbol}</b>
+                    {lm("Xaridorning garovi:")}{' '}<b>{fmt(p.collateralAmount, collDecimals)} {collSymbol}</b>
                   </div>
 
                   {p.liquidatable && (
@@ -312,12 +315,12 @@ export default function ListingMarketSellerPositions() {
                       disabled={actionLoading === idStr}
                       onClick={() => handleLiquidate(p)}
                     >
-                      <AlertTriangle size={14} /> Likvidatsiya qilish (qarzingizni qaytarib oling)
+                      <AlertTriangle size={14} />{' '}{lm("Likvidatsiya qilish (qarzingizni qaytarib oling)")}
                     </button>
                   )}
                   {!p.liquidatable && (
                     <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                      Xaridor hali muddatida — garov/to'lov faqat xaridorning o'zi tomonidan boshqariladi.
+                      {lm("Xaridor hali muddatida — garov/to'lov faqat xaridorning o'zi tomonidan boshqariladi.")}
                     </div>
                   )}
                 </div>
@@ -329,7 +332,7 @@ export default function ListingMarketSellerPositions() {
 
       {!account && (
         <div style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', marginTop: 16 }}>
-          Sotuvlaringizni ko'rish uchun hamyonni ulang
+          {lm("Sotuvlaringizni ko'rish uchun hamyonni ulang")}
         </div>
       )}
     </div>

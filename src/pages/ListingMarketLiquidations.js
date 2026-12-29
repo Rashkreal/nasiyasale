@@ -1,3 +1,5 @@
+import { useLang } from '../hooks/useLang';
+import { lm } from '../i18nLM';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
 import toast from 'react-hot-toast';
@@ -67,10 +69,11 @@ const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', '
 function fmtDate(unixSeconds) {
   if (!unixSeconds || unixSeconds === 0n) return '—';
   const d = new Date(Number(unixSeconds) * 1000);
-  return `${d.getDate()}-${UZ_MONTHS[d.getMonth()]}, ${d.getFullYear()}`;
+  return `${d.getDate()}-${lm(UZ_MONTHS[d.getMonth()])}, ${d.getFullYear()}`;
 }
 
 export default function ListingMarketLiquidations() {
+  useLang(); // til almashganda qayta chizish
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -101,7 +104,7 @@ export default function ListingMarketLiquidations() {
       setItems(found);
     } catch (e) {
       console.error('load liquidations error:', e);
-      toast.error("Likvidatsiyalar ro'yxatini yuklashda xato");
+      toast.error(lm("Likvidatsiyalar ro'yxatini yuklashda xato"));
     } finally {
       setLoading(false);
     }
@@ -114,32 +117,31 @@ export default function ListingMarketLiquidations() {
   return (
     <div style={{ maxWidth: 780, margin: '0 auto', padding: '20px 16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-        <h2 style={{ margin: 0 }}>Barcha likvidatsiyalar</h2>
+        <h2 style={{ margin: 0 }}>{lm("Barcha likvidatsiyalar")}</h2>
         <button className="btn btn-outline btn-sm" onClick={load} disabled={loading}>
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
         </button>
       </div>
       <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 16 }}>
-        Kim ishga tushirganidan qat'iy nazar — to'g'ridan-to'g'ri kontrakt holatidan.
+        {lm("Kim ishga tushirganidan qat'iy nazar — to'g'ridan-to'g'ri kontrakt holatidan.")}
       </p>
 
       <div className="card" style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 16, background: 'var(--bg-secondary)' }}>
         <Info size={16} style={{ flexShrink: 0, marginTop: 2 }} color="var(--text-muted)" />
         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-          Likvidator manzili, bot mukofoti va aniq vaqt bu yerda ko'rsatilmaydi — ular kontraktning
-          voqealarida saqlanadi. To'liq tafsilot uchun "Arbiscan'da ko'rish" havolasidan foydalaning.
+          {lm("Likvidator manzili, bot mukofoti va aniq vaqt bu yerda ko'rsatilmaydi — ular kontraktning voqealarida saqlanadi. To'liq tafsilot uchun \"Arbiscan'da ko'rish\" havolasidan foydalaning.")}
         </div>
       </div>
 
       {loading && (
         <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
-          Yuklanmoqda...
+          {lm("Yuklanmoqda...")}
         </div>
       )}
 
       {!loading && items.length === 0 && (
         <div className="card" style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
-          Hozircha hech qanday likvidatsiya bo'lmagan.
+          {lm("Hozircha hech qanday likvidatsiya bo'lmagan.")}
         </div>
       )}
 
@@ -156,7 +158,7 @@ export default function ListingMarketLiquidations() {
                   border: '1px solid var(--danger)',
                 }}>
                   <AlertTriangle size={11} style={{ verticalAlign: -1, marginRight: 4 }} />
-                  Likvidatsiya qilingan
+                  {lm("Likvidatsiya qilingan")}
                 </span>
               </div>
               
@@ -167,25 +169,25 @@ export default function ListingMarketLiquidations() {
                 rel="noopener noreferrer"
                 style={{ color: 'var(--accent-bright)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}
               >
-                Arbiscan'da ko'rish <ExternalLink size={12} />
+                {lm("Arbiscan'da ko'rish")}{' '}<ExternalLink size={12} />
               </a>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--bg-secondary)' }}>
               <div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Qarz miqdori</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{lm("Qarz miqdori")}</div>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>{fmt(it.priceUSDC, TOKEN_DECIMALS.USDC)} USDC</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>To'lov muddati edi</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{lm("To'lov muddati edi")}</div>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>{fmtDate(it.dueDate)}</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Xaridor</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{lm("Xaridor")}</div>
                 <div className="mono" style={{ fontSize: 13 }}>{shortAddr(it.buyer)}</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Sotuvchi</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{lm("Sotuvchi")}</div>
                 <div className="mono" style={{ fontSize: 13 }}>{shortAddr(it.seller)}</div>
               </div>
             </div>
