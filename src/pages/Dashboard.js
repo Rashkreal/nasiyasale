@@ -4,27 +4,13 @@ import { ethers } from 'ethers';
 import { CONTRACT_ADDRESS, CONTRACT_ABI } from '../abi/contract';
 import { useLang } from '../hooks/useLang';
 import { Link } from 'react-router-dom';
-import { Wallet, List, CheckCircle, PlusSquare, ArrowRight, Activity, RefreshCw, Users, Copy, Check, Wifi } from 'lucide-react';
+import { Wallet, List, CheckCircle, PlusSquare, ArrowRight, Activity, RefreshCw, Users, Wifi } from 'lucide-react';
 import { useOnline } from '../hooks/useOnline';
-
-function AddrItem({ addr }) {
-  const [copied, setCopied] = React.useState(false);
-  const short = addr.slice(0, 6) + '...' + addr.slice(-4);
-  const copy = () => { navigator.clipboard.writeText(addr); setCopied(true); setTimeout(() => setCopied(false), 2000); };
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: 'var(--bg-secondary)', borderRadius: '6px' }}>
-      <span className="mono" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{short}</span>
-      <button onClick={copy} style={{ background: 'none', border: 'none', cursor: 'pointer', color: copied ? 'var(--success)' : 'var(--text-muted)', padding: '2px', display: 'flex' }}>
-        {copied ? <Check size={12} /> : <Copy size={12} />}
-      </button>
-    </div>
-  );
-}
 
 export default function Dashboard() {
   const { account, contract, readOnlyContract, connectMetaMask, connecting, refreshBalances } = useWeb3();
   const { t } = useLang();
-  const { onlineCount, onlineUsers, isOwner } = useOnline(account);
+  const { onlineCount } = useOnline();
   const [stats, setStats] = useState({ pendingSeller: 0, pendingBuyer: 0, approved: 0 });
   const [loading, setLoading] = useState(false);
 
@@ -110,55 +96,6 @@ export default function Dashboard() {
           </div>
           <div className="stat-sub">Currently active</div>
 
-          {/* Owner uchun — batafsil ma'lumot */}
-          {isOwner && onlineUsers.length > 0 && (
-            <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '400px', overflowY: 'auto' }}>
-              {onlineUsers.map((u, i) => (
-                <div key={i} style={{
-                  padding: '10px 12px',
-                  background: 'var(--bg-secondary)',
-                  borderRadius: '10px',
-                  border: '1px solid var(--border)',
-                  fontSize: '12px',
-                }}>
-                  {/* Hamyon */}
-                  <div style={{ marginBottom: '6px' }}>
-                    {u.address ? (
-                      <AddrItem addr={u.address} />
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                        Hamyon ulanmagan
-                      </span>
-                    )}
-                  </div>
-                  {/* Qurilma */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', color: 'var(--text-secondary)' }}>
-                    <span>Qurilma: <b style={{color:'var(--text-primary)'}}>{u.device || '—'}</b></span>
-                    <span>OS: <b style={{color:'var(--text-primary)'}}>{u.os || '—'}</b></span>
-                    <span>Brauzer: <b style={{color:'var(--text-primary)'}}>{u.browser || '—'}</b></span>
-                    <span>Ekran: <b style={{color:'var(--text-primary)'}}>{u.screen || '—'}</b></span>
-                    <span>Til: <b style={{color:'var(--text-primary)'}}>{u.lang || '—'}</b></span>
-                    <span>Vaqt zonasi: <b style={{color:'var(--text-primary)'}}>{u.timezone || '—'}</b></span>
-                  </div>
-                  {/* Joylashuv */}
-                  {(u.city || u.country) && (
-                    <div style={{ marginTop: '6px', padding: '6px 8px', background: 'var(--bg-card)', borderRadius: '6px', color: 'var(--text-secondary)' }}>
-                      Joylashuv: <b style={{color:'var(--success)'}}>
-                        {[u.city, u.region, u.country].filter(Boolean).join(', ')}
-                      </b>
-                      {u.isp && <span style={{marginLeft:8, color:'var(--text-muted)', fontSize:11}}>{u.isp}</span>}
-                    </div>
-                  )}
-                  {/* IP */}
-                  {u.ip && (
-                    <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-                      IP: {u.ip}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
         </div>
         <div className="stat-card">
           <div className="stat-label"><Activity size={12} style={{ display: 'inline', marginRight: 4 }} />{t('dashSellerL')}</div>
