@@ -1,19 +1,20 @@
 import React from 'react';
 import { Shield, Zap, TrendingUp, Lock, Users, Info } from 'lucide-react';
+import { lm } from '../i18nLM';
 import { useLang } from '../hooks/useLang';
 
 export default function About() {
-  const { t } = useLang();
+  useLang(); // til almashganda qayta chizish
 
   return (
     <div style={{ maxWidth: '850px', margin: '0 auto' }}>
       <div className="page-header">
         <h1 className="page-title">
           <Info size={24} style={{ marginRight: '10px' }} />
-          About NasiyaSale
+          {lm("NasiyaSale haqida")}
         </h1>
         <p className="page-subtitle">
-          A decentralized, ownerless deferred-payment marketplace for the DUR token
+          {lm("DUR tokeni uchun markazlashmagan, egasiz nasiya savdo bozori")}
         </p>
       </div>
 
@@ -21,12 +22,12 @@ export default function About() {
       <section className="card" style={{ padding: '24px', marginBottom: '20px' }}>
         <h2 style={{ fontSize: '1.3rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Shield size={22} color="var(--accent-bright)" />
-          General Principles
+          {lm("Umumiy tamoyillar")}
         </h2>
         <ul style={{ lineHeight: 1.8, paddingLeft: '20px', color: 'var(--text-secondary)' }}>
-          <li><strong>Ownerless and immutable:</strong> The contract has no admin, owner, or upgrade path. It is deployed on Arbitrum One and can never be changed by anyone. Tokens sent to the wrong address cannot be recovered.</li>
-          <li><strong>Everything is open:</strong> All listings, prices, and statuses are transparent on-chain. There are no hidden privileges.</li>
-          <li><strong>Islamic principles:</strong> In collateralized trades, only the debt-equivalent amount of collateral is taken; any surplus is returned to the buyer (rahn). No interest (riba), no penalties.</li>
+          <li><strong>{lm("Egasiz va o'zgarmas:")}</strong> {lm("Kontraktda admin, egasi yoki yangilash yo'li yo'q. U Arbitrum One'ga joylangan va hech kim uni hech qachon o'zgartira olmaydi. Noto'g'ri manzilga yuborilgan tokenlarni qaytarib bo'lmaydi.")}</li>
+          <li><strong>{lm("Hammasi ochiq:")}</strong> {lm("Barcha e'lonlar, narxlar va holatlar blokcheynda ochiq ko'rinadi. Yashirin imtiyozlar yo'q.")}</li>
+          <li><strong>{lm("Islomiy tamoyillar:")}</strong> {lm("Garovli savdoda garovdan faqat qarzga teng qismi olinadi, ortig'i xaridorga qaytariladi (rahn). Foiz (ribo) ham, jarima ham yo'q.")}</li>
         </ul>
       </section>
 
@@ -34,15 +35,15 @@ export default function About() {
       <section className="card" style={{ padding: '24px', marginBottom: '20px' }}>
         <h2 style={{ fontSize: '1.3rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Lock size={22} color="var(--warning)" />
-          Collateralized Trading
+          {lm("Garovli savdo")}
         </h2>
         <ul style={{ lineHeight: 1.8, paddingLeft: '20px', color: 'var(--text-secondary)' }}>
-          <li><strong>Collateral tokens:</strong> Only WBTC and WETH are accepted.</li>
-          <li><strong>Who can post a listing?</strong> Both the seller and the buyer can post a collateralized listing. The buyer transfers collateral to the contract when posting. The seller transfers DUR to the contract when posting.</li>
-          <li><strong>Prices:</strong> The collateral price is taken from Chainlink at listing time and stays locked for the whole trade. If the price hasn't updated in the last 48 hours, a fallback mechanism kicks in.</li>
-          <li><strong>Payment:</strong> The buyer can pay in USDC at any time — early or late. Once paid, the collateral is returned and the buyer earns BL points.</li>
-          <li><strong>Default (if unpaid):</strong> For an overdue collateralized listing, <strong>either the seller or the buyer</strong> can "claim" it. The seller receives only the debt-equivalent amount of collateral; the rest is returned to the buyer.</li>
-          <li><strong>Extra collateral buffer:</strong> The listing creator can increase the collateral value by 0-20%, which protects against price movement.</li>
+          <li><strong>{lm("Garov tokenlari:")}</strong> {lm("Faqat WBTC va WETH qabul qilinadi.")}</li>
+          <li><strong>{lm("Kim e'lon joylay oladi?")}</strong> {lm("Garovli e'lonni sotuvchi ham, xaridor ham joylay oladi. Xaridor e'lon joylaganda garovni kontraktga o'tkazadi. Sotuvchi e'lon joylaganda DUR'ni kontraktga o'tkazadi.")}</li>
+          <li><strong>{lm("Narxlar:")}</strong> {lm("Garov narxi e'lon joylangan paytda Chainlink'dan olinadi va butun savdo davomida qat'iy qoladi. Narx oxirgi 48 soatda yangilanmagan bo'lsa, zaxira mexanizmi ishga tushadi.")}</li>
+          <li><strong>{lm("To'lov:")}</strong> {lm("Xaridor istalgan vaqtda — oldin ham, kech ham — USDC bilan to'lashi mumkin. To'langach garov qaytariladi va xaridor BL ball oladi.")}</li>
+          <li><strong>{lm("To'lanmasa (default):")}</strong> {lm("Muddati o'tgan garovli e'lonni sotuvchi yoki xaridor \"claim\" qilishi mumkin. Sotuvchi garovdan faqat qarzga teng miqdorni oladi, qolgani xaridorga qaytadi.")}</li>
+          <li><strong>{lm("Qo'shimcha garov zaxirasi:")}</strong> {lm("E'lon egasi garov qiymatini 0-20% ga oshirishi mumkin, bu narx o'zgarishidan himoya qiladi.")}</li>
         </ul>
       </section>
 
@@ -50,19 +51,19 @@ export default function About() {
       <section className="card" style={{ padding: '24px', marginBottom: '20px' }}>
         <h2 style={{ fontSize: '1.3rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Users size={22} color="var(--success)" />
-          Uncollateralized Trading (BL-based)
+          {lm("Garovsiz savdo (BL asosida)")}
         </h2>
         <ul style={{ lineHeight: 1.8, paddingLeft: '20px', color: 'var(--text-secondary)' }}>
-          <li><strong>Business Level (BL):</strong> Uncollateralized trading is only available to buyers with sufficient BL points. BL points accumulate over time through successful payments.</li>
-          <li><strong>BL accounting:</strong>
+          <li><strong>{lm("Business Level (BL):")}</strong> {lm("Garovsiz savdo faqat yetarli BL balli bor xaridorlarga ochiq. BL ballari vaqt o'tishi bilan muvaffaqiyatli to'lovlar orqali yig'iladi.")}</li>
+          <li><strong>{lm("BL hisoblash:")}</strong>
             <ul>
-              <li>In collateralized trades: 10% of the DUR amount is added as BL.</li>
-              <li>In uncollateralized trades: 100% of the DUR amount is added as BL (a reward for the higher risk).</li>
+              <li>{lm("Garovli savdoda: DUR miqdorining 10% i BL sifatida qo'shiladi.")}</li>
+              <li>{lm("Garovsiz savdoda: DUR miqdorining 100% i BL sifatida qo'shiladi (yuqori xavf uchun mukofot).")}</li>
             </ul>
           </li>
-          <li><strong>How does it work?</strong> The buyer posts an uncollateralized listing and BL is reserved. Once the seller approves, DUR is transferred to the buyer. If the buyer pays on time, BL increases further.</li>
-          <li><strong>If unpaid:</strong> The buyer's BL with that seller resets to zero, they're blacklisted, and can't post new uncollateralized listings. To get off the blacklist, the debt must be repaid in USDC via <strong>Pay After Default</strong> (BL is not restored, but the ability to trade uncollateralized returns).</li>
-          <li><strong>BL limit:</strong> Total active uncollateralized debt with a single seller cannot exceed 10x their BL. This caps the risk.</li>
+          <li><strong>{lm("Qanday ishlaydi?")}</strong> {lm("Xaridor garovsiz e'lon joylaydi va BL band qilinadi. Sotuvchi tasdiqlagach, DUR xaridorga o'tkaziladi. Xaridor vaqtida to'lasa, BL yana oshadi.")}</li>
+          <li><strong>{lm("To'lanmasa:")}</strong> {lm("Xaridorning shu sotuvchidagi BL'i nolga tushadi, u qora ro'yxatga kiradi va yangi garovsiz e'lon joylay olmaydi. Qora ro'yxatdan chiqish uchun qarzni Pay After Default orqali USDC bilan to'lash kerak (BL tiklanmaydi, lekin garovsiz savdo qilish imkoni qaytadi).")}</li>
+          <li><strong>{lm("BL limiti:")}</strong> {lm("Bitta sotuvchidagi faol garovsiz qarzlar yig'indisi BL'ning o'ndan biridan oshmaydi. Bu xavfni cheklaydi.")}</li>
         </ul>
       </section>
 
@@ -70,13 +71,13 @@ export default function About() {
       <section className="card" style={{ padding: '24px', marginBottom: '20px' }}>
         <h2 style={{ fontSize: '1.3rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <TrendingUp size={22} color="var(--info)" />
-          Price Deviation Protection (anti-flash-loan)
+          {lm("Narx og'ishidan himoya (anti-flash-loan)")}
         </h2>
         <ul style={{ lineHeight: 1.8, paddingLeft: '20px', color: 'var(--text-secondary)' }}>
-          <li><strong>Listing creator's limit:</strong> For every collateralized listing, the creator sets a maximum price deviation percentage (0.01%-20%). This value appears on the listing card as "limit: X.XX%".</li>
-          <li><strong>Automatic protection:</strong> At approval time, the live price from Chainlink is compared against the price at listing time. If the difference exceeds the set percentage, the contract automatically reverts the transaction.</li>
-          <li><strong>Default threshold:</strong> If either party doesn't specify an exact percentage, the contract automatically applies a 2% limit.</li>
-          <li><strong>Two-sided:</strong> The approver can also set their own limit. Whichever of the two limits is stricter is the one that applies.</li>
+          <li><strong>{lm("E'lon egasining limiti:")}</strong> {lm("Har bir garovli e'londa uning egasi narxning ruxsat etilgan maksimal og'ish foizini belgilaydi (0.01%-20%). Bu qiymat e'lon kartasida \"limit: X.XX%\" ko'rinishida chiqadi.")}</li>
+          <li><strong>{lm("Avtomatik himoya:")}</strong> {lm("Tasdiqlash paytida Chainlink'dagi joriy narx e'lon joylangan paytdagi narx bilan solishtiriladi. Farq belgilangan foizdan oshsa, kontrakt tranzaksiyani avtomatik bekor qiladi.")}</li>
+          <li><strong>{lm("Standart chegara:")}</strong> {lm("Tomonlardan biri aniq foiz ko'rsatmasa, kontrakt avtomatik ravishda 2% limit qo'llaydi.")}</li>
+          <li><strong>{lm("Ikki tomonlama:")}</strong> {lm("Tasdiqlovchi ham o'z limitini belgilashi mumkin. Ikki limitdan qaysi biri qattiqroq bo'lsa, o'sha amal qiladi.")}</li>
         </ul>
       </section>
 
@@ -84,24 +85,22 @@ export default function About() {
       <section className="card" style={{ padding: '24px', marginBottom: '20px' }}>
         <h2 style={{ fontSize: '1.3rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Zap size={22} color="var(--accent-bright)" />
-          Price Source (Oracle)
+          {lm("Narx manbasi (Oracle)")}
         </h2>
         <ul style={{ lineHeight: 1.8, paddingLeft: '20px', color: 'var(--text-secondary)' }}>
-          <li><strong>Chainlink:</strong> All prices are sourced from Chainlink's WBTC/USD and ETH/USD feeds on Arbitrum One.</li>
-          <li><strong>L2 Sequencer protection:</strong> If the Arbitrum sequencer goes down, all price-dependent actions are paused. Once the sequencer recovers, there's a 1-hour grace period.</li>
-          <li><strong>Fallback price:</strong> If Chainlink is down for an extended period (more than 48 hours), the fallback price stored on the listing is used. Anyone can refresh this price (refreshSnapshot).</li>
+          <li><strong>{lm("Chainlink:")}</strong> {lm("Barcha narxlar Arbitrum One'dagi Chainlink WBTC/USD va ETH/USD manbalaridan olinadi.")}</li>
+          <li><strong>{lm("L2 Sequencer himoyasi:")}</strong> {lm("Arbitrum sequencer to'xtab qolsa, narxga bog'liq barcha amallar to'xtatiladi. Sequencer tiklangach, 1 soatlik kutish davri bor.")}</li>
+          <li><strong>{lm("Zaxira narx:")}</strong> {lm("Chainlink uzoq vaqt (48 soatdan ko'p) ishlamasa, e'londa saqlangan zaxira narx ishlatiladi. Bu narxni istalgan kishi yangilashi mumkin (refreshSnapshot).")}</li>
         </ul>
       </section>
 
       {/* 6. Addresses — full list on the Tokenomics page */}
       <section className="card" style={{ padding: '24px', marginBottom: '20px' }}>
         <h2 style={{ fontSize: '1.3rem', marginBottom: '12px' }}>
-          Network and Addresses
+          {lm("Tarmoq va manzillar")}
         </h2>
         <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '8px' }}>
-          NasiyaSale runs on <strong>Arbitrum One</strong> (Chain ID 42161).
-          All token and contract addresses — DUR, USDC, WBTC, WETH, CreditSale, and Vault —
-          are listed in full on the <strong>Tokenomics</strong> page and can be verified via Arbiscan links.
+          {lm("NasiyaSale Arbitrum One tarmog'ida ishlaydi (Chain ID 42161). Barcha token va kontrakt manzillari — DUR, USDC, WBTC, WETH, CreditSale va Vault — Tokenomics sahifasida to'liq berilgan va Arbiscan havolalari orqali tekshirilishi mumkin.")}
         </p>
       </section>
     </div>
