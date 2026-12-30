@@ -206,9 +206,40 @@ async function loadCloseEvents() {
   return out;
 }
 
+// Shamlar tarixi. Ba'zi tarmoqlarda api.binance.com ochilmaydi, shuning uchun
+// zaxira — Binance'ning faqat ochiq bozor ma'lumoti beradigan rasmiy manzili.
+const KLINE_HOSTS = ['https://api.binance.com', 'https://data-api.binance.vision'];
+
+async function fetchKlines(interval) {
+  let lastError;
+  for (const host of KLINE_HOSTS) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch(`${host}/api/v3/klines?symbol=BTCUSDC&interval=${interval}&limit=1000`, { signal: controller.signal });
+      if (!res.ok) throw new Error(lm("Binance API xato: {0}", res.status));
+      return await res.json();
+    } catch (e) {
+      lastError = e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastError;
+}
+
+// Grafikdagi vaqt — telefonning mahalliy vaqti bo'yicha (standart holatda UTC)
+const two = (n) => String(n).padStart(2, '0');
+function tickLabel(time, type) {
+  const d = new Date(time * 1000);
+  if (type === 0) return String(d.getFullYear());
+  if (type === 1) return `${two(d.getMonth() + 1)}.${d.getFullYear()}`;
+  if (type === 2) return `${two(d.getDate())}.${two(d.getMonth() + 1)}`;
+  return `${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
 function fmtTime(unixSeconds) {
   const d = new Date(Number(unixSeconds) * 1000);
-  const two = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
 }
 const usd = (raw) => Number(ethers.formatUnits(raw, TOKEN_DECIMALS.USDC)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).replace(/,/g, ' ');
@@ -300,7 +331,9 @@ export default function ListingMarketChart() {
         vertLine: { width: 1, color: 'rgba(255,255,255,0.4)', style: 3, labelBackgroundColor: '#4b5563' },
         horzLine: { width: 1, color: 'rgba(255,255,255,0.4)', style: 3, labelBackgroundColor: '#4b5563' },
       },
+      localization: { timeFormatter: (time) => fmtTime(time) },
       timeScale: {
+        tickMarkFormatter: tickLabel,
         borderColor: 'rgba(255,255,255,0.1)',
         timeVisible: true,
         secondsVisible: false,
@@ -548,11 +581,7 @@ export default function ListingMarketChart() {
 
     setChartLoading(true);
     try {
-      const res = await fetch(
-        `https://api.binance.com/api/v3/klines?symbol=BTCUSDC&interval=${iv}&limit=1000`
-      );
-      if (!res.ok) throw new Error(lm("Binance API xato: {0}", res.status));
-      const raw = await res.json();
+      const raw = await fetchKlines(iv);
 
       const candles = raw.map((k) => ({
         time: Math.floor(k[0] / 1000),
