@@ -1,5 +1,6 @@
 import { useLang } from '../hooks/useLang';
 import { lm } from '../i18nLM';
+import { swapMinOut } from '../utils/swapMinOut';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
 import toast from 'react-hot-toast';
@@ -58,6 +59,7 @@ const DEX_ABI = [
   'function repay(uint256 positionId) external',
   'function liquidate(uint256 positionId) external',
   // Kontraktning BARCHA maxsus xatolari
+  'error TooLittleReceived(uint256 minOut, uint256 actualOut)',
   'error BadChainlinkPrice()',
   'error BadListingParams()',
   'error BadPeriod()',
@@ -92,6 +94,7 @@ const DEX_ABI = [
 ];
 
 const ERROR_MESSAGES = {
+  TooLittleReceived: "Narx juda o'zgarib ketdi (1% dan ko'p) — svop bekor qilindi, birozdan keyin qayta urinib ko'ring",
   CannotApproveOwnListing: "O'zingiz joylagan e'lon/taklifni o'zingiz bajara olmaysiz — buni faqat boshqa hamyon amalga oshirishi mumkin",
   ListingNotPending: "Bu e'lon/taklif allaqachon tasdiqlangan yoki bekor qilingan",
   PriceTooHigh: "Narx tannarxdan +10%dan oshib ketgan",
@@ -433,9 +436,10 @@ export default function ListingMarketPositions() {
     try {
       await ensureCorrectChain();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
+      const minOut = await swapMinOut(DEX_ADDRESS, signer, position.id, targetTokenId);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.swapCollateral(position.id, targetTokenId, 0), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
+        withWalletTimeout(dex.swapCollateral(position.id, targetTokenId, minOut), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
       await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);

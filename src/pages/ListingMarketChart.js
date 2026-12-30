@@ -1,5 +1,6 @@
 import { useLang } from '../hooks/useLang';
 import { lm } from '../i18nLM';
+import { swapMinOut } from '../utils/swapMinOut';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ethers } from 'ethers';
 import { createChart, ColorType, CandlestickSeries, LineSeries, createSeriesMarkers, CrosshairMode } from 'lightweight-charts';
@@ -62,6 +63,7 @@ const DEX_ABI = [
   'event Liquidated(uint256 indexed positionId, address indexed liquidator, bool deadlineTriggered, uint256 botReward, uint256 paidToSeller, uint256 returnedToBuyer)',
   'function swapCollateral(uint256 positionId, uint8 targetTokenId, uint256 minAmountOut) external',
   // Kontraktning maxsus xatolari
+  'error TooLittleReceived(uint256 minOut, uint256 actualOut)',
   'error BadChainlinkPrice()',
   'error BadTokenId()',
   'error NoPriceAvailable()',
@@ -80,6 +82,7 @@ const DEX_ABI = [
 ];
 
 const ERROR_MESSAGES = {
+  TooLittleReceived: "Narx juda o'zgarib ketdi (1% dan ko'p) — svop bekor qilindi, birozdan keyin qayta urinib ko'ring",
   PositionWouldBeLiquidatable: "Narx o'zgargani sababli bu pozitsiya ochilgan zahoti likvidatsiya chegarasida bo'lar edi — birozdan keyin qayta urinib ko'ring",
   SameToken: "Garov allaqachon shu tokenda",
   BadTokenId: "Noto'g'ri token tanlandi",
@@ -839,9 +842,10 @@ export default function ListingMarketChart() {
     try {
       await ensureCorrectChain();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
+      const minOut = await swapMinOut(DEX_ADDRESS, signer, position.id, targetTokenId);
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.swapCollateral(position.id, targetTokenId, 0), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
+        withWalletTimeout(dex.swapCollateral(position.id, targetTokenId, minOut), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
       await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);

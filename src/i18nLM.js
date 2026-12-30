@@ -443,6 +443,7 @@ const T = {
   "Chiqish": ["Чиқиш", "Выйти", "Log out"],
   "Ko'rish rejimida tranzaksiya yuborib bo'lmaydi. Hamyonni ulang.": ["Кўриш режимида транзакция юбориб бўлмайди. Ҳамённи уланг.", "В режиме просмотра нельзя отправить транзакцию. Подключите кошелёк.", "You cannot send transactions in view-only mode. Connect a wallet."],
   "Manzil noto'g'ri. 0x bilan boshlanadigan to'liq manzilni kiriting.": ["Манзил нотўғри. 0x билан бошланадиган тўлиқ манзилни киритинг.", "Неверный адрес. Введите полный адрес, начинающийся с 0x.", "Invalid address. Enter the full address starting with 0x."],
+  "Narx juda o'zgarib ketdi (1% dan ko'p) — svop bekor qilindi, birozdan keyin qayta urinib ko'ring": ["Нарх жуда ўзгариб кетди (1% дан кўп) — своп бекор қилинди, бироздан кейин қайта уриниб кўринг", "Цена слишком сильно отличается (более 1%) — обмен отменён, попробуйте чуть позже", "Price moved too much (over 1%) — swap cancelled, try again shortly"],
 };
 
 export function lm(text, ...vals) {
