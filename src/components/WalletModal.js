@@ -1,33 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useWeb3 } from '../hooks/useWeb3';
 import { useLang } from '../hooks/useLang';
 import { X, Eye, AlertTriangle, Smartphone } from 'lucide-react';
 
 export default function WalletModal({ onClose }) {
-  const { connecting, connectMetaMask, connectWalletConnect, connectByAddress } = useWeb3();
+  const { account, connecting, connectMetaMask, connectWalletConnect, connectByAddress } = useWeb3();
   const { t } = useLang();
   const [step, setStep]       = useState('choose');
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
   const [wcLoading, setWcLoading] = useState(false);
 
-  const handleMetaMask = async () => {
-    await connectMetaMask();
-    toast.success(t('walletConnected'));
-    onClose();
-  };
+  // Hamyon ulanishi bilan oyna o'zi yopiladi (mobil ilovadan qaytganda ham)
+  useEffect(() => {
+    if (account) onClose();
+  }, [account, onClose]);
+
+  const handleMetaMask = () => connectMetaMask();
 
   const handleWalletConnect = async () => {
     setWcLoading(true);
     try {
-      const ok = await connectWalletConnect();
-      if (ok) {
-        toast.success(t('walletConnected'));
-        onClose();
-      }
-    } catch (e) {
-      console.error('WC error:', e);
+      await connectWalletConnect();
     } finally {
       setWcLoading(false);
     }
