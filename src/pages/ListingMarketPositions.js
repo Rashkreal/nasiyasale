@@ -220,13 +220,13 @@ function fmt(raw, decimals, sigFigs = 4) {
   let str;
   if (abs >= 1) {
     str = num.toPrecision(sigFigs);
-    if (str.includes('e') || str.includes('E')) str = num.toFixed(0);
+    if (str.includes('e')) str = num.toFixed(0);
   } else {
-    const leadingZeros = Math.ceil(-Math.log10(abs));
-    const places = Math.min(leadingZeros + sigFigs, 18);
+    const places = Math.min(Math.ceil(-Math.log10(abs)) + sigFigs, 18);
     str = num.toFixed(places);
   }
-  return str.replace(/\.?0+$/, '').replace(/\.$/, '');
+  // nollar faqat kasr qismidan olib tashlanadi (1000 → "1" bo'lib qolmasin)
+  return str.includes('.') ? str.replace(/0+$/, '').replace(/\.$/, '') : str;
 }
 
 const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];

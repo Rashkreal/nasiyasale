@@ -8,6 +8,7 @@ import { TOKEN_ADDRESSES, TOKEN_DECIMALS, ERC20_ABI, ARBITRUM_ONE } from '../abi
 import { saveLocalTxHistory } from '../utils/localTxHistory';
 import { loadApproveMultiplier } from './Settings';
 import { withRetry, buildProviderList } from '../utils/rpcRetry';
+import LiqInfo from '../components/LiqInfo';
 import { Tag, ShoppingCart, Info, AlertCircle, Loader2 } from 'lucide-react';
 
 // ══════════════════════════════════════════════════════════════════════
@@ -207,7 +208,17 @@ function fmt(raw, decimals, sigFigs = 4) {
   const num = parseFloat(ethers.formatUnits(raw, decimals));
   if (!isFinite(num)) return '—';
   if (num === 0) return '0';
-  return num.toPrecision(sigFigs).replace(/\.?0+$/, '').replace(/\.$/, '');
+  const abs = Math.abs(num);
+  let str;
+  if (abs >= 1) {
+    str = num.toPrecision(sigFigs);
+    if (str.includes('e')) str = num.toFixed(0);
+  } else {
+    const places = Math.min(Math.ceil(-Math.log10(abs)) + sigFigs, 18);
+    str = num.toFixed(places);
+  }
+  // nollar faqat kasr qismidan olib tashlanadi (1000 → "1" bo'lib qolmasin)
+  return str.includes('.') ? str.replace(/0+$/, '').replace(/\.$/, '') : str;
 }
 
 export default function ListingMarket() {
@@ -465,6 +476,14 @@ export default function ListingMarket() {
               </div>
             )}
           </div>
+        )}
+
+        {preview && preview.garovRaw !== null && !preview.overCap && (
+          <LiqInfo
+            priceUSDC={ethers.parseUnits(priceUSDC, TOKEN_DECIMALS.USDC)}
+            collateralWbtc={ethers.parseUnits(wbtcAmount, TOKEN_DECIMALS.WBTC) + preview.garovRaw}
+            wbtcPrice={fairPriceRaw}
+          />
         )}
 
         <button className="btn btn-primary" disabled={!canSubmit} onClick={handleSubmit}>

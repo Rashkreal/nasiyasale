@@ -8,6 +8,7 @@ import { TOKEN_ADDRESSES, TOKEN_DECIMALS, ERC20_ABI } from '../abi/contract';
 import { saveLocalTxHistory } from '../utils/localTxHistory';
 import { loadApproveMultiplier } from './Settings';
 import { Tag, ShoppingCart, RefreshCw, X } from 'lucide-react';
+import LiqInfo from '../components/LiqInfo';
 
 // ══════════════════════════════════════════════════════════════════════
 //  E'lonlarni ko'rish + tasdiqlash — ListingMarket.js (e'lon joylash)
@@ -207,7 +208,17 @@ function fmt(raw, decimals, sigFigs = 4) {
   const num = parseFloat(ethers.formatUnits(raw, decimals));
   if (!isFinite(num)) return '—';
   if (num === 0) return '0';
-  return num.toPrecision(sigFigs).replace(/\.?0+$/, '').replace(/\.$/, '');
+  const abs = Math.abs(num);
+  let str;
+  if (abs >= 1) {
+    str = num.toPrecision(sigFigs);
+    if (str.includes('e')) str = num.toFixed(0);
+  } else {
+    const places = Math.min(Math.ceil(-Math.log10(abs)) + sigFigs, 18);
+    str = num.toFixed(places);
+  }
+  // nollar faqat kasr qismidan olib tashlanadi (1000 → "1" bo'lib qolmasin)
+  return str.includes('.') ? str.replace(/0+$/, '').replace(/\.$/, '') : str;
 }
 
 const PAGE_SIZE = 20;
@@ -642,6 +653,13 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
         {!previewLoading && garovPreview === null && belowMin && minFillWbtc !== null &&
           lm("Qisman olishda kamida ~{0} WBTC kerak (yoki hammasini oling)", fmt(minFillWbtc, TOKEN_DECIMALS.WBTC))}
       </div>
+      {valid && !previewLoading && garovPreview !== null && (
+        <LiqInfo
+          priceUSDC={partialPriceUSDC}
+          collateralWbtc={amountRaw + garovPreview}
+          wbtcPrice={wbtcPrice}
+        />
+      )}
     </div>
   );
 }

@@ -62,7 +62,17 @@ function fmt(raw, decimals, sigFigs = 4) {
   const num = parseFloat(ethers.formatUnits(raw, decimals));
   if (!isFinite(num)) return '—';
   if (num === 0) return '0';
-  return num.toPrecision(sigFigs).replace(/\.?0+$/, '').replace(/\.$/, '');
+  const abs = Math.abs(num);
+  let str;
+  if (abs >= 1) {
+    str = num.toPrecision(sigFigs);
+    if (str.includes('e')) str = num.toFixed(0);
+  } else {
+    const places = Math.min(Math.ceil(-Math.log10(abs)) + sigFigs, 18);
+    str = num.toFixed(places);
+  }
+  // nollar faqat kasr qismidan olib tashlanadi (1000 → "1" bo'lib qolmasin)
+  return str.includes('.') ? str.replace(/0+$/, '').replace(/\.$/, '') : str;
 }
 
 const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
