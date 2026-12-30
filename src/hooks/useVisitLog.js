@@ -23,6 +23,19 @@ function device() {
   return `${os} · ${br}`;
 }
 
+// Telegram xabari: bitta tabda bir marta (sahifa yangilansa qayta yuborilmaydi)
+function notifyOwner(info) {
+  try {
+    if (sessionStorage.getItem('ns_notified')) return;
+    sessionStorage.setItem('ns_notified', '1');
+  } catch { /* xotira yopiq bo'lsa ham yuboramiz */ }
+  fetch('/api/notify', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(info),
+  }).catch(() => {});
+}
+
 export function isOwnerDevice() {
   try { return localStorage.getItem('ns_owner') === '1'; } catch { return false; }
 }
@@ -63,6 +76,7 @@ export function useVisitLog() {
           });
           created = true;
           visit.current = node.key;
+          notifyOwner({ page: path.current, device: device(), bot: Boolean(reason) });
         }
         await onDisconnect(out).set(serverTimestamp());
         await set(out, null); // qayta ulanganda "chiqdi" belgisi olib tashlanadi
