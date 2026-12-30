@@ -24,6 +24,8 @@ import ListingMarketChart from './pages/ListingMarketChart';
 import Tokenomics from './pages/Tokenomics';
 import Settings from './pages/Settings';
 import Whitepaper from './pages/Whitepaper';
+import Visits from './pages/Visits';
+import { VisitLogger } from './hooks/useVisitLog';
 import './App.css';
 export default function App() {
   return (
@@ -31,6 +33,7 @@ export default function App() {
       <LangProvider>
         <Web3Provider>
           <BrowserRouter>
+            <VisitLogger />
             <Toaster position="top-right" toastOptions={{
               style: { background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border)', fontSize: '14px' },
               success: { iconTheme: { primary: 'var(--success)', secondary: 'white' } },
@@ -55,6 +58,7 @@ export default function App() {
                 <Route path="/tokenomics" element={<Tokenomics />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/whitepaper" element={<Whitepaper />} />
+                <Route path="/admin" element={<Visits />} />
               </Routes>
             </Layout>
           </BrowserRouter>
