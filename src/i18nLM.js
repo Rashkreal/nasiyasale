@@ -399,6 +399,21 @@ const T = {
   "Yozilayotgan paytda smart-kontraktlar hali mustaqil auditdan o'tmagan. Foydalanuvchilar ular bilan o'z xavfi ostida ishlaydi.": ["Ёзилаётган пайтда смарт-контрактлар ҳали мустақил аудитдан ўтмаган. Фойдаланувчилар улар билан ўз хавфи остида ишлайди.", "На момент написания смарт-контракты ещё не прошли независимый аудит. Пользователи взаимодействуют с ними на свой риск.", "The smart contracts have not yet been independently audited at the time of writing. Users interact with them at their own risk."],
   "NasiyaSale hali Shariatga muvofiq deb sertifikatlanmagan; bunday ekspertiza rejalashtirilgan, lekin tugallanmagan.": ["NasiyaSale ҳали Шариатга мувофиқ деб сертификатланмаган; бундай экспертиза режалаштирилган, лекин тугалланмаган.", "NasiyaSale ещё не сертифицирован как соответствующий шариату; такая экспертиза запланирована, но не завершена.", "NasiyaSale is not yet certified as Sharia-compliant; such review is planned but not complete."],
   "Kriptovalyuta qoidalari davlatga qarab farq qiladi. Foydalanuvchilar o'z yurisdiksiyasi qonunlariga rioya qilishga o'zlari javobgar.": ["Криптовалюта қоидалари давлатга қараб фарқ қилади. Фойдаланувчилар ўз юрисдикцияси қонунларига риоя қилишга ўзлари жавобгар.", "Регулирование криптовалют различается по странам. Пользователи сами отвечают за соблюдение законов своей юрисдикции.", "Cryptocurrency regulations vary by country. Users are responsible for complying with the laws of their own jurisdiction."],
+  "Yangilash": ["Янгилаш", "Обновить", "Refresh"],
+  "Savdo": ["Савдо", "Торговля", "Trade"],
+  "Tarix": ["Тарих", "История", "History"],
+  "Sredstva": ["Маблағ", "Средства", "Equity"],
+  "Qarz": ["Қарз", "Долг", "Debt"],
+  "Farq": ["Фарқ", "Разница", "Difference"],
+  "Ortiqcha garov": ["Ортиқча гаров", "Свободный залог", "Free collateral"],
+  "Garov darajasi": ["Гаров даражаси", "Уровень залога", "Collateral level"],
+  "Muddat:": ["Муддат:", "Срок:", "Due:"],
+  "Likvidatsiya narxi:": ["Ликвидация нархи:", "Цена ликвидации:", "Liquidation price:"],
+  "Yopilgan bitimlar yo'q.": ["Ёпилган битимлар йўқ.", "Закрытых сделок нет.", "No closed deals."],
+  "Xarid": ["Харид", "Покупка", "Buy"],
+  "Sotuv": ["Сотув", "Продажа", "Sell"],
+  "Likvidatsiya": ["Ликвидация", "Ликвидация", "Liquidated"],
+  "Sizga:": ["Сизга:", "Вам:", "To you:"],
 };
 
 export function lm(text, ...vals) {

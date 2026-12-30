@@ -2,12 +2,12 @@ import { useLang } from '../hooks/useLang';
 import { lm } from '../i18nLM';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ethers } from 'ethers';
-import { createChart, ColorType, CandlestickSeries, HistogramSeries, CrosshairMode } from 'lightweight-charts';
+import { createChart, ColorType, CandlestickSeries, CrosshairMode } from 'lightweight-charts';
 import toast from 'react-hot-toast';
 import { useWeb3 } from '../hooks/useWeb3';
 import { TOKEN_ADDRESSES, TOKEN_DECIMALS, ERC20_ABI } from '../abi/contract';
 import { saveLocalTxHistory } from '../utils/localTxHistory';
-import { RefreshCw, ArrowRightLeft, ChevronDown, ChevronUp, Maximize2, Minimize2, MoveVertical, MoveHorizontal, TrendingUp, Eraser } from 'lucide-react';
+import { RefreshCw, ArrowRightLeft, ChevronDown, ChevronUp, Pencil, Maximize2, Minimize2, MoveVertical, MoveHorizontal, TrendingUp, Eraser } from 'lucide-react';
 
 // ══════════════════════════════════════════════════════════════════════
 //  BTC/USDC grafigi + ochiq pozitsiyalarni boshqarish (MetaTrader'ga
@@ -52,6 +52,12 @@ const DEX_ABI = [
   'function totalPositionsByBuyer(address buyer) external view returns (uint256)',
   'function getPositionsByBuyer(address buyer, uint256 offset, uint256 limit) external view returns (tuple(address buyer, address seller, uint256 priceUSDC, uint256 dueDate, uint8 collateralTokenId, uint256 collateralAmount, uint16 bufferBps, uint8 status)[] result, uint256[] ids)',
   'function PROTOCOL_FEE_BPS() external view returns (uint16)',
+  'function requiredFloor(uint256 positionId) external view returns (uint256)',
+  'function liquidationPrice(uint256 positionId) external view returns (uint256)',
+  'function totalPositionsBySeller(address seller) external view returns (uint256)',
+  'function getPositionsBySeller(address seller, uint256 offset, uint256 limit) external view returns (tuple(address buyer, address seller, uint256 priceUSDC, uint256 dueDate, uint8 collateralTokenId, uint256 collateralAmount, uint16 bufferBps, uint8 status)[] result, uint256[] ids)',
+  'event Repaid(uint256 indexed positionId, address indexed buyer, uint256 amountPaid, uint8 collateralTokenId, uint256 collateralReturned)',
+  'event Liquidated(uint256 indexed positionId, address indexed liquidator, bool deadlineTriggered, uint256 botReward, uint256 paidToSeller, uint256 returnedToBuyer)',
   'function swapCollateral(uint256 positionId, uint8 targetTokenId, uint256 minAmountOut) external',
   // Kontraktning maxsus xatolari
   'error BadChainlinkPrice()',
@@ -176,6 +182,46 @@ const INTERVALS = [
   { value: '1M',  label: 'MN'  },
 ];
 
+// Yopilish sanasi va tranzaksiya faqat voqealarda saqlanadi. RPC katta blok
+// oralig'ini rad etgani uchun Blockscout indeksidan o'qiymiz; ishlamasa,
+// tarix sanasiz ko'rsatiladi.
+const LOGS_URL = `https://arbitrum.blockscout.com/api?module=logs&action=getLogs&address=${DEX_ADDRESS}&fromBlock=0&toBlock=latest`;
+
+async function loadCloseEvents() {
+  const out = {};
+  try {
+    const res = await fetch(LOGS_URL);
+    const json = await res.json();
+    for (const log of json.result || []) {
+      let parsed = null;
+      try { parsed = DEX_INTERFACE.parseLog({ topics: log.topics.filter(Boolean), data: log.data }); } catch { /* boshqa voqea */ }
+      if (!parsed) continue;
+      out[parsed.args.positionId.toString()] = { time: Number(log.timeStamp), txHash: log.transactionHash, args: parsed.args };
+    }
+  } catch (e) {
+    console.error('load close events error:', e);
+  }
+  return out;
+}
+
+function fmtTime(unixSeconds) {
+  const d = new Date(Number(unixSeconds) * 1000);
+  const two = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+const usd = (raw) => Number(ethers.formatUnits(raw, TOKEN_DECIMALS.USDC)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).replace(/,/g, ' ');
+
+// MT5'dagi "Balans ........ 100.00" ko'rinishidagi qator
+function AccountRow({ label, value }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '3px 0', fontSize: 13 }}>
+      <span style={{ fontWeight: 600 }}>{label}:</span>
+      <span style={{ flex: 1, borderBottom: '1px dotted var(--text-muted)', opacity: 0.4 }} />
+      <span className="mono" style={{ fontWeight: 700 }}>{value}</span>
+    </div>
+  );
+}
+
 export default function ListingMarketChart() {
   useLang(); // til almashganda qayta chizish
   const { account, signer, ensureCorrectChain, openWalletForRequest, refreshBalances } = useWeb3();
@@ -184,7 +230,6 @@ export default function ListingMarketChart() {
   const fullscreenWrapperRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
-  const volumeSeriesRef = useRef(null);
   // Har bir vaqt oralig'i (M1, H1, D1...) uchun ALOHIDA kattalashtirish
   // holatini saqlaydi — shunda bir taymfreymdan boshqasiga o'tib,
   // qaytib kelganda, oldin qanday kattalashtirgan bo'lsangiz, xuddi
@@ -218,6 +263,9 @@ export default function ListingMarketChart() {
   const [positionsLoading, setPositionsLoading] = useState(true);
   const [expandedId, setExpandedId] = useState(null);
   const [actionLoading, setActionLoading] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [tab, setTab] = useState('trade'); // 'trade' | 'history'
+  const [showDrawTools, setShowDrawTools] = useState(false);
 
   // ── Grafikni bir marta yaratish ─────────────────────────────────────
   useEffect(() => {
@@ -229,8 +277,8 @@ export default function ListingMarketChart() {
         textColor: '#9ca3af',
       },
       grid: {
-        vertLines: { color: 'rgba(255,255,255,0.06)' },
-        horzLines: { color: 'rgba(255,255,255,0.06)' },
+        vertLines: { color: 'rgba(128,128,128,0.18)', style: 1 },
+        horzLines: { color: 'rgba(128,128,128,0.18)', style: 1 },
       },
       // MT5 uslubidagi nishon chizig'i (crosshair) — sichqoncha turgan
       // joyda aniq narx va vaqtni ko'rsatadi, erkin harakatlanadi.
@@ -250,7 +298,7 @@ export default function ListingMarketChart() {
       },
       rightPriceScale: {
         borderColor: 'rgba(255,255,255,0.1)',
-        scaleMargins: { top: 0.1, bottom: 0.25 }, // pastda hajm uchun joy
+        scaleMargins: { top: 0.08, bottom: 0.08 },
       },
       // MT5 kabi to'liq interaktivlik: sichqoncha g'ildiragi bilan zum,
       // ushlab surish (drag) bilan harakatlanish, ikki barmoq bilan
@@ -268,7 +316,7 @@ export default function ListingMarketChart() {
         axisDoubleClickReset: { time: true, price: true }, // ikki marta bosish — asl holatga qaytarish
       },
       width: chartContainerRef.current.clientWidth,
-      height: 480,
+      height: chartContainerRef.current.clientHeight,
     });
 
     const series = chart.addSeries(CandlestickSeries, {
@@ -279,19 +327,8 @@ export default function ListingMarketChart() {
       wickDownColor: '#ef4444',
     });
 
-    // Hajm (volume) ustunlari — grafikning pastki qismida, alohida
-    // masshtabda (narx masshtabiga aralashmasligi uchun).
-    const volumeSeries = chart.addSeries(HistogramSeries, {
-      priceFormat: { type: 'volume' },
-      priceScaleId: 'volume',
-    });
-    chart.priceScale('volume').applyOptions({
-      scaleMargins: { top: 0.8, bottom: 0 },
-    });
-
     chartRef.current = chart;
     seriesRef.current = series;
-    volumeSeriesRef.current = volumeSeries;
 
     const handleResize = () => {
       if (chartContainerRef.current) {
@@ -487,14 +524,7 @@ export default function ListingMarketChart() {
         close: parseFloat(k[4]),
       }));
 
-      const volumes = raw.map((k) => ({
-        time: Math.floor(k[0] / 1000),
-        value: parseFloat(k[5]),
-        color: parseFloat(k[4]) >= parseFloat(k[1]) ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)',
-      }));
-
       if (seriesRef.current) seriesRef.current.setData(candles);
-      if (volumeSeriesRef.current) volumeSeriesRef.current.setData(volumes);
 
       // Shu ANIQ oraliq uchun saqlangan ko'rinish bormi (yoki hozirgina
       // yuqorida saqlangan bo'lsa) — tiklaymiz; bo'lmasa (birinchi marta
@@ -503,7 +533,8 @@ export default function ListingMarketChart() {
       if (savedRange) {
         chartRef.current?.timeScale().setVisibleLogicalRange(savedRange);
       } else {
-        chartRef.current?.timeScale().fitContent();
+        // MT5 kabi: oxirgi ~70 ta sham
+        chartRef.current?.timeScale().setVisibleLogicalRange({ from: candles.length - 70, to: candles.length + 8 });
       }
 
       if (candles.length >= 2) {
@@ -569,11 +600,6 @@ export default function ListingMarketChart() {
           };
           seriesRef.current?.update(candle);
 
-          volumeSeriesRef.current?.update({
-            time: candle.time,
-            value: parseFloat(k.v),
-            color: candle.close >= candle.open ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)',
-          });
 
           setLastPrice(candle.close);
           if (referenceOpenRef.current) {
@@ -611,31 +637,44 @@ export default function ListingMarketChart() {
 
   // ── Pozitsiyalarni yuklash ───────────────────────────────────────────
   const loadPositions = useCallback(async () => {
-    if (!account) { setPositions([]); setPositionsLoading(false); return; }
+    if (!account) { setPositions([]); setHistory([]); setPositionsLoading(false); return; }
     setPositionsLoading(true);
     try {
       const provider = await getReadProvider();
       const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, provider);
 
-      const total = await dex.totalPositionsByBuyer(account);
-      const [rawPositions, ids] = await dex.getPositionsByBuyer(account, 0, total);
+      const fetchSide = async (role, totalFn, listFn) => {
+        const total = await dex[totalFn](account);
+        if (total === 0n) return [];
+        const [rows, ids] = await dex[listFn](account, 0, total);
+        return rows.map((p, i) => ({
+          role,
+          id: ids[i],
+          priceUSDC: p.priceUSDC,
+          dueDate: p.dueDate,
+          collateralTokenId: Number(p.collateralTokenId),
+          collateralAmount: p.collateralAmount,
+          status: Number(p.status),
+        }));
+      };
+      const [bought, sold] = await Promise.all([
+        fetchSide('buyer', 'totalPositionsByBuyer', 'getPositionsByBuyer'),
+        fetchSide('seller', 'totalPositionsBySeller', 'getPositionsBySeller'),
+      ]);
+      const newestFirst = (a, b) => Number(b.id - a.id);
 
-      const loaded = await Promise.all(
-        rawPositions.map(async (p, i) => {
-          let value = null;
-          try { value = await dex.currentValue(ids[i]); } catch { /* narx manbai vaqtincha mavjud emas */ }
-          return {
-            id: ids[i],
-            priceUSDC: p.priceUSDC,
-            collateralTokenId: Number(p.collateralTokenId),
-            collateralAmount: p.collateralAmount,
-            status: Number(p.status),
-            value,
-          };
+      const open = await Promise.all(
+        bought.filter((p) => p.status === 0).map(async (p) => {
+          const safe = async (fn) => { try { return await dex[fn](p.id); } catch { return null; } };
+          const [value, floor, liqPrice] = await Promise.all([safe('currentValue'), safe('requiredFloor'), safe('liquidationPrice')]);
+          return { ...p, value, floor, liqPrice };
         })
       );
+      setPositions(open.sort(newestFirst));
 
-      setPositions(loaded.filter((p) => p.status === 0).sort((a, b) => Number(b.id - a.id)));
+      const closed = [...bought, ...sold].filter((p) => p.status !== 0).sort(newestFirst);
+      const events = closed.length ? await loadCloseEvents() : {};
+      setHistory(closed.map((p) => ({ ...p, event: events[p.id.toString()] })));
     } catch (e) {
       console.error('load positions error:', e);
     } finally {
@@ -657,6 +696,34 @@ export default function ListingMarketChart() {
     document.addEventListener('fullscreenchange', handleFsChange);
     return () => document.removeEventListener('fullscreenchange', handleFsChange);
   }, []);
+
+  useEffect(() => {
+    const series = seriesRef.current;
+    if (!series) return undefined;
+    const lines = positions
+      .filter((p) => p.collateralTokenId === TOKEN_WBTC && p.liqPrice)
+      .map((p) => series.createPriceLine({
+        price: Number(ethers.formatUnits(p.liqPrice, TOKEN_DECIMALS.USDC)),
+        color: '#f59e0b',
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: `#${p.id.toString()} LIQ`,
+      }));
+    // Likvidatsiya chizig'i shamlardan pastda qolsa ham ko'rinib tursin
+    const prices = lines.map((line) => line.options().price);
+    series.applyOptions({
+      autoscaleInfoProvider: (original) => {
+        const res = original();
+        if (res && prices.length) {
+          res.priceRange.minValue = Math.min(res.priceRange.minValue, ...prices);
+          res.priceRange.maxValue = Math.max(res.priceRange.maxValue, ...prices);
+        }
+        return res;
+      },
+    });
+    return () => lines.forEach((line) => { try { series.removePriceLine(line); } catch { /* grafik yopilgan */ } });
+  }, [positions]);
 
   const toggleFullscreen = useCallback(() => {
     if (!fullscreenWrapperRef.current) return;
@@ -708,211 +775,198 @@ export default function ListingMarketChart() {
     }
   };
 
+  // MT5'dagi "Savdo" bo'limidagi hisob qatorlari — faqat ochiq xarid pozitsiyalaridan
+  const valued = positions.every((p) => p.value !== null && p.floor !== null);
+  const equity = positions.reduce((sum, p) => sum + (p.value ?? 0n), 0n);
+  const debt = positions.reduce((sum, p) => sum + p.priceUSDC, 0n);
+  const free = positions.reduce((sum, p) => sum + (p.value !== null && p.floor !== null && p.value > p.floor ? p.value - p.floor : 0n), 0n);
+  const level = debt > 0n ? Number((equity * 10000n) / debt) / 100 : null;
+
+  const toolBtn = (active) => `btn btn-sm ${active ? 'btn-primary' : 'btn-outline'}`;
+  const compact = { padding: '4px 8px', minWidth: 0 };
+  const muted = { fontSize: 12, color: 'var(--text-muted)' };
+  const emptyBox = { textAlign: 'center', padding: 24, ...muted };
+  const rowStyle = { padding: '10px 2px', borderBottom: '1px solid rgba(128,128,128,0.2)' };
+
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: '20px 16px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, flexWrap: 'wrap', gap: 10 }}>
-        <h2 style={{ margin: 0 }}>{lm("BTC/USDC grafigi")}</h2>
-        <button className="btn btn-outline btn-sm" onClick={() => { loadChart(); loadPositions(); }} disabled={chartLoading}>
-          <RefreshCw size={14} className={chartLoading ? 'spin' : ''} />
-        </button>
-      </div>
-      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 16 }}>
-        {lm("Bozor ma'lumoti (Binance) — narxni ko'rgan holda, ochiq pozitsiyalaringizning svop amallarini shu yerda bajaring.")}
-      </p>
-
-      {lastPrice !== null && (
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 16 }}>
-          <div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{lm("Joriy narx")}</div>
-            <div style={{ fontSize: 22, fontWeight: 700 }}>${lastPrice.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
-          </div>
-          {priceChange !== null && (
-            <div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{lm("O'zgarish")}</div>
-              <div style={{ fontSize: 16, fontWeight: 600, color: priceChange >= 0 ? 'var(--success)' : 'var(--danger)' }}>
-                {priceChange >= 0 ? '+' : ''}{priceChange.toFixed(2)}%
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      <div style={{ display: 'flex', gap: 4, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        {INTERVALS.map((iv) => (
-          <button
-            key={iv.value}
-            className={`btn btn-sm ${interval === iv.value ? 'btn-primary' : 'btn-outline'}`}
-            style={{ minWidth: 44, padding: '4px 8px', fontWeight: 600 }}
-            onClick={() => handleIntervalChange(iv.value)}
-          >
-            {iv.label}
-          </button>
-        ))}
-      </div>
-
-      <div style={{ display: 'flex', gap: 4, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <span style={{ fontSize: 11, color: 'var(--text-muted)', marginRight: 2 }}>{lm("Chizish:")}</span>
-        <button
-          className={`btn btn-sm ${activeDrawTool === 'vertical' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => selectDrawTool('vertical')}
-          title={lm("Vertikal chiziq")}
-        >
-          <MoveVertical size={14} />
-        </button>
-        <button
-          className={`btn btn-sm ${activeDrawTool === 'diagonal' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => selectDrawTool('diagonal')}
-          title={lm("Diagonal (trend) chiziq")}
-        >
-          <TrendingUp size={14} />
-        </button>
-        <button
-          className={`btn btn-sm ${activeDrawTool === 'horizontal' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => selectDrawTool('horizontal')}
-          title={lm("Gorizontal chiziq (narx darajasi)")}
-        >
-          <MoveHorizontal size={14} />
-        </button>
-        {drawings.length > 0 && (
-          <button className="btn btn-outline btn-sm" onClick={clearDrawings} title={lm("Barcha chiziqlarni tozalash")}>
-            <Eraser size={14} />
-          </button>
-        )}
-        <div style={{ flex: 1 }} />
-        <button
-          className="btn btn-outline btn-sm"
-          onClick={() => chartRef.current?.timeScale().fitContent()}
-          title={lm("Ko'rinishni asl holatga qaytarish")}
-        >
-          {lm("Sig'dirish")}
-        </button>
-        <button
-          className="btn btn-outline btn-sm"
-          onClick={toggleFullscreen}
-          title={isFullscreen ? lm("To'liq ekrandan chiqish") : lm("To'liq ekran")}
-        >
-          {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-        </button>
-      </div>
-
-      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>
-        {activeDrawTool
-          ? (activeDrawTool === 'diagonal' && awaitingSecondPoint
-              ? lm("Ikkinchi (tugash) nuqtani bosing")
-              : lm("Chiziq chizish uchun grafikda bosing"))
-          : lm("Sichqoncha g'ildiragi — kattalashtirish · Ushlab surish — harakatlanish · O'q/narx shkalasida ikki marta bosish — asl holat")}
-      </div>
-
+    <div style={{ maxWidth: 900, margin: '0 auto', padding: '8px 8px 20px' }}>
       <div
         ref={fullscreenWrapperRef}
-        className="card"
-        style={{
-          padding: 12,
-          marginBottom: 20,
-          background: isFullscreen ? 'var(--bg-primary, #0a0a0f)' : undefined,
-          display: 'flex',
-          flexDirection: 'column',
-        }}
+        style={{ display: 'flex', flexDirection: 'column', background: isFullscreen ? 'var(--bg-primary, #0a0a0f)' : undefined, padding: isFullscreen ? 8 : 0 }}
       >
-        <div style={{ position: 'relative', width: '100%', height: isFullscreen ? '100vh' : 480 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
+          <b style={{ fontSize: 15 }}>BTCUSDC</b>
+          {lastPrice !== null && (
+            <span className="mono" style={{ fontSize: 17, fontWeight: 700, color: priceChange >= 0 ? 'var(--success)' : 'var(--danger)' }}>
+              {lastPrice.toFixed(2)}
+            </span>
+          )}
+          {priceChange !== null && <span style={muted}>{priceChange >= 0 ? '+' : ''}{priceChange.toFixed(2)}%</span>}
+          <div style={{ flex: 1 }} />
+          <button style={compact} className={toolBtn(showDrawTools)} onClick={() => { setShowDrawTools((v) => !v); setActiveDrawTool(null); }} title={lm("Chizish:")}>
+            <Pencil size={14} />
+          </button>
+          <button style={compact} className="btn btn-outline btn-sm" onClick={() => chartRef.current?.timeScale().fitContent()} title={lm("Ko'rinishni asl holatga qaytarish")}>
+            <MoveHorizontal size={14} />
+          </button>
+          <button style={compact} className="btn btn-outline btn-sm" onClick={toggleFullscreen} title={isFullscreen ? lm("To'liq ekrandan chiqish") : lm("To'liq ekran")}>
+            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+          </button>
+          <button style={compact} className="btn btn-outline btn-sm" onClick={() => { loadChart(); loadPositions(); }} disabled={chartLoading} title={lm("Yangilash")}>
+            <RefreshCw size={14} className={chartLoading ? 'spin' : ''} />
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, overflowX: 'auto' }}>
+          {INTERVALS.map((iv) => (
+            <button
+              key={iv.value}
+              onClick={() => handleIntervalChange(iv.value)}
+              style={{
+                background: interval === iv.value ? 'var(--accent)' : 'transparent',
+                color: interval === iv.value ? '#fff' : 'var(--text-muted)',
+                border: 0, borderRadius: 4, padding: '4px 7px', fontSize: 12, fontWeight: 700, cursor: 'pointer',
+              }}
+            >
+              {iv.label}
+            </button>
+          ))}
+        </div>
+
+        {showDrawTools && (
+          <div style={{ display: 'flex', gap: 4, marginBottom: 4, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button className={toolBtn(activeDrawTool === 'vertical')} onClick={() => selectDrawTool('vertical')} title={lm("Vertikal chiziq")}><MoveVertical size={14} /></button>
+            <button className={toolBtn(activeDrawTool === 'diagonal')} onClick={() => selectDrawTool('diagonal')} title={lm("Diagonal (trend) chiziq")}><TrendingUp size={14} /></button>
+            <button className={toolBtn(activeDrawTool === 'horizontal')} onClick={() => selectDrawTool('horizontal')} title={lm("Gorizontal chiziq (narx darajasi)")}><MoveHorizontal size={14} /></button>
+            {drawings.length > 0 && (
+              <button className="btn btn-outline btn-sm" onClick={clearDrawings} title={lm("Barcha chiziqlarni tozalash")}><Eraser size={14} /></button>
+            )}
+            {activeDrawTool && (
+              <span style={muted}>
+                {activeDrawTool === 'diagonal' && awaitingSecondPoint ? lm("Ikkinchi (tugash) nuqtani bosing") : lm("Chiziq chizish uchun grafikda bosing")}
+              </span>
+            )}
+          </div>
+        )}
+
+        <div style={{ position: 'relative', width: '100%', height: isFullscreen ? '90vh' : '52vh', minHeight: 300, border: '1px solid rgba(128,128,128,0.25)' }}>
           <div ref={chartContainerRef} style={{ width: '100%', height: '100%' }} />
           <canvas
             ref={overlayCanvasRef}
             onClick={handleOverlayClick}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '100%',
-              cursor: activeDrawTool ? 'crosshair' : 'default',
-              pointerEvents: activeDrawTool ? 'auto' : 'none',
-            }}
+            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', cursor: activeDrawTool ? 'crosshair' : 'default', pointerEvents: activeDrawTool ? 'auto' : 'none' }}
           />
         </div>
       </div>
 
-      {/* ── Ochiq pozitsiyalar + svop amallari ──────────────────────── */}
-      <h3 style={{ marginBottom: 4 }}>{lm("Ochiq pozitsiyalarim")}</h3>
-      <p style={{ color: 'var(--text-muted)', fontSize: 12, marginBottom: 12 }}>
-        {lm("Garov qo'shish, olib qo'yish, to'lash yoki likvidatsiya — \"ListingMarket - Pozitsiyalarim\" sahifasida. Bu yerda faqat svop amallari mavjud.")}
-      </p>
-
-      {!account && (
-        <div className="card" style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)' }}>
-          {lm("Pozitsiyalaringizni ko'rish uchun hamyonni ulang")}
-        </div>
-      )}
-
-      {account && positionsLoading && positions.length === 0 && (
-        <div className="card" style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)' }}>{lm("Yuklanmoqda...")}</div>
-      )}
-
-      {account && !positionsLoading && positions.length === 0 && (
-        <div className="card" style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)' }}>
-          {lm("Ochiq pozitsiyalaringiz yo'q.")}
-        </div>
-      )}
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {positions.map((p) => {
-          const idStr = p.id.toString();
-          const isExpanded = expandedId === idStr;
-          const collSymbol = tokenSymbolFor(p.collateralTokenId);
-          const collDecimals = tokenDecimalsFor(p.collateralTokenId);
-
-          return (
-            <div key={idStr} className="card">
-              <div
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
-                onClick={() => setExpandedId(isExpanded ? null : idStr)}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span className="mono" style={{ color: 'var(--accent-bright)', fontWeight: 700 }}>#{idStr}</span>
-                  <span style={{ fontSize: 13 }}>
-                    {lm("Qarz:")}{' '}<b>{fmt(p.priceUSDC, TOKEN_DECIMALS.USDC)} USDC</b>
-                  </span>
-                  {p.value !== null && (
-                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                      {lm("· Qiymat: {0} USDC", fmt(p.value, TOKEN_DECIMALS.USDC))}
-                    </span>
-                  )}
-                </div>
-                {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-              </div>
-
-              {isExpanded && (
-                <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--bg-secondary)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div style={{ fontSize: 13 }}>
-                    {lm("Garov:")}{' '}<b>{fmt(p.collateralAmount, collDecimals)} {collSymbol}</b>
-                  </div>
-
-                  {p.collateralTokenId === TOKEN_USDC && (
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button className="btn btn-outline btn-sm" style={{ flex: 1 }} disabled={actionLoading === idStr + '-swapcoll'} onClick={() => handleSwapCollateral(p, TOKEN_WBTC)}>
-                        USDC → WBTC
-                      </button>
-                      <button className="btn btn-outline btn-sm" style={{ flex: 1 }} disabled={actionLoading === idStr + '-swapcoll'} onClick={() => handleSwapCollateral(p, TOKEN_WETH)}>
-                        USDC → WETH
-                      </button>
-                    </div>
-                  )}
-
-                  {p.collateralTokenId !== TOKEN_USDC && (
-                    <button
-                      className="btn btn-outline btn-sm"
-                      disabled={actionLoading === idStr + '-swapcoll'}
-                      onClick={() => handleSwapCollateral(p, TOKEN_USDC)}
-                    >
-                      <ArrowRightLeft size={14} /> {collSymbol} → USDC
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
+      <div style={{ display: 'flex', margin: '10px 0 8px', borderBottom: '1px solid rgba(128,128,128,0.25)' }}>
+        {[['trade', lm("Savdo")], ['history', lm("Tarix")]].map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setTab(key)}
+            style={{ flex: 1, background: 'transparent', border: 0, borderBottom: tab === key ? '2px solid var(--accent)' : '2px solid transparent', color: tab === key ? 'var(--text-primary)' : 'var(--text-muted)', padding: '8px 0', fontWeight: 700, cursor: 'pointer' }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
+
+      {!account && <div style={emptyBox}>{lm("Pozitsiyalaringizni ko'rish uchun hamyonni ulang")}</div>}
+
+      {account && tab === 'trade' && (
+        <>
+          <AccountRow label={lm("Sredstva")} value={valued ? usd(equity) : '—'} />
+          <AccountRow label={lm("Qarz")} value={usd(debt)} />
+          <AccountRow label={lm("Farq")} value={valued ? `${equity < debt ? '-' : ''}${usd(equity < debt ? debt - equity : equity - debt)}` : '—'} />
+          <AccountRow label={lm("Ortiqcha garov")} value={valued ? usd(free) : '—'} />
+          <AccountRow label={lm("Garov darajasi")} value={valued && level !== null ? `${level.toFixed(2)}%` : '—'} />
+
+          {positionsLoading && positions.length === 0 && <div style={emptyBox}>{lm("Yuklanmoqda...")}</div>}
+          {!positionsLoading && positions.length === 0 && <div style={emptyBox}>{lm("Ochiq pozitsiyalaringiz yo'q.")}</div>}
+
+          {positions.map((p) => {
+            const idStr = p.id.toString();
+            const isExpanded = expandedId === idStr;
+            const collSymbol = tokenSymbolFor(p.collateralTokenId);
+            const busy = actionLoading === idStr + '-swapcoll';
+            const diff = p.value === null ? null : p.value - p.priceUSDC;
+            return (
+              <div key={idStr} style={rowStyle}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', gap: 8 }} onClick={() => setExpandedId(isExpanded ? null : idStr)}>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 14 }}>#{idStr} <span style={{ color: 'var(--accent-bright)' }}>{fmt(p.collateralAmount, tokenDecimalsFor(p.collateralTokenId))} {collSymbol}</span></div>
+                    <div style={muted}>{lm("Qarz:")} {usd(p.priceUSDC)} → {p.value === null ? '—' : usd(p.value)}</div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    {diff !== null && (
+                      <span className="mono" style={{ fontWeight: 700, color: diff >= 0n ? 'var(--success)' : 'var(--danger)' }}>
+                        {diff >= 0n ? '' : '-'}{usd(diff >= 0n ? diff : -diff)}
+                      </span>
+                    )}
+                    {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  </div>
+                </div>
+
+                {isExpanded && (
+                  <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={muted}>
+                      {lm("Muddat:")} {fmtTime(p.dueDate)}
+                      {p.liqPrice ? <> · {lm("Likvidatsiya narxi:")} {usd(p.liqPrice)}</> : null}
+                    </div>
+                    {p.collateralTokenId === TOKEN_USDC ? (
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button className="btn btn-outline btn-sm" style={{ flex: 1, color: 'var(--text-primary)' }} disabled={busy} onClick={() => handleSwapCollateral(p, TOKEN_WBTC)}>USDC → WBTC</button>
+                        <button className="btn btn-outline btn-sm" style={{ flex: 1, color: 'var(--text-primary)' }} disabled={busy} onClick={() => handleSwapCollateral(p, TOKEN_WETH)}>USDC → WETH</button>
+                      </div>
+                    ) : (
+                      <button className="btn btn-outline btn-sm" style={{ color: 'var(--text-primary)' }} disabled={busy} onClick={() => handleSwapCollateral(p, TOKEN_USDC)}>
+                        <ArrowRightLeft size={14} /> {collSymbol} → USDC
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          <p style={{ ...muted, marginTop: 10 }}>
+            {lm("Garov qo'shish, olib qo'yish, to'lash yoki likvidatsiya — \"ListingMarket - Pozitsiyalarim\" sahifasida. Bu yerda faqat svop amallari mavjud.")}
+          </p>
+        </>
+      )}
+
+      {account && tab === 'history' && (
+        <>
+          {positionsLoading && history.length === 0 && <div style={emptyBox}>{lm("Yuklanmoqda...")}</div>}
+          {!positionsLoading && history.length === 0 && <div style={emptyBox}>{lm("Yopilgan bitimlar yo'q.")}</div>}
+          {history.map((h) => {
+            const liquidated = h.status === 2;
+            const args = h.event?.args;
+            const got = liquidated && args ? (h.role === 'buyer' ? args.returnedToBuyer : args.paidToSeller) : null;
+            return (
+              <div key={`${h.role}-${h.id.toString()}`} style={{ ...rowStyle, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 14 }}>
+                    #{h.id.toString()} <span style={{ color: 'var(--accent-bright)' }}>{h.role === 'buyer' ? lm("Xarid") : lm("Sotuv")}</span>
+                  </div>
+                  <div style={muted}>
+                    {h.event ? (
+                      <a href={`https://arbiscan.io/tx/${h.event.txHash}`} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>{fmtTime(h.event.time)} ↗</a>
+                    ) : `${lm("Muddat:")} ${fmtTime(h.dueDate)}`}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontWeight: 700, color: liquidated ? 'var(--danger)' : 'var(--success)' }}>{liquidated ? lm("Likvidatsiya") : lm("To'langan")}</div>
+                  <div className="mono" style={muted}>
+                    {lm("Qarz:")} {usd(h.priceUSDC)}
+                    {got !== null && <><br />{lm("Sizga:")} {fmt(got, tokenDecimalsFor(h.collateralTokenId))} {tokenSymbolFor(h.collateralTokenId)}</>}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
     </div>
   );
 }
