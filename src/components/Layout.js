@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useWeb3 } from '../hooks/useWeb3';
@@ -29,6 +29,18 @@ export default function Layout({ children }) {
   const [copied, setCopied] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // To'liq ekranli sahifalar (grafik) menyuni shu hodisa orqali ochadi
+  useEffect(() => {
+    const open = () => setMobileMenuOpen(true);
+    const connect = () => setShowModal(true);
+    window.addEventListener('ns-open-menu', open);
+    window.addEventListener('ns-open-wallet', connect);
+    return () => {
+      window.removeEventListener('ns-open-menu', open);
+      window.removeEventListener('ns-open-wallet', connect);
+    };
+  }, []);
 
   const handleDisconnect = () => { disconnect({ reload: true }); toast(t('walletDisconnected'), { icon: '👋' }); };
 

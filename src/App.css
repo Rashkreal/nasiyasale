@@ -311,6 +311,7 @@ tr:last-child td { border-bottom: none; }
   flex: 1; overflow: auto; padding: 28px 32px;
 }
 
+
 .addr-chip {
   display: flex; align-items: center; gap: 6px;
   background: var(--bg-card); border: 1px solid var(--border);
@@ -426,3 +427,18 @@ tr:last-child td { border-bottom: none; }
   .grid-4 { grid-template-columns: 1fr; }
   .addr-chip .mono { font-size: 11px; }
 }
+
+/* Grafik sahifasi (MT5 kabi): ekran surilmaydi, grafik qolgan joyni egallaydi */
+.app-main:has(.mt5-page) { overflow: hidden; padding: 0; }
+.mt5-page { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; display: flex; flex-direction: column; height: 100%; background: #000; }
+[data-theme="light"] .mt5-page { background: #fff; }
+html:has(.mt5-page), html:has(.mt5-page) body { overscroll-behavior: none; }
+.mt5-bar { display: flex; align-items: center; gap: 4px; padding: 4px 6px; }
+.mt5-icon { background: transparent; border: 0; color: var(--text-primary); min-width: 44px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.mt5-tabs { display: flex; padding: 6px 0; padding-bottom: max(6px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(128,128,128,0.3); }
+.mt5-tabs button { flex: 1; background: transparent; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; cursor: pointer; }
+/* Telefonda: saytning sarlavhasi va pastki menyusi o'rnida grafikning o'z paneli */
+@media (max-width: 768px) {
+  .app-layout:has(.mt5-page) .app-header, .app-layout:has(.mt5-page) .bottom-nav { display: none !important; }
+}
+

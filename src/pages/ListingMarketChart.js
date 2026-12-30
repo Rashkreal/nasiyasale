@@ -2,12 +2,14 @@ import { useLang } from '../hooks/useLang';
 import { lm } from '../i18nLM';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ethers } from 'ethers';
-import { createChart, ColorType, CandlestickSeries, CrosshairMode } from 'lightweight-charts';
+import { createChart, ColorType, CandlestickSeries, LineSeries, createSeriesMarkers, CrosshairMode } from 'lightweight-charts';
 import toast from 'react-hot-toast';
 import { useWeb3 } from '../hooks/useWeb3';
 import { TOKEN_ADDRESSES, TOKEN_DECIMALS, ERC20_ABI } from '../abi/contract';
+import ChartWheel from '../components/ChartWheel';
+import { movingAverage, fractals } from '../utils/indicators';
 import { saveLocalTxHistory } from '../utils/localTxHistory';
-import { RefreshCw, ArrowRightLeft, ChevronDown, ChevronUp, Pencil, Maximize2, Minimize2, MoveVertical, MoveHorizontal, TrendingUp, Eraser } from 'lucide-react';
+import { RefreshCw, ArrowRightLeft, ChevronDown, ChevronUp, Pencil, Maximize2, Minimize2, Menu, CandlestickChart, ArrowUpDown, History, Activity, MoveVertical, MoveHorizontal, TrendingUp, Eraser } from 'lucide-react';
 
 // ══════════════════════════════════════════════════════════════════════
 //  BTC/USDC grafigi + ochiq pozitsiyalarni boshqarish (MetaTrader'ga
@@ -230,6 +232,9 @@ export default function ListingMarketChart() {
   const fullscreenWrapperRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
+  const candlesRef = useRef([]);
+  const maSeriesRef = useRef(null);
+  const markersRef = useRef(null);
   // Har bir vaqt oralig'i (M1, H1, D1...) uchun ALOHIDA kattalashtirish
   // holatini saqlaydi — shunda bir taymfreymdan boshqasiga o'tib,
   // qaytib kelganda, oldin qanday kattalashtirgan bo'lsangiz, xuddi
@@ -264,8 +269,16 @@ export default function ListingMarketChart() {
   const [expandedId, setExpandedId] = useState(null);
   const [actionLoading, setActionLoading] = useState(null);
   const [history, setHistory] = useState([]);
-  const [tab, setTab] = useState('trade'); // 'trade' | 'history'
+  const [tab, setTab] = useState('chart'); // 'chart' | 'trade' | 'history'
   const [showDrawTools, setShowDrawTools] = useState(false);
+  const [showIntervals, setShowIntervals] = useState(false);
+  const [showIndicators, setShowIndicators] = useState(false);
+  const [indicators, setIndicators] = useState(() => {
+    const defaults = { ma: true, period: 14, fractal: true };
+    try { return { ...defaults, ...JSON.parse(localStorage.getItem('ns_chart_ind')) }; } catch { return defaults; }
+  });
+  const indicatorsRef = useRef(indicators);
+  const [showWheel, setShowWheel] = useState(false);
 
   // ── Grafikni bir marta yaratish ─────────────────────────────────────
   useEffect(() => {
@@ -277,8 +290,8 @@ export default function ListingMarketChart() {
         textColor: '#9ca3af',
       },
       grid: {
-        vertLines: { color: 'rgba(128,128,128,0.18)', style: 1 },
-        horzLines: { color: 'rgba(128,128,128,0.18)', style: 1 },
+        vertLines: { color: 'rgba(128,128,128,0.35)', style: 2 },
+        horzLines: { color: 'rgba(128,128,128,0.35)', style: 2 },
       },
       // MT5 uslubidagi nishon chizig'i (crosshair) — sichqoncha turgan
       // joyda aniq narx va vaqtni ko'rsatadi, erkin harakatlanadi.
@@ -307,7 +320,7 @@ export default function ListingMarketChart() {
         mouseWheel: true,
         pressedMouseMove: true,
         horzTouchDrag: true,
-        vertTouchDrag: true,
+        vertTouchDrag: false, // MT5 kabi: barmoq bilan faqat chapga-o'ngga
       },
       handleScale: {
         mouseWheel: true,
@@ -320,14 +333,20 @@ export default function ListingMarketChart() {
     });
 
     const series = chart.addSeries(CandlestickSeries, {
-      upColor: '#22c55e',
-      downColor: '#ef4444',
+      upColor: '#26a69a',
+      downColor: '#ef5350',
       borderVisible: false,
-      wickUpColor: '#22c55e',
-      wickDownColor: '#ef4444',
+      wickUpColor: '#26a69a',
+      wickDownColor: '#ef5350',
     });
 
     chartRef.current = chart;
+    // Grafikka bir marta bosish - aylana menyu (narx o'qiga bosilganda emas)
+    chart.subscribeClick((param) => { if (param.point) setShowWheel(true); });
+    maSeriesRef.current = chart.addSeries(LineSeries, {
+      color: '#ff0000', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+    });
+    markersRef.current = createSeriesMarkers(series, []);
     seriesRef.current = series;
 
     const handleResize = () => {
@@ -343,12 +362,18 @@ export default function ListingMarketChart() {
       }
     };
     window.addEventListener('resize', handleResize);
+    // Bo'lim almashganda (Grafik yashirin -> ko'rinadi) o'lchamni yangilash
+    const observer = new ResizeObserver(() => {
+      if (chartContainerRef.current?.clientWidth) handleResize();
+    });
+    observer.observe(chartContainerRef.current);
     // To'liq ekranga o'tish/chiqish ham o'lchamni o'zgartiradi, lekin
     // ba'zi brauzerlar buni oddiy "resize" hodisasi sifatida
     // yubormaydi — shuning uchun alohida tinglaymiz.
     document.addEventListener('fullscreenchange', handleResize);
 
     return () => {
+      observer.disconnect();
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('fullscreenchange', handleResize);
       chart.remove();
@@ -494,6 +519,19 @@ export default function ListingMarketChart() {
   }
 
 
+  // Indikatorlarni joriy shamlardan qayta hisoblaydi
+  const drawIndicators = useCallback(() => {
+    const { ma, period, fractal } = indicatorsRef.current;
+    maSeriesRef.current?.setData(ma ? movingAverage(candlesRef.current, period) : []);
+    markersRef.current?.setMarkers(fractal ? fractals(candlesRef.current) : []);
+  }, []);
+
+  useEffect(() => {
+    indicatorsRef.current = indicators;
+    try { localStorage.setItem('ns_chart_ind', JSON.stringify(indicators)); } catch { /* xotira yopiq */ }
+    drawIndicators();
+  }, [indicators, drawIndicators]);
+
   const loadChart = useCallback(async (targetInterval) => {
     const iv = targetInterval || interval;
     const isIntervalSwitch = targetInterval !== undefined && targetInterval !== interval;
@@ -525,6 +563,8 @@ export default function ListingMarketChart() {
       }));
 
       if (seriesRef.current) seriesRef.current.setData(candles);
+      candlesRef.current = candles;
+      drawIndicators();
 
       // Shu ANIQ oraliq uchun saqlangan ko'rinish bormi (yoki hozirgina
       // yuqorida saqlangan bo'lsa) — tiklaymiz; bo'lmasa (birinchi marta
@@ -599,6 +639,12 @@ export default function ListingMarketChart() {
             close: parseFloat(k.c),
           };
           seriesRef.current?.update(candle);
+          const list = candlesRef.current;
+          const lastTime = list.length ? list[list.length - 1].time : 0;
+          if (list.length && candle.time >= lastTime) {
+            if (candle.time === lastTime) list[list.length - 1] = candle; else list.push(candle);
+            drawIndicators();
+          }
 
 
           setLastPrice(candle.close);
@@ -789,49 +835,49 @@ export default function ListingMarketChart() {
   const rowStyle = { padding: '10px 2px', borderBottom: '1px solid rgba(128,128,128,0.2)' };
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: '8px 8px 20px' }}>
+    <div className="mt5-page">
       <div
         ref={fullscreenWrapperRef}
-        style={{ display: 'flex', flexDirection: 'column', background: isFullscreen ? 'var(--bg-primary, #0a0a0f)' : undefined, padding: isFullscreen ? 8 : 0 }}
+        style={{ display: tab === 'chart' ? 'flex' : 'none', flex: 1, minHeight: 0, flexDirection: 'column', background: isFullscreen ? 'var(--bg-primary, #0a0a0f)' : undefined, padding: isFullscreen ? 8 : 0 }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
-          <b style={{ fontSize: 15 }}>BTCUSDC</b>
-          {lastPrice !== null && (
-            <span className="mono" style={{ fontSize: 17, fontWeight: 700, color: priceChange >= 0 ? 'var(--success)' : 'var(--danger)' }}>
-              {lastPrice.toFixed(2)}
-            </span>
-          )}
-          {priceChange !== null && <span style={muted}>{priceChange >= 0 ? '+' : ''}{priceChange.toFixed(2)}%</span>}
+        <div className="mt5-bar">
+          <button className="mt5-icon mobile-only" onClick={() => window.dispatchEvent(new Event('ns-open-menu'))} title="Menu"><Menu size={22} /></button>
           <div style={{ flex: 1 }} />
-          <button style={compact} className={toolBtn(showDrawTools)} onClick={() => { setShowDrawTools((v) => !v); setActiveDrawTool(null); }} title={lm("Chizish:")}>
-            <Pencil size={14} />
+          <button className="mt5-icon" style={showDrawTools ? { color: 'var(--accent-bright)' } : undefined} onClick={() => { setShowDrawTools((v) => !v); setActiveDrawTool(null); }} title={lm("Chizish:")}><Pencil size={20} /></button>
+          <button className="mt5-icon" style={showIndicators ? { color: 'var(--accent-bright)' } : undefined} onClick={() => setShowIndicators((v) => !v)} title={lm("Indikatorlar")}><Activity size={20} /></button>
+          <button className="mt5-icon" style={{ fontWeight: 700, fontSize: 16 }} onClick={() => setShowIntervals((v) => !v)}>
+            {INTERVALS.find((iv) => iv.value === interval)?.label}
           </button>
-          <button style={compact} className="btn btn-outline btn-sm" onClick={() => chartRef.current?.timeScale().fitContent()} title={lm("Ko'rinishni asl holatga qaytarish")}>
-            <MoveHorizontal size={14} />
+          <button className="mt5-icon" onClick={() => chartRef.current?.timeScale().scrollToRealTime()} title={lm("Ko'rinishni asl holatga qaytarish")}><MoveHorizontal size={20} /></button>
+          <button className="mt5-icon desktop-only" onClick={toggleFullscreen} title={isFullscreen ? lm("To'liq ekrandan chiqish") : lm("To'liq ekran")}>
+            {isFullscreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
           </button>
-          <button style={compact} className="btn btn-outline btn-sm" onClick={toggleFullscreen} title={isFullscreen ? lm("To'liq ekrandan chiqish") : lm("To'liq ekran")}>
-            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-          </button>
-          <button style={compact} className="btn btn-outline btn-sm" onClick={() => { loadChart(); loadPositions(); }} disabled={chartLoading} title={lm("Yangilash")}>
-            <RefreshCw size={14} className={chartLoading ? 'spin' : ''} />
-          </button>
+          <button className="mt5-icon" onClick={() => { loadChart(); loadPositions(); }} disabled={chartLoading} title={lm("Yangilash")}><RefreshCw size={20} className={chartLoading ? 'spin' : ''} /></button>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, overflowX: 'auto' }}>
-          {INTERVALS.map((iv) => (
-            <button
-              key={iv.value}
-              onClick={() => handleIntervalChange(iv.value)}
-              style={{
-                background: interval === iv.value ? 'var(--accent)' : 'transparent',
-                color: interval === iv.value ? '#fff' : 'var(--text-muted)',
-                border: 0, borderRadius: 4, padding: '4px 7px', fontSize: 12, fontWeight: 700, cursor: 'pointer',
-              }}
-            >
-              {iv.label}
-            </button>
-          ))}
-        </div>
+        {showIntervals && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 4px 8px', overflowX: 'auto' }}>
+            {INTERVALS.map((iv) => (
+              <button
+                key={iv.value}
+                onClick={() => { handleIntervalChange(iv.value); setShowIntervals(false); }}
+                style={{ background: interval === iv.value ? 'var(--accent)' : 'transparent', color: interval === iv.value ? '#fff' : 'var(--text-muted)', border: 0, borderRadius: 4, padding: '5px 7px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+              >
+                {iv.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showIndicators && (
+          <div style={{ display: 'flex', gap: 6, padding: '2px 8px 8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <button className={toolBtn(indicators.ma)} onClick={() => setIndicators((v) => ({ ...v, ma: !v.ma }))}>Moving Average</button>
+            {indicators.ma && [10, 14, 20, 50].map((n) => (
+              <button key={n} style={compact} className={toolBtn(indicators.period === n)} onClick={() => setIndicators((v) => ({ ...v, period: n }))}>{n}</button>
+            ))}
+            <button className={toolBtn(indicators.fractal)} onClick={() => setIndicators((v) => ({ ...v, fractal: !v.fractal }))}>{lm("Fraktal")}</button>
+          </div>
+        )}
 
         {showDrawTools && (
           <div style={{ display: 'flex', gap: 4, marginBottom: 4, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -849,8 +895,28 @@ export default function ListingMarketChart() {
           </div>
         )}
 
-        <div style={{ position: 'relative', width: '100%', height: isFullscreen ? '90vh' : '52vh', minHeight: 300, border: '1px solid rgba(128,128,128,0.25)' }}>
+        <div style={{ position: 'relative', width: '100%', flex: 1, minHeight: 0, touchAction: 'none', overscrollBehavior: 'none' }}>
           <div ref={chartContainerRef} style={{ width: '100%', height: '100%' }} />
+          <div style={{ position: 'absolute', top: 6, left: 8, zIndex: 3, pointerEvents: 'none', fontSize: 14, color: 'var(--text-primary)' }}>
+            <b style={{ color: '#3b82f6' }}>BTCUSDC</b> {INTERVALS.find((iv) => iv.value === interval)?.label}
+            <div style={{ fontSize: 13 }}>Bitcoin vs USD Coin</div>
+          </div>
+          {showWheel && (
+            <ChartWheel
+              onClose={() => setShowWheel(false)}
+              items={[
+                // M1 chap-tepadan boshlab soat yo'nalishida, MT5'dagi kabi
+                ...INTERVALS.map((iv, i) => ({
+                  key: iv.value, label: iv.label, angle: -52 + i * 26, active: interval === iv.value,
+                  onClick: () => { handleIntervalChange(iv.value); setShowWheel(false); },
+                })),
+                { key: 'ind', icon: Activity, title: lm("Indikatorlar"), angle: 191, onClick: () => { setShowIndicators(true); setShowWheel(false); } },
+                { key: 'draw', icon: Pencil, title: lm("Chizish:"), angle: 222, onClick: () => { setShowDrawTools(true); setShowWheel(false); } },
+                { key: 'now', icon: MoveHorizontal, title: lm("Ko'rinishni asl holatga qaytarish"), angle: 253, onClick: () => { chartRef.current?.timeScale().scrollToRealTime(); setShowWheel(false); } },
+                { key: 'reload', icon: RefreshCw, title: lm("Yangilash"), angle: 282, onClick: () => { loadChart(); loadPositions(); setShowWheel(false); } },
+              ]}
+            />
+          )}
           <canvas
             ref={overlayCanvasRef}
             onClick={handleOverlayClick}
@@ -859,19 +925,16 @@ export default function ListingMarketChart() {
         </div>
       </div>
 
-      <div style={{ display: 'flex', margin: '10px 0 8px', borderBottom: '1px solid rgba(128,128,128,0.25)' }}>
-        {[['trade', lm("Savdo")], ['history', lm("Tarix")]].map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            style={{ flex: 1, background: 'transparent', border: 0, borderBottom: tab === key ? '2px solid var(--accent)' : '2px solid transparent', color: tab === key ? 'var(--text-primary)' : 'var(--text-muted)', padding: '8px 0', fontWeight: 700, cursor: 'pointer' }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {!account && <div style={emptyBox}>{lm("Pozitsiyalaringizni ko'rish uchun hamyonni ulang")}</div>}
+      {tab !== 'chart' && (
+        <div style={{ flex: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain', padding: '10px 14px' }}>
+      {!account && (
+        <div style={emptyBox}>
+          {lm("Pozitsiyalaringizni ko'rish uchun hamyonni ulang")}
+          <div style={{ marginTop: 12 }}>
+            <button className="btn btn-primary" onClick={() => window.dispatchEvent(new Event('ns-open-wallet'))}>{lm("Hamyonni ulash")}</button>
+          </div>
+        </div>
+      )}
 
       {account && tab === 'trade' && (
         <>
@@ -967,6 +1030,21 @@ export default function ListingMarketChart() {
           })}
         </>
       )}
+        </div>
+      )}
+
+      <div className="mt5-tabs">
+        {[
+          ['chart', lm("Grafik"), CandlestickChart],
+          ['trade', account && positions.length && valued ? `${equity < debt ? '-' : ''}${usd(equity < debt ? debt - equity : equity - debt)}` : lm("Savdo"), ArrowUpDown],
+          ['history', lm("Tarix"), History],
+        ].map(([key, label, Icon]) => (
+          <button key={key} onClick={() => setTab(key)} style={{ color: tab === key ? '#3b82f6' : 'var(--text-secondary)' }}>
+            <Icon size={22} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
