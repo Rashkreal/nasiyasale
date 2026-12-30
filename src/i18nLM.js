@@ -402,7 +402,7 @@ const T = {
   "Yangilash": ["Янгилаш", "Обновить", "Refresh"],
   "Savdo": ["Савдо", "Торговля", "Trade"],
   "Tarix": ["Тарих", "История", "History"],
-  "Sredstva": ["Маблағ", "Средства", "Equity"],
+  "Mablag'": ["Маблағ", "Средства", "Equity"],
   "Qarz": ["Қарз", "Долг", "Debt"],
   "Farq": ["Фарқ", "Разница", "Difference"],
   "Ortiqcha garov": ["Ортиқча гаров", "Свободный залог", "Free collateral"],

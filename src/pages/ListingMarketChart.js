@@ -875,7 +875,7 @@ export default function ListingMarketChart() {
 
       {account && tab === 'trade' && (
         <>
-          <AccountRow label={lm("Sredstva")} value={valued ? usd(equity) : '—'} />
+          <AccountRow label={lm("Mablag'")} value={valued ? usd(equity) : '—'} />
           <AccountRow label={lm("Qarz")} value={usd(debt)} />
           <AccountRow label={lm("Farq")} value={valued ? `${equity < debt ? '-' : ''}${usd(equity < debt ? debt - equity : equity - debt)}` : '—'} />
           <AccountRow label={lm("Ortiqcha garov")} value={valued ? usd(free) : '—'} />
