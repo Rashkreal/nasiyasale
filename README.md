@@ -28,7 +28,7 @@ page](https://nasiyasale.vercel.app/tokenomics) rather than duplicated
 here, since they change over time.
 
 ## How It Works
-NasiyaSale consists of three contracts on Arbitrum One: **CreditSale** (buy and sell DUR tokens on credit, with or without collateral), **ListingMarket** (buy and sell WBTC on credit against collateral, 0.3% fee) and **PrivateTimeLockVault** (the owner's private time-lock safe). CreditSale and ListingMarket have no administrator; the Vault is operated only by its owner.
+NasiyaSale consists of three contracts on Arbitrum One: **CreditSale** (buy and sell DUR tokens on credit, with or without collateral), **ListingMarket** (buy and sell WBTC on credit against collateral, 0.3% fee) and **PrivateTimeLockVault** (shows users that DUR is locked). CreditSale and ListingMarket have no administrator.
 
 ### Business Level (BL) System
 - Collateral deal paid: `BL += DUR amount / 10`

@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useWeb3 } from '../hooks/useWeb3';
 import { useLang } from '../hooks/useLang';
+import { lm } from '../i18nLM';
 import WalletModal from './WalletModal';
 import LangSwitcher from './LangSwitcher';
 import {
@@ -54,12 +55,12 @@ export default function Layout({ children }) {
     { to: '/history', icon: Clock, label: t('navHistory') },
     { to: '/about', icon: Info, label: t('navAbout') || 'Haqida' },
     { to: '/vault', icon: Lock, label: 'Vault' },
-    { to: '/listing-market', icon: Tag, label: "ListingMarket - E'lon joylash" },
-    { to: '/listing-market-listings', icon: ShoppingCart, label: 'ListingMarket - Elonlar' },
-    { to: '/listing-market-positions', icon: Briefcase, label: 'ListingMarket - Pozitsiyalarim' },
-    { to: '/listing-market-seller-positions', icon: Store, label: 'ListingMarket - Sotganlarim' },
-    { to: '/listing-market-liquidations', icon: AlertTriangle, label: 'ListingMarket - Likvidatsiyalar' },
-    { to: '/listing-market-chart', icon: BarChart3, label: 'ListingMarket - Grafik' },
+    { to: '/listing-market', icon: Tag, label: `ListingMarket - ${lm("E'lon joylash")}` },
+    { to: '/listing-market-listings', icon: ShoppingCart, label: `ListingMarket - ${lm("E'lonlar")}` },
+    { to: '/listing-market-positions', icon: Briefcase, label: `ListingMarket - ${lm("Pozitsiyalarim")}` },
+    { to: '/listing-market-seller-positions', icon: Store, label: `ListingMarket - ${lm("Sotganlarim")}` },
+    { to: '/listing-market-liquidations', icon: AlertTriangle, label: `ListingMarket - ${lm("Likvidatsiyalar")}` },
+    { to: '/listing-market-chart', icon: BarChart3, label: `ListingMarket - ${lm("Grafik")}` },
 
 
 
@@ -167,7 +168,7 @@ export default function Layout({ children }) {
                     borderRadius: '8px', padding: '6px 12px', cursor: 'pointer',
                     color: 'var(--danger)', fontSize: '13px', fontWeight: 600,
                   }}>
-                  <LogOut size={14} /> Chiqish
+                  <LogOut size={14} /> {lm("Chiqish")}
                 </button>
               )}
             </div>

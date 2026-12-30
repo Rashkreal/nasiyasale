@@ -25,7 +25,7 @@ export default function About() {
         <h3 style={{ fontSize: '1.05rem', margin: '14px 0 4px' }}>ListingMarket</h3>
         <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>{lm("WBTC'ni nasiyaga sotish va sotib olish. Narx USDC'da kelishiladi, muddat 1–30 kun. Xaridor garov qo'yadi, WBTC va garov to'lovgacha kontraktda turadi; ularni WBTC, WETH yoki USDC'ga almashtirish mumkin. Muddat o'tsa yoki garov qiymati yetmay qolsa, pozitsiya likvidatsiya qilinadi. Komissiya: 0.3% (bitim ochilganda va har bir almashtirishda). Admin yo'q.")}</p>
         <h3 style={{ fontSize: '1.05rem', margin: '14px 0 4px' }}>Vault</h3>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>{lm("Loyiha egasining shaxsiy vaqtli seyfi: tokenlar va DUR/USDC Uniswap V4 pozitsiyalari belgilangan muddatgacha qulflanadi. Uni faqat egasi boshqaradi; boshqa foydalanuvchilar uchun mo'ljallanmagan.")}</p>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>{lm("DUR tokeni qulflanganini foydalanuvchilarga ko'rsatish uchun. Umumiy DUR taklifining 95% i shu kontraktda bloklangan va belgilangan muddatlar davomida asta-sekin ochiladi; ochilmagan qismini muddatidan oldin yechib bo'lmaydi. Qulflarni istalgan kishi Vault sahifasida va blokcheynda tekshira oladi.")}</p>
       </section>
 
       <p style={{ color: 'var(--text-muted)', margin: '0 0 12px' }}>{lm("Quyidagi bo'limlar CreditSale (DUR savdosi) qoidalari haqida.")}</p>

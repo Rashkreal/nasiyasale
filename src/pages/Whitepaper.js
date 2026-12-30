@@ -89,7 +89,7 @@ export default function Whitepaper() {
         <div className="wp-section">
           <h2><FileText size={20} className="wp-icon" /> 1. {lm("Kirish")}</h2>
           <p>
-            {lm("NasiyaSale — Arbitrum One'dagi uchta smart-kontraktdan iborat markazlashmagan platforma: CreditSale (DUR tokenini nasiyaga savdo qilish), ListingMarket (WBTC'ni garov bilan nasiyaga savdo qilish) va Vault (loyiha egasining shaxsiy vaqtli seyfi). Savdo bitimlarida foydalanuvchi mablag'ini boshqaradigan vositachi yoki administrator yo'q; Vault'ni esa faqat egasi boshqaradi.")}
+            {lm("NasiyaSale — Arbitrum One'dagi uchta smart-kontraktdan iborat markazlashmagan platforma: CreditSale (DUR tokenini nasiyaga savdo qilish), ListingMarket (WBTC'ni garov bilan nasiyaga savdo qilish) va Vault (DUR tokeni qulflanganini ko'rsatish). Savdo kontraktlari CreditSale va ListingMarket'da admin yo'q.")}
           </p>
           <p>
             {lm("Loyiha foizsiz (ribosiz) savdo tamoyilidan ilhomlangan. NasiyaSale pulni foizga qarz berish o'rniga odamlarga nasiya savdo orqali bitim qilish imkonini beradi — bu an'anaviy tijorat va islom moliyasi tamoyillariga asoslangan tuzilma. Maqsad ikkita: O'zbekiston va mintaqada keng tarqalgan bo'lib to'lash savdosini shaffof blokcheynga olib chiqish va kriptovalyutadan foizsiz tijorat tamoyillariga mos tarzda foydalanish mumkinligini ko'rsatish.")}

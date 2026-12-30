@@ -220,11 +220,12 @@ export default function Tokenomics() {
           <div>
             <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 8 }}>NasiyaSale</div>
             <p style={{ color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7, marginBottom: 12 }}>
-              {lm("NasiyaSale Arbitrum One'dagi uchta smart-kontraktdan iborat: CreditSale (DUR nasiya savdosi), ListingMarket (WBTC nasiya savdosi) va Vault (egasining shaxsiy vaqtli seyfi).")}
+              {lm("NasiyaSale Arbitrum One'dagi uchta smart-kontraktdan iborat: CreditSale (DUR nasiya savdosi, admin yo'q), ListingMarket (WBTC nasiya savdosi, admin yo'q) va Vault (DUR qulflanganini ko'rsatish).")}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <div className="badge badge-accent">Arbitrum One</div>
               <div className="badge badge-success">Decentralized</div>
+              <div className="badge badge-muted">CreditSale, ListingMarket: No Admin</div>
               <div className="badge badge-muted">Onchain</div>
               <div className="badge badge-muted">Uniswap V4</div>
             </div>
