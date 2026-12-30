@@ -10,6 +10,7 @@ import {
 } from '../abi/contract';
 import { loadApproveMultiplier } from '../pages/Settings';
 import toast from 'react-hot-toast';
+import { reloadOnChunkError } from '../utils/chunkReload';
 
 const Web3Context = createContext(null);
 
@@ -330,6 +331,7 @@ export function Web3Provider({ children }) {
       toast.success('WalletConnect ulandi!');
     } catch (e) {
       console.error('WalletConnect ulanish xatosi:', e);
+      if (reloadOnChunkError(e)) return; // sayt yangilangan — sahifa qayta yuklanadi
       toast.error(e?.shortMessage || e?.message || 'Ulanishda xato');
     } finally {
       setConnecting(false);
