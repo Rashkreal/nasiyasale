@@ -2,7 +2,7 @@ export const CONTRACT_ADDRESS = '0x61a011ca9a21Ec4073fA7E20448cbec86958B182';
 
 export const ARBITRUM_ONE
 
- = { chainId: 42161, chainIdHex: '0xa4b1', address: CONTRACT_ADDRESS };
+ = { chainId: 42161, chainIdHex: '0xa4b1', address: CONTRACT_ADDRESS, rpcUrl: 'https://arb1.arbitrum.io/rpc' };
 
 export const TOKEN_ADDRESSES = {
   DUR:  '0x92E1EbD0Cfac092047AB4a69B6E6a8ECA0687e26',

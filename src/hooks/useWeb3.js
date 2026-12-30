@@ -10,6 +10,7 @@ import {
 } from '../abi/contract';
 import { loadApproveMultiplier } from '../pages/Settings';
 import toast from 'react-hot-toast';
+import { lm } from '../i18nLM';
 import { reloadOnChunkError } from '../utils/chunkReload';
 
 const Web3Context = createContext(null);
@@ -171,6 +172,10 @@ export function Web3Provider({ children }) {
   }, []);
 
   const ensureCorrectChain = useCallback(async () => {
+    if (walletTypeRef.current === 'readonly') {
+      toast.error(lm("Ko'rish rejimida tranzaksiya yuborib bo'lmaydi. Hamyonni ulang."));
+      throw new Error(lm("Ko'rish rejimida tranzaksiya yuborib bo'lmaydi. Hamyonni ulang."));
+    }
     // WalletConnect (mobil): tranzaksiya setDefaultChain tufayli baribir
     // Arbitrum'ga yo'naltiriladi. MetaMask mobil WC orqali tarmoq
     // almashtirishni ishonchli bajarmaydi, shuning uchun bu yerda
@@ -338,6 +343,27 @@ export function Web3Provider({ children }) {
     }
   }, [initContracts, fetchBalances]);
 
+  // "Manzil bilan ko'rish": faqat o'qish uchun. VoidSigner o'qiy oladi, imzolay olmaydi.
+  const connectByAddress = useCallback(async (input) => {
+    if (!ethers.isAddress(input)) {
+      toast.error(lm("Manzil noto'g'ri. 0x bilan boshlanadigan to'liq manzilni kiriting."));
+      return false;
+    }
+    const addr = ethers.getAddress(input);
+    const rpc = new ethers.JsonRpcProvider(ARBITRUM_ONE.rpcUrl, ARBITRUM_ONE.chainId, { staticNetwork: true });
+    const s = new ethers.VoidSigner(addr, rpc);
+    walletTypeRef.current = 'readonly';
+    setWalletType('readonly');
+    setProvider(null);
+    setSigner(s);
+    setAccount(addr);
+    setChainId(ARBITRUM_ONE.chainId);
+    const { tokenContracts } = initContracts(s);
+    setTokens(tokenContracts);
+    await fetchBalances(addr, tokenContracts);
+    return true;
+  }, [initContracts, fetchBalances]);
+
   const disconnect = useCallback(async (options = {}) => {
     if (disconnectingRef.current) return;
     disconnectingRef.current = true;
@@ -467,6 +493,7 @@ export function Web3Provider({ children }) {
 
   const revokeAllApprovals = useCallback(async (onProgress) => {
     if (!account || !signer) throw new Error('Avval walletni ulang');
+    if (walletTypeRef.current === 'readonly') throw new Error(lm("Ko'rish rejimida tranzaksiya yuborib bo'lmaydi. Hamyonni ulang."));
     const roProvider = signer.provider;
     const toRevoke = [];
     for (const spender of REVOKE_SPENDERS) {
@@ -530,6 +557,7 @@ export function Web3Provider({ children }) {
         walletType,
         connectMetaMask,
         connectWalletConnect,
+        connectByAddress,
         disconnect,
         refreshBalances,
         ensureApproval,

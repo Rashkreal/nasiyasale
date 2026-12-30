@@ -441,6 +441,8 @@ const T = {
   "Sotganlarim": ["Сотганларим", "Мои продажи", "My sales"],
   "Likvidatsiyalar": ["Ликвидациялар", "Ликвидации", "Liquidations"],
   "Chiqish": ["Чиқиш", "Выйти", "Log out"],
+  "Ko'rish rejimida tranzaksiya yuborib bo'lmaydi. Hamyonni ulang.": ["Кўриш режимида транзакция юбориб бўлмайди. Ҳамённи уланг.", "В режиме просмотра нельзя отправить транзакцию. Подключите кошелёк.", "You cannot send transactions in view-only mode. Connect a wallet."],
+  "Manzil noto'g'ri. 0x bilan boshlanadigan to'liq manzilni kiriting.": ["Манзил нотўғри. 0x билан бошланадиган тўлиқ манзилни киритинг.", "Неверный адрес. Введите полный адрес, начинающийся с 0x.", "Invalid address. Enter the full address starting with 0x."],
 };
 
 export function lm(text, ...vals) {

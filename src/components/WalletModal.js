@@ -11,6 +11,9 @@ export default function WalletModal({ onClose }) {
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
   const [wcLoading, setWcLoading] = useState(false);
+  // Telefon brauzerida kengaytma yo'q: MetaMask tugmasi faqat kompyuterda
+  // yoki window.ethereum bor joyda (MetaMask ilovasining ichki brauzeri) chiqadi
+  const showMetaMask = Boolean(window.ethereum) || !/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   // Hamyon ulanishi bilan oyna o'zi yopiladi (mobil ilovadan qaytganda ham)
   useEffect(() => {
@@ -46,7 +49,7 @@ export default function WalletModal({ onClose }) {
             <h2 style={{ fontSize:'20px', fontWeight:700, marginBottom:'6px' }}>{t('walletTitle')}</h2>
             <p style={{ fontSize:'13px', color:'var(--text-secondary)', marginBottom:'24px' }}>{t('walletSubtitle')}</p>
             <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
-              {/* MetaMask */}
+              {showMetaMask && (
               <button className="btn btn-outline btn-full" onClick={handleMetaMask} disabled={connecting || wcLoading}
                 style={{ justifyContent:'flex-start', gap:'14px', padding:'14px 16px', height:'auto' }}>
                 <div style={{ width:44, height:44, borderRadius:'12px', background:'rgba(245,130,32,0.15)', border:'1px solid rgba(245,130,32,0.4)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'22px', flexShrink:0 }}>🦊</div>
@@ -56,6 +59,7 @@ export default function WalletModal({ onClose }) {
                 </div>
                 {connecting && <div className="spinner" style={{ marginLeft:'auto' }}/>}
               </button>
+              )}
 
               {/* WalletConnect — QR kod */}
               <button className="btn btn-outline btn-full" onClick={handleWalletConnect} disabled={connecting || wcLoading}
