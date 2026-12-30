@@ -68,7 +68,7 @@ export default function WalletModal({ onClose }) {
                   <Smartphone size={22} color="#3b99fc"/>
                 </div>
                 <div style={{ textAlign:'left' }}>
-                  <div style={{ fontWeight:600, color:'var(--text-primary)', marginBottom:2 }}>{t('walletTrust')}</div>
+                  <div style={{ fontWeight:600, color:'var(--text-primary)', marginBottom:2 }}>{showMetaMask ? t('walletTrust') : 'MetaMask / Trust Wallet'}</div>
                   <div style={{ fontSize:'12px', color:'var(--text-muted)' }}>{t('walletTrustDesc')}</div>
                 </div>
                 {wcLoading && <div className="spinner" style={{ marginLeft:'auto' }}/>}
