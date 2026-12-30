@@ -89,7 +89,7 @@ export default function Whitepaper() {
         <div className="wp-section">
           <h2><FileText size={20} className="wp-icon" /> 1. {lm("Kirish")}</h2>
           <p>
-            {lm("NasiyaSale — DUR tokenini nasiyaga (to'lovni keyinga qoldirib) sotib olish va sotish uchun markazlashmagan platforma. Barcha bitimlar Arbitrum One'dagi avtonom smart-kontraktlar orqali bajariladi, foydalanuvchi mablag'ini boshqaradigan vositachi, saqlovchi yoki administrator yo'q.")}
+            {lm("NasiyaSale — Arbitrum One'dagi uchta smart-kontraktdan iborat markazlashmagan platforma: CreditSale (DUR tokenini nasiyaga savdo qilish), ListingMarket (WBTC'ni garov bilan nasiyaga savdo qilish) va Vault (loyiha egasining shaxsiy vaqtli seyfi). Savdo bitimlarida foydalanuvchi mablag'ini boshqaradigan vositachi yoki administrator yo'q; Vault'ni esa faqat egasi boshqaradi.")}
           </p>
           <p>
             {lm("Loyiha foizsiz (ribosiz) savdo tamoyilidan ilhomlangan. NasiyaSale pulni foizga qarz berish o'rniga odamlarga nasiya savdo orqali bitim qilish imkonini beradi — bu an'anaviy tijorat va islom moliyasi tamoyillariga asoslangan tuzilma. Maqsad ikkita: O'zbekiston va mintaqada keng tarqalgan bo'lib to'lash savdosini shaffof blokcheynga olib chiqish va kriptovalyutadan foizsiz tijorat tamoyillariga mos tarzda foydalanish mumkinligini ko'rsatish.")}
@@ -115,9 +115,9 @@ export default function Whitepaper() {
 
         {/* 3. How it works */}
         <div className="wp-section">
-          <h2><Coins size={20} className="wp-icon" /> 3. {lm("NasiyaSale qanday ishlaydi")}</h2>
+          <h2><Coins size={20} className="wp-icon" /> 3. {lm("CreditSale qanday ishlaydi")}</h2>
           <p>
-            {lm("NasiyaSale DUR tokenini nasiyaga sotishni ta'minlaydi. Sotuvchi DUR taklif qiladi; xaridor uni hozir olib, keyin to'lashga rozi bo'ladi, shartlarni smart-kontrakt ta'minlaydi. Platformada faqat DUR savdo qilinadi; boshqa tokenlar faqat garov yoki to'lov sifatida ishlatiladi.")}
+            {lm("CreditSale DUR tokenini nasiyaga sotishni ta'minlaydi. Sotuvchi DUR taklif qiladi; xaridor uni hozir olib, keyin to'lashga rozi bo'ladi, shartlarni smart-kontrakt ta'minlaydi. CreditSale'da faqat DUR savdo qilinadi; boshqa tokenlar garov yoki to'lov sifatida ishlatiladi.")}
           </p>
 
           <h3>{lm("3.1 E'lon turlari")}</h3>
@@ -152,7 +152,7 @@ export default function Whitepaper() {
 
           <h3>{lm("3.4 Avtonomlik")}</h3>
           <p>
-            {lm("NasiyaSale kontrakti avtonom. Unda joylangandan keyin mablag'ni olib qo'yadigan, balanslarni o'zgartiradigan yoki qoidalarni almashtiradigan admin yoki egasi funksiyasi yo'q.")}
+            {lm("CreditSale kontrakti avtonom. Unda joylangandan keyin mablag'ni olib qo'yadigan, balanslarni o'zgartiradigan yoki qoidalarni almashtiradigan admin yoki egasi funksiyasi yo'q.")}
           </p>
           <a className="wp-addr" href={addrUrl(CREDITSALE_ADDR)} target="_blank" rel="noreferrer">
             {short(CREDITSALE_ADDR)} <ExternalLink size={12} />
@@ -162,7 +162,7 @@ export default function Whitepaper() {
         {/* 4. DUR Token */}
         <div className="wp-section">
           <h2><Coins size={20} className="wp-icon" /> 4. {lm("DUR tokeni")}</h2>
-          <p>{lm("DUR (Durvodik) — NasiyaSale'da savdo qilinadigan yagona aktiv. Uning kontrakti ataylab juda sodda.")}
+          <p>{lm("DUR (Durvodik) — CreditSale'da savdo qilinadigan aktiv. Uning kontrakti ataylab juda sodda.")}
           </p>
           <ul className="wp-list">
             <li>{lm("Manzil:")} <a className="wp-addr" href={addrUrl(DUR_ADDRESS)} target="_blank" rel="noreferrer">{short(DUR_ADDRESS)} <ExternalLink size={12} /></a></li>

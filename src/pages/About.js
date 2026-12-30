@@ -14,9 +14,21 @@ export default function About() {
           {lm("NasiyaSale haqida")}
         </h1>
         <p className="page-subtitle">
-          {lm("DUR tokeni uchun markazlashmagan, egasiz nasiya savdo bozori")}
+          {lm("Arbitrum One'dagi uchta smart-kontraktdan iborat platforma: CreditSale, ListingMarket va Vault")}
         </p>
       </div>
+
+      <section className="card" style={{ padding: '24px', marginBottom: '20px' }}>
+        <h2 style={{ fontSize: '1.3rem', marginBottom: '4px' }}>{lm("NasiyaSale nimalardan iborat?")}</h2>
+        <h3 style={{ fontSize: '1.05rem', margin: '14px 0 4px' }}>CreditSale</h3>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>{lm("DUR tokenini nasiyaga sotish va sotib olish. To'lov USDC'da. Savdo garovli (WBTC yoki WETH) yoki garovsiz (Business Level ishonch bali asosida) bo'ladi. Komissiya yo'q, admin yo'q.")}</p>
+        <h3 style={{ fontSize: '1.05rem', margin: '14px 0 4px' }}>ListingMarket</h3>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>{lm("WBTC'ni nasiyaga sotish va sotib olish. Narx USDC'da kelishiladi, muddat 1–30 kun. Xaridor garov qo'yadi, WBTC va garov to'lovgacha kontraktda turadi; ularni WBTC, WETH yoki USDC'ga almashtirish mumkin. Muddat o'tsa yoki garov qiymati yetmay qolsa, pozitsiya likvidatsiya qilinadi. Komissiya: 0.3% (bitim ochilganda va har bir almashtirishda). Admin yo'q.")}</p>
+        <h3 style={{ fontSize: '1.05rem', margin: '14px 0 4px' }}>Vault</h3>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>{lm("Loyiha egasining shaxsiy vaqtli seyfi: tokenlar va DUR/USDC Uniswap V4 pozitsiyalari belgilangan muddatgacha qulflanadi. Uni faqat egasi boshqaradi; boshqa foydalanuvchilar uchun mo'ljallanmagan.")}</p>
+      </section>
+
+      <p style={{ color: 'var(--text-muted)', margin: '0 0 12px' }}>{lm("Quyidagi bo'limlar CreditSale (DUR savdosi) qoidalari haqida.")}</p>
 
       {/* 1. General Principles */}
       <section className="card" style={{ padding: '24px', marginBottom: '20px' }}>
@@ -25,7 +37,7 @@ export default function About() {
           {lm("Umumiy tamoyillar")}
         </h2>
         <ul style={{ lineHeight: 1.8, paddingLeft: '20px', color: 'var(--text-secondary)' }}>
-          <li><strong>{lm("Egasiz va o'zgarmas:")}</strong> {lm("Kontraktda admin, egasi yoki yangilash yo'li yo'q. U Arbitrum One'ga joylangan va hech kim uni hech qachon o'zgartira olmaydi. Noto'g'ri manzilga yuborilgan tokenlarni qaytarib bo'lmaydi.")}</li>
+          <li><strong>{lm("Egasiz va o'zgarmas:")}</strong> {lm("CreditSale kontraktida admin, egasi yoki yangilash yo'li yo'q. U Arbitrum One'ga joylangan va hech kim uni hech qachon o'zgartira olmaydi. Noto'g'ri manzilga yuborilgan tokenlarni qaytarib bo'lmaydi.")}</li>
           <li><strong>{lm("Hammasi ochiq:")}</strong> {lm("Barcha e'lonlar, narxlar va holatlar blokcheynda ochiq ko'rinadi. Yashirin imtiyozlar yo'q.")}</li>
           <li><strong>{lm("Islomiy tamoyillar:")}</strong> {lm("Garovli savdoda garovdan faqat qarzga teng qismi olinadi, ortig'i xaridorga qaytariladi (rahn). Foiz (ribo) ham, jarima ham yo'q.")}</li>
         </ul>
@@ -100,7 +112,7 @@ export default function About() {
           {lm("Tarmoq va manzillar")}
         </h2>
         <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '8px' }}>
-          {lm("NasiyaSale Arbitrum One tarmog'ida ishlaydi (Chain ID 42161). Barcha token va kontrakt manzillari — DUR, USDC, WBTC, WETH, CreditSale va Vault — Tokenomics sahifasida to'liq berilgan va Arbiscan havolalari orqali tekshirilishi mumkin.")}
+          {lm("NasiyaSale Arbitrum One tarmog'ida ishlaydi (Chain ID 42161). Barcha token va kontrakt manzillari — DUR, USDC, WBTC, WETH, CreditSale, ListingMarket va Vault — Tokenomics sahifasida to'liq berilgan va Arbiscan havolalari orqali tekshirilishi mumkin.")}
         </p>
       </section>
     </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
+import { lm } from '../i18nLM';
 import { useLang } from '../hooks/useLang';
 import { ExternalLink, Copy, Check, Coins, BarChart3, RefreshCw } from 'lucide-react';
 
@@ -19,6 +20,7 @@ const USDC_ADDRESS       = "0xaf88d065e77c8cC2239327C5EDb3A432268e5831";
 const WBTC_ADDRESS       = "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f";
 const WETH_ADDRESS       = "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1";
 const CREDITSALE_ADDRESS = "0x61a011ca9a21Ec4073fA7E20448cbec86958B182";
+const LISTINGMARKET_ADDRESS = "0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e";
 const VAULT_ADDRESS      = "0x334ABa8643C7B7C97d5CeF5b73991e2af7D43462";
 
 const TOTAL_SUPPLY  = 100_000_000;
@@ -218,14 +220,11 @@ export default function Tokenomics() {
           <div>
             <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 8 }}>NasiyaSale</div>
             <p style={{ color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7, marginBottom: 12 }}>
-              NasiyaSale is a decentralized platform for buying and selling the DUR token
-              on a deferred-payment (nasiya) basis. All trades are executed via smart
-              contracts, with no intermediary or administrator required.
+              {lm("NasiyaSale Arbitrum One'dagi uchta smart-kontraktdan iborat: CreditSale (DUR nasiya savdosi), ListingMarket (WBTC nasiya savdosi) va Vault (egasining shaxsiy vaqtli seyfi).")}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <div className="badge badge-accent">Arbitrum One</div>
               <div className="badge badge-success">Decentralized</div>
-              <div className="badge badge-muted">No Admin</div>
               <div className="badge badge-muted">Onchain</div>
               <div className="badge badge-muted">Uniswap V4</div>
             </div>
@@ -238,6 +237,7 @@ export default function Tokenomics() {
       <div className="card" style={{ marginBottom: 28 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <AddrChip addr={CREDITSALE_ADDRESS} label="CreditSale" />
+          <AddrChip addr={LISTINGMARKET_ADDRESS} label="ListingMarket" />
           <AddrChip addr={VAULT_ADDRESS}      label="PrivateTimeLockVault" />
           <div style={{ marginTop: 4, padding: '8px 12px', background: 'var(--bg-secondary)', borderRadius: 8, fontSize: 12, color: 'var(--text-muted)' }}>
             Network: <strong style={{ color: 'var(--text-secondary)' }}>Arbitrum One</strong> · Chain ID: <strong style={{ color: 'var(--text-secondary)' }}>42161</strong>
