@@ -207,16 +207,18 @@ async function loadCloseEvents() {
 }
 
 // Shamlar tarixi. Ba'zi tarmoqlarda api.binance.com ochilmaydi, shuning uchun
-// zaxira — Binance'ning faqat ochiq bozor ma'lumoti beradigan rasmiy manzili.
-const KLINE_HOSTS = ['https://api.binance.com', 'https://data-api.binance.vision'];
+// avval Binance'ning faqat ochiq bozor ma'lumoti beradigan rasmiy manzili,
+// keyin asosiy manzil. Sekin internet uchun: kamroq sham, uzunroq kutish va
+// ikkinchi urinish.
+const KLINE_HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com'];
 
 async function fetchKlines(interval) {
   let lastError;
-  for (const host of KLINE_HOSTS) {
+  for (const host of [...KLINE_HOSTS, ...KLINE_HOSTS]) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch(`${host}/api/v3/klines?symbol=BTCUSDC&interval=${interval}&limit=1000`, { signal: controller.signal });
+      const res = await fetch(`${host}/api/v3/klines?symbol=BTCUSDC&interval=${interval}&limit=500`, { signal: controller.signal });
       if (!res.ok) throw new Error(lm("Binance API xato: {0}", res.status));
       return await res.json();
     } catch (e) {
@@ -264,6 +266,7 @@ export default function ListingMarketChart() {
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
   const candlesRef = useRef([]);
+  const loadSeqRef = useRef(0); // eskirgan javoblarni tashlab yuborish uchun
   const maSeriesRef = useRef(null);
   const markersRef = useRef(null);
   // Har bir vaqt oralig'i (M1, H1, D1...) uchun ALOHIDA kattalashtirish
@@ -579,9 +582,17 @@ export default function ListingMarketChart() {
       zoomStateByInterval.current[iv] = rangeBeforeReload;
     }
 
+    const seq = ++loadSeqRef.current;
+    // Boshqa taymfreymga o'tilganda eski shamlar yangi nom ostida qolmasin
+    if (isIntervalSwitch) {
+      candlesRef.current = [];
+      seriesRef.current?.setData([]);
+      drawIndicators();
+    }
     setChartLoading(true);
     try {
       const raw = await fetchKlines(iv);
+      if (seq !== loadSeqRef.current) return; // bu orada yangi so'rov ketgan
 
       const candles = raw.map((k) => ({
         time: Math.floor(k[0] / 1000),
@@ -615,9 +626,11 @@ export default function ListingMarketChart() {
       }
     } catch (e) {
       console.error('chart data load error:', e);
-      toast.error(lm("Grafik ma'lumotini yuklashda xato"));
+      if (seq !== loadSeqRef.current) return;
+      const reason = e.name === 'AbortError' ? lm("internet sekin") : e.message;
+      toast.error(`${lm("Grafik ma'lumotini yuklashda xato")} (${reason})`, { id: 'chart-load' });
     } finally {
-      setChartLoading(false);
+      if (seq === loadSeqRef.current) setChartLoading(false);
     }
   }, [interval]);
 

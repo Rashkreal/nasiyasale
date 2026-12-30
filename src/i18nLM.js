@@ -404,6 +404,7 @@ const T = {
   "Indikatorlar": ["Индикаторлар", "Индикаторы", "Indicators"],
   "Fraktal": ["Фрактал", "Фрактал", "Fractals"],
   "Hamyonni ulash": ["Ҳамённи улаш", "Подключить кошелёк", "Connect wallet"],
+  "internet sekin": ["интернет секин", "медленный интернет", "slow internet"],
   "Savdo": ["Савдо", "Торговля", "Trade"],
   "Tarix": ["Тарих", "История", "History"],
   "Mablag'": ["Маблағ", "Средства", "Equity"],
