@@ -1,3 +1,4 @@
+import { lm } from '../i18nLM';
 import React from 'react';
 
 // Loading spinner with text
@@ -22,7 +23,7 @@ export function EmptyState({ icon: Icon, title, subtitle }) {
 }
 
 // Connect wallet prompt
-export function ConnectPrompt({ message = "Ko'rish uchun hamyonni ulang" }) {
+export function ConnectPrompt({ message = lm("Ko'rish uchun hamyonni ulang") }) {
   return (
     <EmptyState
       title={message}
@@ -56,7 +57,7 @@ export function CollateralBadge({ isCollateral }) {
       border: `1px solid ${isCollateral ? 'var(--success)' : 'var(--warning)'}`,
       fontSize: '11px'
     }}>
-      {isCollateral ? '🔒 Garovli' : '🤝 Garovsiz'}
+      {isCollateral ? lm("🔒 Garovli") : lm("🤝 Garovsiz")}
     </span>
   );
 }
@@ -88,7 +89,7 @@ export function DueDateBadge({ dueDate }) {
       color: expired ? 'var(--danger)' : 'var(--success)',
       border: `1px solid ${expired ? 'var(--danger)' : 'var(--success)'}`,
     }}>
-      {expired ? `⚠ Muddati o'tgan` : `⏱ ${days}k ${hrs}s qoldi`}
+      {expired ? lm("⚠ Muddati o'tgan") : `⏱ ${days}k ${hrs}s qoldi`}
     </span>
   );
 }

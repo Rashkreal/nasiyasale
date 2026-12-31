@@ -722,7 +722,7 @@ export default function Vault() {
   });
 
   const handleDepositNFT = () => withTx("depositNFT", async () => {
-    if (!depositNFTId || !depositNFTDays) throw new Error("NFT ID va kun soni kiriting");
+    if (!depositNFTId || !depositNFTDays) throw new Error(lm("NFT ID va kun soni kiriting"));
     const v = getWriteVault(); if (!v) return;
 
     // Position Manager ga approve
@@ -767,7 +767,7 @@ export default function Vault() {
   });
 
   const handleDepositStream = () => withTx("depositStream", async () => {
-    if (!streamAmount || !streamEndDays) throw new Error("Token, miqdor va tugash kunini kiriting");
+    if (!streamAmount || !streamEndDays) throw new Error(lm("Token, miqdor va tugash kunini kiriting"));
     const v = getWriteVault();
     if (!v) return;
     const token = TOKEN_LIST.find(t => t.symbol === streamToken);
@@ -775,8 +775,8 @@ export default function Vault() {
 
     const startD = Number(streamStartDays) || 0;   // bo'sh bo'lsa 0 = darhol boshlanadi
     const endD   = Number(streamEndDays);
-    if (endD <= startD) throw new Error("Tugash kuni boshlanishdan katta bo'lishi kerak");
-    if (endD - startD < 1) throw new Error("Vesting davri kamida 1 kun bo'lishi kerak");
+    if (endD <= startD) throw new Error(lm("Tugash kuni boshlanishdan katta bo'lishi kerak"));
+    if (endD - startD < 1) throw new Error(lm("Vesting davri kamida 1 kun bo'lishi kerak"));
 
     const amtRaw = ethers.parseUnits(streamAmount, token.decimals);
     const nowSec = Math.floor(Date.now() / 1000);
@@ -833,7 +833,7 @@ export default function Vault() {
       } catch {}
     }
     if (toRevoke.length === 0) {
-      toast.success("Bekor qilinadigan approve yo'q", { id: "revokeAll" });
+      toast.success(lm("Bekor qilinadigan approve yo'q"), { id: "revokeAll" });
       return;
     }
     let done = 0;
@@ -1120,7 +1120,7 @@ export default function Vault() {
         <h2 style={{fontSize:16,fontWeight:700}}>{lm("Oqimlar")}</h2>
       </div>
       {streams.filter(s => Number(s.status) === 0).length === 0 ? (
-        <div className="empty-state"><Zap size={40}/><p>Faol stream yoq</p></div>
+        <div className="empty-state"><Zap size={40}/><p>{lm("Faol stream yoq")}</p></div>
       ) : (
         <div className="lock-list">
           {streams.filter(s => Number(s.status) === 0).map(s => {
@@ -1180,29 +1180,28 @@ export default function Vault() {
       )}
       {isOwner && (
         <div className="card" style={{marginTop:24}}>
-          <div className="card-title" style={{marginBottom:16}}>Yangi stream tuzish</div>
+          <div className="card-title" style={{marginBottom:16}}>{lm("Yangi stream tuzish")}</div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-end"}}>
             <select className="form-input" style={{width:120}} value={streamToken} onChange={e => setStreamToken(e.target.value)}>
               {TOKEN_LIST.map(t => <option key={t.symbol} value={t.symbol}>{t.symbol}</option>)}
             </select>
             <input className="input" type="number" placeholder="Miqdor" value={streamAmount} onChange={e => setStreamAmount(e.target.value)} style={{width:140}} />
-            <input className="input" type="number" min="0" placeholder="Boshlanish (kun, cliff)" value={streamStartDays} onChange={e => setStreamStartDays(e.target.value)} style={{width:160}} />
-            <input className="input" type="number" min="1" placeholder="Tugash (kun)" value={streamEndDays} onChange={e => setStreamEndDays(e.target.value)} style={{width:120}} />
+            <input className="input" type="number" min="0" placeholder={lm("Boshlanish (kun, cliff)")} value={streamStartDays} onChange={e => setStreamStartDays(e.target.value)} style={{width:160}} />
+            <input className="input" type="number" min="1" placeholder={lm("Tugash (kun)")} value={streamEndDays} onChange={e => setStreamEndDays(e.target.value)} style={{width:120}} />
             <button className="btn btn-primary" onClick={handleDepositStream} disabled={!!txLoading.depositStream}>
               {txLoading.depositStream ? <div className="spinner" style={{width:14,height:14}}/> : <Lock size={13}/>}
-              Stream tuzish
+              {lm("Stream tuzish")}
             </button>
           </div>
           <div style={{fontSize:11,color:"var(--text-muted)",marginTop:8,lineHeight:1.5}}>
-            Boshlanish (cliff) — necha kundan keyin ochila boshlasin (0 yoki bo'sh = darhol).
-            Tugash — necha kunda to'liq ochilsin. Ikkalasi orasida chiziqli ochiladi.
+            {lm("Boshlanish (cliff) — necha kundan keyin ochila boshlasin (0 yoki bo'sh = darhol). Tugash — necha kunda to'liq ochilsin. Ikkalasi orasida chiziqli ochiladi.")}
           </div>
           {streamEndDays && Number(streamEndDays) >= 1 && (
             <div style={{fontSize:12,color:"var(--text-muted)",marginTop:6}}>
               {(Number(streamStartDays) || 0) > 0 && (
-                <>Cliff: {new Date(Date.now() + (Number(streamStartDays)||0)*86400000).toLocaleDateString("uz")} gacha 0%, keyin ochila boshlaydi. <br/></>
+                <>Cliff: {new Date(Date.now() + (Number(streamStartDays)||0)*86400000).toLocaleDateString("uz")}{' '}{lm("gacha 0%, keyin ochila boshlaydi.")}{' '}<br/></>
               )}
-              To'liq ochilish: {new Date(Date.now() + Number(streamEndDays)*86400000).toLocaleDateString("uz")}
+              {lm("To'liq ochilish:")}{' '}{new Date(Date.now() + Number(streamEndDays)*86400000).toLocaleDateString("uz")}
             </div>
           )}
         </div>
@@ -1261,8 +1260,7 @@ export default function Vault() {
       <div className="card" style={{marginBottom:16}}>
         <div className="card-title" style={{marginBottom:8}}>Approve miqdori</div>
         <p style={{fontSize:12,color:"var(--text-muted)",marginBottom:14,lineHeight:1.5}}>
-          Token kiritishda Vault ga beriladigan ruxsat miqdori. Kiritilgan miqdorga ko'paytiriladi
-          (masalan 100 DUR × 10 = 1000 DUR), yoki cheksiz.
+          {lm("Token kiritishda Vault ga beriladigan ruxsat miqdori. Kiritilgan miqdorga ko'paytiriladi (masalan 100 DUR × 10 = 1000 DUR), yoki cheksiz.")}
         </p>
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
           {APPROVE_MODES.map(m => (
@@ -1282,17 +1280,16 @@ export default function Vault() {
 
       {/* Barcha approve larni bekor qilish */}
       <div className="card" style={{marginBottom:16,borderColor:"rgba(239,68,68,0.2)"}}>
-        <div className="card-title" style={{marginBottom:8}}>Approve larni bekor qilish</div>
+        <div className="card-title" style={{marginBottom:8}}>{lm("Approve larni bekor qilish")}</div>
         <p style={{fontSize:12,color:"var(--text-muted)",marginBottom:14,lineHeight:1.5}}>
-          Barcha tokenlar (DUR, USDC, WBTC) uchun Vault ga berilgan ruxsatni 0 ga tushiradi.
-          Faqat ruxsat berilgan tokenlar uchun tranzaksiya yuboriladi.
+          {lm("Barcha tokenlar (DUR, USDC, WBTC) uchun Vault ga berilgan ruxsatni 0 ga tushiradi. Faqat ruxsat berilgan tokenlar uchun tranzaksiya yuboriladi.")}
         </p>
         <button className="btn btn-danger" style={{width:"100%"}}
           onClick={handleRevokeAll} disabled={txLoading.revokeAll}>
           {txLoading.revokeAll
             ? <div className="spinner" style={{width:14,height:14}} />
             : <AlertTriangle size={14} />}
-          Barcha approve larni bekor qilish
+          {lm("Barcha approve larni bekor qilish")}
         </button>
       </div>
 
@@ -1339,11 +1336,11 @@ export default function Vault() {
         <div className="empty-state" style={{padding: 48}}>
           <Search size={40} />
           <p style={{color: "var(--text-muted)", marginTop: 16}}>
-            Tarixda hozircha yozuvlar yo'q.
+            {lm("Tarixda hozircha yozuvlar yo'q.")}
           </p>
           <p style={{color: "var(--text-secondary)", fontSize: 13, marginTop: 8, textAlign: 'center', lineHeight: 1.6}}>
             Token lock, NFT lock yoki Stream muddati tugagach<br/>
-            (yoki emergency qilinganda) tarixga tushadi.
+            {lm("(yoki emergency qilinganda) tarixga tushadi.")}
           </p>
         </div>
       );
@@ -1437,12 +1434,12 @@ export default function Vault() {
                     {(st === 1 || st === 3) ? (
                       <div style={{fontSize:11,lineHeight:1.5}}>
                         <div style={{color:"var(--warning)",marginBottom:4}}>
-                          NFT withdrawal manzilida. MetaMask ga import qiling:
+                          {lm("NFT withdrawal manzilida. MetaMask ga import qiling:")}
                         </div>
                         <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:3}}>
                           <span style={{color:"var(--text-muted)",minWidth:60}}>Kontrakt:</span>
                           <span style={{fontFamily:"var(--font-mono)",color:"var(--text-secondary)"}}>{POSITION_MANAGER.slice(0,8)}...{POSITION_MANAGER.slice(-6)}</span>
-                          <button onClick={() => { navigator.clipboard.writeText(POSITION_MANAGER); toast.success("Kontrakt nusxalandi"); }} style={{background:"none",border:"none",cursor:"pointer",color:"var(--text-muted)",padding:0,display:"flex"}} title="Nusxalash"><Copy size={13} /></button>
+                          <button onClick={() => { navigator.clipboard.writeText(POSITION_MANAGER); toast.success(lm("Kontrakt nusxalandi")); }} style={{background:"none",border:"none",cursor:"pointer",color:"var(--text-muted)",padding:0,display:"flex"}} title="Nusxalash"><Copy size={13} /></button>
                         </div>
                         <div style={{display:"flex",alignItems:"center",gap:6}}>
                           <span style={{color:"var(--text-muted)",minWidth:60}}>Token ID:</span>
@@ -1462,7 +1459,7 @@ export default function Vault() {
         {finishedStreams.length > 0 && (
           <>
             <h2 style={{fontSize:16,fontWeight:700,marginBottom:16}}>
-              Stream tarixi
+              {lm("Stream tarixi")}
               <span style={{marginLeft:8,fontSize:12,color:"var(--text-muted)",fontFamily:"var(--font-mono)",fontWeight:400}}>
                 {finishedStreams.length}
               </span>
@@ -1683,7 +1680,7 @@ export default function Vault() {
             </span>
           </h2>
           {streams.filter(s => Number(s.status) === 0).length === 0 ? (
-            <div className="empty-state"><Zap size={40}/><p>Faol stream yoq</p></div>
+            <div className="empty-state"><Zap size={40}/><p>{lm("Faol stream yoq")}</p></div>
           ) : (
             <div className="lock-list">
               {streams.filter(s => Number(s.status) === 0).map(s => {

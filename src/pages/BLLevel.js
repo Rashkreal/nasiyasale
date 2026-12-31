@@ -1,3 +1,4 @@
+import { lm } from '../i18nLM';
 import React, { useState } from 'react';
 import { useWeb3 } from '../hooks/useWeb3';
 import { useLang } from '../hooks/useLang';
@@ -22,7 +23,7 @@ export default function BLLevel() {
   const handleSearch = async () => {
     const c = readOnlyContract || contract;
     if (!c) {
-      toast.error('Wallet ulanmagan yoki tarmoq noto\'g\'ri');
+      toast.error(lm("Wallet ulanmagan yoki tarmoq noto'g'ri"));
       return;
     }
 
@@ -30,7 +31,7 @@ export default function BLLevel() {
     const seller = sellerAddr.trim();
 
     if (!ethers.isAddress(buyer)) {
-      toast.error('Xaridor manzili noto\'g\'ri');
+      toast.error(lm("Xaridor manzili noto'g'ri"));
       return;
     }
 
@@ -76,7 +77,7 @@ export default function BLLevel() {
       });
     } catch (e) {
       console.error('BL fetch error:', e);
-      toast.error('BL ma\'lumotlarini olishda xatolik');
+      toast.error(lm("BL ma'lumotlarini olishda xatolik"));
     } finally {
       setLoading(false);
     }
@@ -210,14 +211,14 @@ export default function BLLevel() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{t('blPairwise') || 'Shu seller bilan pairwise BL'}:</span>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{t('blPairwise') || lm("Shu seller bilan pairwise BL")}:</span>
               <span className="mono" style={{ fontSize: '14px', fontWeight: 700, color: 'var(--success)' }}>
                 {fmtBL(data.pairwiseBL)}
               </span>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{t('blActiveExposure') || 'Faol garovsiz qarz (shu seller)'}:</span>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{t('blActiveExposure') || lm("Faol garovsiz qarz (shu seller)")}:</span>
               <span className="mono" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--danger)' }}>
                 {fmtBL(data.activeExposure)}
               </span>
@@ -228,12 +229,12 @@ export default function BLLevel() {
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
               <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{t('blBlacklist') || 'Blacklist'}:</span>
               <span style={{ fontSize: '14px', fontWeight: 600, color: data.blacklisted ? 'var(--danger)' : 'var(--success)' }}>
-                {data.blacklisted ? (t('blYes') || 'Ha') : (t('blNo') || 'Yo\'q')}
+                {data.blacklisted ? (t('blYes') || 'Ha') : (t('blNo') || lm("Yo'q"))}
               </span>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{t('blUnpaidNoCollateral') || 'Garovsiz default qarzlar'}:</span>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{t('blUnpaidNoCollateral') || lm("Garovsiz default qarzlar")}:</span>
               <span className="mono" style={{ fontSize: '14px', fontWeight: 600 }}>
                 {data.unpaidNoCollateralDefaultCount}
               </span>
@@ -250,7 +251,7 @@ export default function BLLevel() {
           <div className="alert alert-info" style={{ marginTop: '16px' }}>
             <AlertCircle size={14} style={{ flexShrink: 0 }} />
             <span>
-              {t('blInfo') || 'Garovsiz e\'lonni tasdiqlashda contract ko\'pincha umumiy BL emas, seller bilan pairwise BL yoki freeTotalBL shartini tekshiradi.'}
+              {t('blInfo') || lm("Garovsiz e'lonni tasdiqlashda contract ko'pincha umumiy BL emas, seller bilan pairwise BL yoki freeTotalBL shartini tekshiradi.")}
             </span>
           </div>
         </div>
@@ -258,7 +259,7 @@ export default function BLLevel() {
 
       {!account && (
         <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--text-muted)' }}>
-          {t('connectPrompt') || 'Avval walletni ulang'}
+          {t('connectPrompt') || lm("Avval walletni ulang")}
         </div>
       )}
     </div>

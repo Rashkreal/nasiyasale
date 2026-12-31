@@ -30,7 +30,7 @@ function withProgressToast(promise, toastId, stages) {
   const timers = [];
   stages.forEach(([ms, msg]) => {
     timers.push(setTimeout(() => {
-      toast.loading(msg, { id: toastId });
+      toast.loading(lm(msg), { id: toastId });
     }, ms));
   });
   return promise.finally(() => {
@@ -285,7 +285,7 @@ priceRaw
 
             if (isBL) {
               toast.error(
-                'Wallet blacklist holatida. Avval mavjud default qarzlarni to\'lang.',
+                lm("Wallet blacklist holatida. Avval mavjud default qarzlarni to'lang."),
                 { id: tid }
               );
               setLoading(false);
@@ -308,7 +308,7 @@ priceRaw
               ).toFixed(2);
 
               toast.error(
-                `BL yetarli emas. Sizning bo'sh BL: ${freeFmt}, kerak: ${needFmt}.`,
+                lm("BL yetarli emas. Sizning bo'sh BL: {0}, kerak: {1}.", freeFmt, needFmt),
                 { id: tid }
               );
               setLoading(false);
@@ -505,7 +505,7 @@ priceRaw
         msg.includes('wallet javob bermadi') ||
         msg.includes('timeout')
       ) {
-        m = 'MetaMask ochilmadi yoki wallet javob bermadi. WalletConnect sessiyasini uzib, qayta ulang.';
+        m = lm("MetaMask ochilmadi yoki wallet javob bermadi. WalletConnect sessiyasini uzib, qayta ulang.");
       } else if (
         msg.includes('user rejected') ||
         msg.includes('user denied') ||
@@ -517,13 +517,13 @@ priceRaw
         msg.includes('exceeds balance') ||
         msg.includes('insufficient funds')
       ) {
-        m = t('clWalletInsufficient') || 'Hamyonda yetarli token yoki gas yo\u2018q.';
+        m = t('clWalletInsufficient') || lm("Hamyonda yetarli token yoki gas yo‘q.");
       } else if (msg.includes('zero collateral')) {
-        m = t('clZeroCollateral') || 'Garov miqdori 0 bo\u2018lib qoldi.';
+        m = t('clZeroCollateral') || lm("Garov miqdori 0 bo‘lib qoldi.");
       } else if (msg.includes('wrong network') || msg.includes('unsupported chain')) {
-        m = 'Arbitrum Mainnet tarmog\u2018iga o\u2018ting.';
+        m = lm("Arbitrum Mainnet tarmog‘iga o‘ting.");
       } else if (msg.includes('total bl limit') || msg.includes('bl low')) {
-        m = "BL yetarli emas. Garovsiz e'lon uchun bo'sh BL limitingiz yetmayapti.";
+        m = lm("BL yetarli emas. Garovsiz e'lon uchun bo'sh BL limitingiz yetmayapti.");
       } else if (msg.includes('blacklist')) {
         m = 'Wallet blacklist holatida.';
       } else if (raw) {

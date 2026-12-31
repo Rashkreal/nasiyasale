@@ -1,3 +1,4 @@
+import { lm } from '../i18nLM';
 import React from 'react';
 import { useWeb3 } from '../hooks/useWeb3';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
@@ -24,7 +25,7 @@ export default function NetworkBanner() {
     }}>
       <AlertTriangle size={16} />
       <span>
-        Noto'g'ri tarmoq (Chain ID: {chainId}). NasiyaSale faqat Arbitrum One da ishlaydi.
+        {lm("Noto'g'ri tarmoq (Chain ID:")}{' '}{chainId}). NasiyaSale faqat Arbitrum One da ishlaydi.
       </span>
       <button
         onClick={switchToArbitrum}
@@ -36,7 +37,7 @@ export default function NetworkBanner() {
           display: 'flex', alignItems: 'center', gap: '4px'
         }}
       >
-        <RefreshCw size={12} /> Arbitrum ga o'tish
+        <RefreshCw size={12} />{' '}{lm("Arbitrum ga o'tish")}
       </button>
     </div>
   );

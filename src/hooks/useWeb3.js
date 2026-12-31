@@ -128,11 +128,11 @@ export function Web3Provider({ children }) {
           });
           return true;
         } catch (addError) {
-          toast.error("Arbitrum tarmog'ini qo'shish rad etildi");
+          toast.error(lm("Arbitrum tarmog'ini qo'shish rad etildi"));
           return false;
         }
       }
-      toast.error("Arbitrum tarmog'iga o'tish rad etildi");
+      toast.error(lm("Arbitrum tarmog'iga o'tish rad etildi"));
       return false;
     }
   }, []);
@@ -190,22 +190,22 @@ export function Web3Provider({ children }) {
       if (chainId !== ARBITRUM_ONE.chainId) setChainId(ARBITRUM_ONE.chainId);
       return true;
     }
-    const tid = toast.loading(`Wallet ${currentChainId} tarmog'ida. Arbitrum'ga o'tkazilmoqda...`);
+    const tid = toast.loading(lm("Wallet {0} tarmog'ida. Arbitrum'ga o'tkazilmoqda...", currentChainId));
     openWalletForRequest();
     const switched = await requestSwitchToArbitrum(provider);
     if (!switched) {
-      toast.error("Arbitrum Mainnet'ga o'ting", { id: tid });
-      throw new Error("Arbitrum Mainnet'ga o'ting");
+      toast.error(lm("Arbitrum Mainnet'ga o'ting"), { id: tid });
+      throw new Error(lm("Arbitrum Mainnet'ga o'ting"));
     }
     await new Promise((r) => setTimeout(r, 800));
     const newChainId = await provider.request({ method: 'eth_chainId' });
     const newCid = parseInt(newChainId, 16);
     setChainId(newCid);
     if (newCid !== ARBITRUM_ONE.chainId) {
-      toast.error("Wallet hali ham Arbitrum'da emas. Qo'lda o'ting.", { id: tid });
+      toast.error(lm("Wallet hali ham Arbitrum'da emas. Qo'lda o'ting."), { id: tid });
       throw new Error("Wallet hali ham Arbitrum'da emas");
     }
-    toast.success("Arbitrum'ga o'tildi", { id: tid });
+    toast.success(lm("Arbitrum'ga o'tildi"), { id: tid });
     return true;
   }, [provider, chainId, requestSwitchToArbitrum, openWalletForRequest]);
 
@@ -464,7 +464,7 @@ export function Web3Provider({ children }) {
     );
     const initialAllowance = await tokenReadOnly.allowance(account, CONTRACT_ADDRESS);
     if (initialAllowance >= amountRaw) return true;
-    const tid = toast.loading(`${tokenKey} uchun ruxsat so‘ralmoqda...`);
+    const tid = toast.loading(lm("{0} uchun ruxsat so‘ralmoqda...", tokenKey));
     activeToastRef.current = tid;
     try {
       const mult = loadApproveMultiplier();
@@ -476,7 +476,7 @@ export function Web3Provider({ children }) {
         `${tokenKey} approval oynasi chiqmadi yoki wallet javob bermadi`
       );
       await withTimeout(tx.wait(), 90000, `${tokenKey} approval tasdiqlanmadi`);
-      toast.success(`${tokenKey} ruxsat berildi! Endi tugmani yana bosing.`, { id: tid });
+      toast.success(lm("{0} ruxsat berildi! Endi tugmani yana bosing.", tokenKey), { id: tid });
       activeToastRef.current = null;
       return false;
     } catch (e) {
@@ -492,7 +492,7 @@ export function Web3Provider({ children }) {
   }, [account, signer, tokens, openWalletForRequest]);
 
   const revokeAllApprovals = useCallback(async (onProgress) => {
-    if (!account || !signer) throw new Error('Avval walletni ulang');
+    if (!account || !signer) throw new Error(lm("Avval walletni ulang"));
     if (walletTypeRef.current === 'readonly') throw new Error(lm("Ko'rish rejimida tranzaksiya yuborib bo'lmaydi. Hamyonni ulang."));
     const roProvider = signer.provider;
     const toRevoke = [];

@@ -65,7 +65,7 @@ export default function TxHistory() {
       setGlobalItems([]);
     } catch (e) {
       console.error('clearGlobal:', e);
-      alert('Global history tozalashda xato bo‘ldi');
+      alert(lm("Global history tozalashda xato bo‘ldi"));
     }
   };
 
@@ -119,8 +119,8 @@ export default function TxHistory() {
           <Clock size={32} color="var(--text-muted)" style={{ marginBottom: 12 }} />
           <p style={{ color: 'var(--text-secondary)' }}>
             {mode === 'global'
-              ? 'Hali global saqlangan amal yo‘q.'
-              : 'Hali bu browserda saqlangan amal yo‘q.'}
+              ? lm("Hali global saqlangan amal yo‘q.")
+              : lm("Hali bu browserda saqlangan amal yo‘q.")}
           </p>
         </div>
       );
@@ -297,7 +297,7 @@ export default function TxHistory() {
                 Owner global oxirgi 20 amal
               </h2>
               <p className="page-subtitle">
-                Bu bo‘lim faqat owner wallet uchun ko‘rinadi. Barcha userlardan Firebase orqali kelgan oxirgi amallar.
+                {lm("Bu bo‘lim faqat owner wallet uchun ko‘rinadi. Barcha userlardan Firebase orqali kelgan oxirgi amallar.")}
               </p>
             </div>
 

@@ -26,7 +26,7 @@ function withProgressToast(promise, toastId, stages) {
   const timers = [];
   stages.forEach(([ms, msg]) => {
     timers.push(setTimeout(() => {
-      toast.loading(msg, { id: toastId });
+      toast.loading(lm(msg), { id: toastId });
     }, ms));
   });
   return promise.finally(() => {
@@ -122,7 +122,7 @@ function getStatusLabel(status, t) {
     4: t('statusApproved'),
     5: t('statusRemoved'),
     6: t('statusPaid'),
-    7: t('statusDefaulted') || 'Default / to\u2018lanmagan'
+    7: t('statusDefaulted') || lm("Default / to‘lanmagan")
   };
 
   return statusLabels[s] || `Status ${s}`;
@@ -258,11 +258,11 @@ function getFriendlyTxError(e, fallback) {
   console.error('TX CONTRACT REASON:', reason || '(reason topilmadi)');
 
   if (r.includes('total bl limit') || rawLower.includes('total bl limit')) {
-    return 'Contract rad etdi: total BL limit \u2014 aktiv garovsiz qarzlar yoki band BL sabab yangi garovsiz e\u2019lon uchun bo\u2018sh BL limiti yetmayapti.';
+    return lm("Contract rad etdi: total BL limit — aktiv garovsiz qarzlar yoki band BL sabab yangi garovsiz e’lon uchun bo‘sh BL limiti yetmayapti.");
   }
 
   if (r.includes('bl low') || rawLower.includes('bl low')) {
-    return 'Contract rad etdi: BL low \u2014 BL darajangiz bu garovsiz e\u2019lon uchun talab qilingan darajadan past.';
+    return lm("Contract rad etdi: BL low — BL darajangiz bu garovsiz e’lon uchun talab qilingan darajadan past.");
   }
 
   if (r.includes('buyer bl') || rawLower.includes('buyer bl')) {
@@ -295,7 +295,7 @@ function getFriendlyTxError(e, fallback) {
     rawLower.includes('insufficient balance') ||
     rawLower.includes('exceeds balance')
   ) {
-    return "Hamyonda yetarli token yo\u2018q.";
+    return lm("Hamyonda yetarli token yo‘q.");
   }
 
   if (
@@ -303,7 +303,7 @@ function getFriendlyTxError(e, fallback) {
     rawLower.includes('unsupported chain') ||
     (rawLower.includes('chain') && rawLower.includes('arbitrum'))
   ) {
-    return 'Arbitrum Mainnet tarmog\u2018iga o\u2018ting.';
+    return lm("Arbitrum Mainnet tarmog‘iga o‘ting.");
   }
 
   if (reason) {
@@ -506,7 +506,7 @@ export default function Listings() {
 
           if (isBL) {
             toast.error(
-              "Wallet blacklist holatida. Avval mavjud default qarzlarni to'lang."
+              lm("Wallet blacklist holatida. Avval mavjud default qarzlarni to'lang.")
             );
             return;
           }
@@ -527,7 +527,7 @@ export default function Listings() {
             ).toFixed(2);
 
             toast.error(
-              `BL yetarli emas. Sizning bo'sh BL: ${freeFmt}, kerak: ${needFmt}.`
+              lm("BL yetarli emas. Sizning bo'sh BL: {0}, kerak: {1}.", freeFmt, needFmt)
             );
             return;
           }
@@ -573,10 +573,10 @@ export default function Listings() {
       // Narx farqi cheklovi Settings sahifasidan o'qiladi (localStorage)
 const txPromise = contract.connect(signer).approveListing(listingId, chosenTokenId, Number(listing.creatorMaxDeviationBps) || 300).catch((e) => {
   if (e?.data === '0x718b863f') { // ApproverDeviationExceeded
-    toast.error('Narx farqi ruxsat etilgan cheklovdan oshib ketdi.');
+    toast.error(lm("Narx farqi ruxsat etilgan cheklovdan oshib ketdi."));
   }
     if (e?.data === '0x206c1a42') {
-    toast.error('BL zaxirangiz yetarli emas. Mavjud qarzingizni toʻlang yoki kichikroq miqdorda listing joylang.');
+    toast.error(lm("BL zaxirangiz yetarli emas. Mavjud qarzingizni toʻlang yoki kichikroq miqdorda listing joylang."));
   }
   throw e;
 });
@@ -693,7 +693,7 @@ const txPromise = contract.connect(signer).approveListing(listingId, chosenToken
       const status = Number(listing.status);
 
       const msg = status === 1
-        ? "E'lon bekor qilindi! Garov hamyoningizga qaytarildi."
+        ? lm("E'lon bekor qilindi! Garov hamyoningizga qaytarildi.")
         : "E'lon bekor qilindi!";
 
       toast.success(msg, { id: toastId });
@@ -1355,7 +1355,7 @@ const txPromise = contract.connect(signer).approveListing(listingId, chosenToken
                           maxWidth: '150px'
                         }}
                       >
-                        ✓ Garov contractda saqlangan. Faqat DUR approve kerak.
+                        {lm("✓ Garov contractda saqlangan. Faqat DUR approve kerak.")}
                       </div>
                     )}
 
@@ -1382,7 +1382,7 @@ const txPromise = contract.connect(signer).approveListing(listingId, chosenToken
                               opacity: 0.7
                             }}
                           >
-                            (token tanlang)
+                            {lm("(token tanlang)")}
                           </span>
                         )}
                       </button>

@@ -1,3 +1,4 @@
+import { lm } from '../i18nLM';
 import React, { useState } from 'react';
 import { useLang } from '../hooks/useLang';
 import { useWeb3 } from '../hooks/useWeb3';
@@ -181,12 +182,12 @@ export default function Settings() {
 
   const handleRevokeAll = async () => {
     if (!account) {
-      toast.error(t('connectPrompt') || 'Avval walletni ulang');
+      toast.error(t('connectPrompt') || lm("Avval walletni ulang"));
       return;
     }
     setShowRevokeConfirm(false);
     setRevoking(true);
-    const tid = toast.loading(t('settingsRevokeChecking') || "Approve'lar tekshirilmoqda...");
+    const tid = toast.loading(t('settingsRevokeChecking') || lm("Approve'lar tekshirilmoqda..."));
     try {
       const result = await revokeAllApprovals((done, total, tokenKey) => {
         if (tokenKey) {
@@ -198,7 +199,7 @@ export default function Settings() {
       });
 
       if (result.message === 'no_approvals' || result.total === 0) {
-        toast.success(t('settingsRevokeNone') || "Bekor qilinadigan approve yo'q", { id: tid });
+        toast.success(t('settingsRevokeNone') || lm("Bekor qilinadigan approve yo'q"), { id: tid });
       } else if (result.failed && result.failed.length > 0) {
         toast.error(
           `${result.revoked}/${result.total} bekor qilindi. Xato: ${result.failed.join(', ')}`,
@@ -213,7 +214,7 @@ export default function Settings() {
     } catch (e) {
       const msg = String(e?.message || '').toLowerCase();
       if (msg.includes('rejected') || msg.includes('denied')) {
-        toast.error(t('settingsRevokeRejected') || 'Bekor qilish rad etildi', { id: tid });
+        toast.error(t('settingsRevokeRejected') || lm("Bekor qilish rad etildi"), { id: tid });
       } else {
         toast.error(t('errorOccurred') || 'Xatolik yuz berdi', { id: tid });
       }
@@ -230,7 +231,7 @@ export default function Settings() {
           {t('settingsTitle') || 'Sozlamalar'}
         </h1>
         <p className="page-subtitle">
-          {t('settingsSubtitle') || "E'lon berish sozlamalari. Bir marta belgilang — har e'lon uchun avtomatik ishlatiladi."}
+          {t('settingsSubtitle') || lm("E'lon berish sozlamalari. Bir marta belgilang — har e'lon uchun avtomatik ishlatiladi.")}
         </p>
       </div>
 
@@ -285,7 +286,7 @@ export default function Settings() {
               }}
             >
               {t('settingsDurationDesc') ||
-                "Yangi e'lon shu muddat ichida tasdiqlanmasa, avtomatik bekor bo'ladi. Default: 90 kun."}
+                lm("Yangi e'lon shu muddat ichida tasdiqlanmasa, avtomatik bekor bo'ladi. Default: 90 kun.")}
             </div>
           </div>
 
@@ -373,7 +374,7 @@ export default function Settings() {
           }}
         >
           {t('settingsApproveMultDesc') ||
-            "Har e'lon uchun qancha token approve qilinsin. Yuqori qiymat = kelgusi e'lonlarda approve qayta so'ralmaydi (gaz tejaydi), lekin kontraktga ko'proq ishonish kerak."}
+            lm("Har e'lon uchun qancha token approve qilinsin. Yuqori qiymat = kelgusi e'lonlarda approve qayta so'ralmaydi (gaz tejaydi), lekin kontraktga ko'proq ishonish kerak.")}
         </div>
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -381,7 +382,7 @@ export default function Settings() {
             const isActive = approveMult === opt;
             const label =
               opt === '1'
-                ? (t('settingsApproveMult1') || '1x (kerakli)')
+                ? (t('settingsApproveMult1') || lm("1x (kerakli)"))
                 : opt === 'max'
                   ? (t('settingsApproveMultMax') || 'Cheksiz')
                   : `${opt}x`;
@@ -413,7 +414,7 @@ export default function Settings() {
           >
             <AlertTriangle size={13} style={{ flexShrink: 0, marginTop: 1 }} />
             {t('settingsApproveMultMaxWarn') ||
-              "Cheksiz approve — kontrakt istalgan vaqtda shu tokendan cheksiz miqdor yecha oladi. Faqat ishonchli kontraktlar uchun."}
+              lm("Cheksiz approve — kontrakt istalgan vaqtda shu tokendan cheksiz miqdor yecha oladi. Faqat ishonchli kontraktlar uchun.")}
           </div>
         )}
       </div>
@@ -439,7 +440,7 @@ export default function Settings() {
           }}
         >
           <ShieldOff size={16} color="var(--danger)" />
-          {t('settingsRevokeLabel') || "Barcha approve'larni bekor qilish"}
+          {t('settingsRevokeLabel') || lm("Barcha approve'larni bekor qilish")}
         </div>
 
         <div
@@ -451,7 +452,7 @@ export default function Settings() {
           }}
         >
           {t('settingsRevokeDesc') ||
-            "Kontraktga berilgan barcha token ruxsatlarini 0 ga tushiradi. Faqat ruxsat berilgan tokenlar uchun tranzaksiya yuboriladi (har biri uchun alohida tasdiq). Xavfsizlik uchun savdoni tugatgandan keyin foydalaning."}
+            lm("Kontraktga berilgan barcha token ruxsatlarini 0 ga tushiradi. Faqat ruxsat berilgan tokenlar uchun tranzaksiya yuboriladi (har biri uchun alohida tasdiq). Xavfsizlik uchun savdoni tugatgandan keyin foydalaning.")}
         </div>
 
         {!showRevokeConfirm ? (
@@ -472,7 +473,7 @@ export default function Settings() {
             {revoking ? (
               <><div className="spinner" style={{ width: 13, height: 13 }} /> {t('settingsRevoking') || 'Bekor qilinmoqda...'}</>
             ) : (
-              <><ShieldOff size={14} /> {t('settingsRevokeBtn') || "Barchasini bekor qilish"}</>
+              <><ShieldOff size={14} /> {t('settingsRevokeBtn') || lm("Barchasini bekor qilish")}</>
             )}
           </button>
         ) : (
@@ -488,7 +489,7 @@ export default function Settings() {
             }}
           >
             <div style={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: 600 }}>
-              {t('settingsRevokeConfirmQ') || "Ishonchingiz komilmi? Har bir token uchun alohida tasdiq so'raladi."}
+              {t('settingsRevokeConfirmQ') || lm("Ishonchingiz komilmi? Har bir token uchun alohida tasdiq so'raladi.")}
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button
@@ -511,7 +512,7 @@ export default function Settings() {
                 onClick={() => setShowRevokeConfirm(false)}
                 style={{ fontSize: '13px', padding: '8px 16px' }}
               >
-                {t('settingsRevokeConfirmNo') || 'Yo\'q'}
+                {t('settingsRevokeConfirmNo') || lm("Yo'q")}
               </button>
             </div>
           </div>
@@ -519,7 +520,7 @@ export default function Settings() {
 
         {!account && (
           <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--text-muted)' }}>
-            {t('connectPrompt') || 'Avval walletni ulang'}
+            {t('connectPrompt') || lm("Avval walletni ulang")}
           </div>
         )}
       </div>        {/* ← mana shu qator qo‘shildi */}

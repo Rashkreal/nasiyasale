@@ -103,7 +103,7 @@ function withProgressToast(promise, toastId, stages) {
   const timers = [];
   stages.forEach(([ms, msg]) => {
     timers.push(setTimeout(() => {
-      toast.loading(msg, { id: toastId });
+      toast.loading(lm(msg), { id: toastId });
     }, ms));
   });
   return promise.finally(() => {
@@ -116,15 +116,15 @@ export default function Approved() {
   const handleMakePayment = async (listing) => {
   const id = listing.id;
   if (!contract || !signer) return toast.error('Wallet ulanmagan');
-  const toastId = toast.loading('To‘lov amalga oshirilmoqda...');
+  const toastId = toast.loading(lm("To‘lov amalga oshirilmoqda..."));
   try {
     const tx = await contract.connect(signer).makePayment(id);
     await tx.wait();
-    toast.success('To‘lov muvaffaqiyatli!', { id: toastId });
+    toast.success(lm("To‘lov muvaffaqiyatli!"), { id: toastId });
     refreshAll();
   } catch (e) {
     console.error('makePayment error:', e);
-    toast.error('To‘lov amalga oshmadi', { id: toastId });
+    toast.error(lm("To‘lov amalga oshmadi"), { id: toastId });
   }
 };
   const {
@@ -222,7 +222,7 @@ if ((status === 7 || (status === 4 && isExpired)) && !item.isCollateral && (buye
     if (diff <= 0) {
       return {
         expired: true,
-        text: t('approvedExpired') || "Muddati o'tgan"
+        text: t('approvedExpired') || lm("Muddati o'tgan")
       };
     }
 
@@ -335,7 +335,7 @@ if ((status === 7 || (status === 4 && isExpired)) && !item.isCollateral && (buye
       } else if (lower.includes('insufficient') || lower.includes('exceeds')) {
         toast.error(t('approvedUSDCInsufficient'), { id: tid });
       } else if (lower.includes('timeout') || lower.includes('javob bermadi')) {
-        toast.error('Wallet javob bermadi. Qaytadan urinib ko\'ring.', { id: tid });
+        toast.error(lm("Wallet javob bermadi. Qaytadan urinib ko'ring."), { id: tid });
       } else {
         console.error('makePayment error:', e);
         toast.error(t('errorOccurred'), { id: tid });
@@ -422,7 +422,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
       if (lower.includes('user rejected') || lower.includes('rejected')) {
         toast.error(t('walletRejected'), { id: tid });
       } else if (lower.includes('timeout') || lower.includes('javob bermadi')) {
-        toast.error('Wallet javob bermadi. Qaytadan urinib ko\'ring.', { id: tid });
+        toast.error(lm("Wallet javob bermadi. Qaytadan urinib ko'ring."), { id: tid });
       } else {
         console.error('claimDefault error:', e);
         toast.error(msg || t('errorOccurred'), { id: tid });
@@ -443,7 +443,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
     const lid = listing?.id ?? listing?.listingId ?? null;
 
     if (listing.isCollateral) {
-      return toast.error("Garov sellerga o'tib bo‘lgan, qo‘shimcha to‘lov kerak emas");
+      return toast.error(lm("Garov sellerga o'tib bo‘lgan, qo‘shimcha to‘lov kerak emas"));
     }
 
     setActionLoading(`after-${id}`);
@@ -497,7 +497,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
       });
 
       toast.success(
-        t('payAfterDefaultSuccess') || 'Default qarz to‘landi!',
+        t('payAfterDefaultSuccess') || lm("Default qarz to‘landi!"),
         { id: tid }
       );
 
@@ -512,7 +512,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
       } else if (lower.includes('insufficient') || lower.includes('exceeds')) {
         toast.error(t('approvedUSDCInsufficient'), { id: tid });
       } else if (lower.includes('timeout') || lower.includes('javob bermadi')) {
-        toast.error('Wallet javob bermadi. Qaytadan urinib ko\'ring.', { id: tid });
+        toast.error(lm("Wallet javob bermadi. Qaytadan urinib ko'ring."), { id: tid });
       } else {
         toast.error(msg || t('errorOccurred'), { id: tid });
       }
@@ -715,16 +715,16 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
       disabled={actionLoading === `claim-${id}`}
       onClick={() => {
         const ok = window.confirm(
-          "Diqqat: \"Ortiqcha garovni qaytarish\" ni bossangiz, to'lov qilinmaydi va sotuvchi qarz miqdoricha garovni oladi. Eng muhimi — bu sotuvchi bilan yiqqan Business Level (BL) ballingiz 0 ga tushadi.\n\nAgar BL ni saqlamoqchi bo'lsangiz, buning o'rniga \"To'lov qilish\" ni tanlang.\n\nDavom etasizmi?"
+          lm("Diqqat: \"Ortiqcha garovni qaytarish\" ni bossangiz, to'lov qilinmaydi va sotuvchi qarz miqdoricha garovni oladi. Eng muhimi — bu sotuvchi bilan yiqqan Business Level (BL) ballingiz 0 ga tushadi. Agar BL ni saqlamoqchi bo'lsangiz, buning o'rniga \"To'lov qilish\" ni tanlang. Davom etasizmi?")
         );
         if (ok) doClaimDefault(listing);
       }}
       style={{ marginTop: '8px' }}
     >
-      Ortiqcha garovni qaytarish (Claim)
+      {lm("Ortiqcha garovni qaytarish (Claim)")}
     </button>
     <div style={{ fontSize: '11px', color: 'var(--warning)', maxWidth: '220px', textAlign: 'right', marginTop: '4px' }}>
-      Eslatma: bu BL ballingizni 0 ga tushiradi.
+      {lm("Eslatma: bu BL ballingizni 0 ga tushiradi.")}
     </div>
   </>
 )}
@@ -735,7 +735,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
                 disabled={actionLoading === `claim-${id}`}
                 onClick={() => doClaimDefault(listing)}
               >
-                {t('approvedClaimDefault') || 'Default claim qilish'}
+                {t('approvedClaimDefault') || lm("Default claim qilish")}
               </button>
             )}
 
@@ -748,7 +748,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
                   textAlign: 'right'
                 }}
               >
-                Garov sellerga o'tadi, buyer blacklistga tushmaydi.
+                {lm("Garov sellerga o'tadi, buyer blacklistga tushmaydi.")}
               </div>
             )}
 
@@ -761,7 +761,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
                   textAlign: 'right'
                 }}
               >
-                Muddati o'tdi. Default claim qilsangiz, buyer qora ro'yxatga tushadi.
+                {lm("Muddati o'tdi. Default claim qilsangiz, buyer qora ro'yxatga tushadi.")}
               </div>
             )}
           </div>
@@ -817,7 +817,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
                   border: '1px solid var(--danger)'
                 }}
               >
-                <Ban size={12} /> To'lanmagan
+                <Ban size={12} />{' '}{lm("To'lanmagan")}
               </span>
 
               <span
@@ -927,10 +927,10 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
             >
               <Clock size={12} />
               {listing.isCollateral
-                ? "Garov sellerga o'tadi, buyer blacklistga tushmaydi."
+                ? lm("Garov sellerga o'tadi, buyer blacklistga tushmaydi.")
                 : (Number(listing.status) === 7
-                    ? "Buyer blacklistga tushgan."
-                    : "Muddati o'tdi — default claim qilinishi kutilmoqda.")}
+                    ? lm("Buyer blacklistga tushgan.")
+                    : lm("Muddati o'tdi — default claim qilinishi kutilmoqda."))}
             </div>
           </div>
 
@@ -961,7 +961,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
                 ) : (
                   <CreditCard size={15} style={{ flexShrink: 0 }} />
                 )}
-                Qarzni to‘lab qora ro‘yxatdan chiqish
+                {lm("Qarzni to‘lab qora ro‘yxatdan chiqish")}
               </button>
             )}
 
@@ -974,7 +974,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
                   textAlign: 'right'
                 }}
               >
-                Muddati o'tdi. Seller default claim qilmaguncha to'lov kutilmoqda.
+                {lm("Muddati o'tdi. Seller default claim qilmaguncha to'lov kutilmoqda.")}
               </div>
             )}
 
@@ -987,7 +987,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
                   textAlign: 'right'
                 }}
               >
-                Garov sellerga o'tib bo‘lgan.
+                {lm("Garov sellerga o'tib bo‘lgan.")}
               </div>
             )}
 
@@ -1002,7 +1002,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
               >
                 {Number(listing.status) === 7
                   ? "Default claim bajarilgan."
-                  : "Expired — claim this listing's default from the \"Active Contracts\" section."}
+                  : lm("Expired — claim this listing's default from the \"Active Contracts\" section.")}
               </div>
             )}
           </div>
