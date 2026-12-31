@@ -577,6 +577,10 @@ const T = {
   "Arbitrum'ga o'tildi": ["Arbitrum'ga ўтилди","Переключено на Arbitrum","Switched to Arbitrum"],
   "{0} uchun ruxsat so‘ralmoqda...": ["{0} учун рухсат сўралмоқда...","Запрашивается разрешение для {0}...","Requesting approval for {0}..."],
   "{0} ruxsat berildi! Endi tugmani yana bosing.": ["{0} рухсат берилди! Энди тугмани яна босинг.","Разрешение для {0} выдано! Нажмите кнопку ещё раз.","{0} approved! Press the button again."],
+  "Hamyonda {0} yetarli emas": ["Ҳамёнда {0} етарли эмас", "В кошельке недостаточно {0}", "Not enough {0} in the wallet"],
+  "Ruxsat rad etildi": ["Рухсат рад этилди", "Разрешение отклонено", "Approval rejected"],
+  "gaz uchun ETH yetmaydi": ["газ учун ETH етмайди", "не хватает ETH на газ", "not enough ETH for gas"],
+  "Ruxsat olishda xato": ["Рухсат олишда хато", "Ошибка получения разрешения", "Approval failed"],
 };
 
 export function lm(text, ...vals) {

@@ -468,9 +468,15 @@ export function Web3Provider({ children }) {
     if (!tokenWithSigner) return true;
     const tokenReadOnly = new ethers.Contract(
       await tokenWithSigner.getAddress(),
-      ['function allowance(address,address) view returns (uint256)'],
+      ['function allowance(address,address) view returns (uint256)', 'function balanceOf(address) view returns (uint256)'],
       signer.provider
     );
+    // Token yetmasa, ruxsat so'rashdan oldin aniq aytamiz
+    const balance = await tokenReadOnly.balanceOf(account);
+    if (balance < amountRaw) {
+      toast.error(lm("Hamyonda {0} yetarli emas", tokenKey), { duration: 8000 });
+      return false;
+    }
     const initialAllowance = await tokenReadOnly.allowance(account, CONTRACT_ADDRESS);
     if (initialAllowance >= amountRaw) return true;
     const tid = toast.loading(lm("{0} uchun ruxsat so‘ralmoqda...", tokenKey));
@@ -491,9 +497,12 @@ export function Web3Provider({ children }) {
     } catch (e) {
       const msg = (e?.message || '').toLowerCase();
       if (msg.includes('rejected') || msg.includes('denied')) {
-        toast.error('Ruxsat rad etildi', { id: tid });
+        toast.error(lm("Ruxsat rad etildi"), { id: tid });
       } else {
-        toast.error('Ruxsat olishda xato', { id: tid });
+        const why = msg.includes('insufficient funds')
+          ? lm("gaz uchun ETH yetmaydi")
+          : String(e?.shortMessage || e?.message || '').slice(0, 120);
+        toast.error(`${lm("Ruxsat olishda xato")}: ${why}`, { id: tid, duration: 10000 });
       }
       activeToastRef.current = null;
       throw e;

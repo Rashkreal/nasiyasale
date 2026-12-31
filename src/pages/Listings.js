@@ -1298,6 +1298,7 @@ const txPromise = contract.connect(signer).approveListing(listingId, chosenToken
                                   fontSize: '12px',
                                   cursor: 'pointer',
                                   background: chosenKey === tk ? `${color}20` : 'transparent',
+                                  color: 'var(--text-primary)',
                                   fontWeight: chosenKey === tk ? 700 : 500,
                                   display: 'flex',
                                   flexDirection: 'column',
