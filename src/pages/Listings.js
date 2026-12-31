@@ -541,6 +541,8 @@ export default function Listings() {
     // Tranzaksiyadan oldingi tekshiruvlar: xato bo'lsa jim qolmasin
     setActionLoading(listingId);
     try {
+      await ensureCorrectChain();
+
       if (listing.isCollateral && status === 0) {
         const chosenKey = chosenTokens[listingId];
 

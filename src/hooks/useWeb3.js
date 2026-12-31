@@ -181,6 +181,21 @@ export function Web3Provider({ children }) {
     // almashtirishni ishonchli bajarmaydi, shuning uchun bu yerda
     // majburlamaymiz - to'g'ridan-to'g'ri davom etamiz.
     if (walletTypeRef.current === 'walletconnect') {
+      // Hamyon boshqa tarmoqqa (masalan Ethereum) o'tib qolgan bo'lsa,
+      // so'rovlarni yana Arbitrum'ga qaytaramiz, aks holda ethers
+      // "network changed" xatosini beradi.
+      const wc = wcProviderRef.current;
+      if (wc) {
+        try { wc.setDefaultChain('eip155:42161'); } catch (_) {}
+        const cid = parseInt(await wc.request({ method: 'eth_chainId' }), 16);
+        if (cid !== ARBITRUM_ONE.chainId) {
+          openWalletForRequest();
+          if (!(await requestSwitchToArbitrum(wc))) {
+            throw new Error(lm("Arbitrum Mainnet'ga o'ting"));
+          }
+          try { wc.setDefaultChain('eip155:42161'); } catch (_) {}
+        }
+      }
       if (chainId !== ARBITRUM_ONE.chainId) setChainId(ARBITRUM_ONE.chainId);
       return true;
     }
@@ -464,6 +479,7 @@ export function Web3Provider({ children }) {
 
   const ensureApproval = useCallback(async (tokenKey, amountRaw) => {
     if (!account || !signer) return true;
+    await ensureCorrectChain();
     const tokenWithSigner = tokens[tokenKey];
     if (!tokenWithSigner) return true;
     const tokenReadOnly = new ethers.Contract(
@@ -507,7 +523,7 @@ export function Web3Provider({ children }) {
       activeToastRef.current = null;
       throw e;
     }
-  }, [account, signer, tokens, openWalletForRequest]);
+  }, [account, signer, tokens, openWalletForRequest, ensureCorrectChain]);
 
   const revokeAllApprovals = useCallback(async (onProgress) => {
     if (!account || !signer) throw new Error(lm("Avval walletni ulang"));
