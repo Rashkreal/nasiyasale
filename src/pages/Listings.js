@@ -540,24 +540,35 @@ export default function Listings() {
 
     let chosenTokenId = 0;
 
-    if (listing.isCollateral && status === 0) {
-      const chosenKey = chosenTokens[listingId];
+    // Tranzaksiyadan oldingi tekshiruvlar: xato bo'lsa jim qolmasin
+    setActionLoading(listingId);
+    try {
+      if (listing.isCollateral && status === 0) {
+        const chosenKey = chosenTokens[listingId];
 
-      if (!chosenKey) {
-        toast.error('Select a collateral token!');
-        return;
+        if (!chosenKey) {
+          toast.error('Select a collateral token!');
+          return;
+        }
+
+        chosenTokenId = TOKEN_IDS[chosenKey];
+
+        const colAmt = await contract.getCollateralAmount(listingId, chosenTokenId);
+        const approvedColl = await ensureApproval(chosenKey, colAmt);
+        if (!approvedColl) return;
       }
 
-      chosenTokenId = TOKEN_IDS[chosenKey];
-
-      const colAmt = await contract.getCollateralAmount(listingId, chosenTokenId);
-      const approvedColl = await ensureApproval(chosenKey, colAmt);
-      if (!approvedColl) return;
-    }
-
-    if (status === 1 || status === 3) {
-      const approvedDur = await ensureApproval('DUR', listing.durAmount);
-      if (!approvedDur) return;
+      if (status === 1 || status === 3) {
+        const approvedDur = await ensureApproval('DUR', listing.durAmount);
+        if (!approvedDur) return;
+      }
+    } catch (e) {
+      console.error('approve precheck error:', e);
+      const reason = e?.shortMessage || e?.reason || e?.message || '';
+      toast.error(`${getFriendlyTxError(e, t('errorOccurred'))}${reason ? ' — ' + String(reason).slice(0, 120) : ''}`, { duration: 10000 });
+      return;
+    } finally {
+      setActionLoading(null);
     }
 
     setActionLoading(listingId);
