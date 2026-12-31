@@ -541,6 +541,29 @@ export default function Listings() {
     // Tranzaksiyadan oldingi tekshiruvlar: xato bo'lsa jim qolmasin
     setActionLoading(listingId);
     try {
+      // Narx farqi chegaradan oshgan bo'lsa, hamyonni umuman ochmaymiz
+      if (listing.isCollateral && (status === 0 || status === 1)) {
+        const key = chosenTokens[listingId];
+        const tokenId = status === 1 ? Number(listing.collateralTokenId) : (key ? TOKEN_IDS[key] : null);
+        if (tokenId !== null) {
+          let live = 0n;
+          try { live = await publicRead('chainlinkPrice', tokenId); } catch (_) {}
+          const locked = listing.lockedPrices?.[tokenId] ?? 0n;
+          const limit = BigInt(Number(listing.creatorMaxDeviationBps) || 300);
+          if (live > 0n && locked > 0n) {
+            const diff = locked > live ? locked - live : live - locked;
+            const bps = (diff * 10000n) / locked;
+            if (bps > limit) {
+              toast.error(
+                lm("Tasdiqlab bo'lmaydi: narx farqi {0}%, e'londagi chegara {1}%. E'lon egasi uni bekor qilib, kattaroq chegara bilan qayta joylashi kerak.", (Number(bps) / 100).toFixed(2), (Number(limit) / 100).toFixed(2)),
+                { duration: 10000 }
+              );
+              return;
+            }
+          }
+        }
+      }
+
       await ensureCorrectChain();
 
       if (listing.isCollateral && status === 0) {
