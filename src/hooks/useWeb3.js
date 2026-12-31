@@ -137,7 +137,7 @@ export function Web3Provider({ children }) {
     }
   }, []);
 
-  const openWalletForRequest = useCallback(() => {
+  const redirectToWallet = useCallback(() => {
     if (!isMobile()) return;
     if (walletTypeRef.current !== 'walletconnect') return;
     const wc = wcProviderRef.current;
@@ -170,6 +170,34 @@ export function Web3Provider({ children }) {
       console.warn('openWalletForRequest failed:', e);
     }
   }, []);
+
+  // Sahifalar chaqiradigan eski nom. Endi hech narsa qilmaydi: MetaMask'ni
+  // so'rov yuborilishidan OLDIN ochsak, unda tasdiqlash oynasi chiqmaydi.
+  // Ochish watchWalletRequests ichida, so'rov yuborilgandan keyin bo'ladi.
+  const openWalletForRequest = useCallback(() => {}, []);
+
+  const watchWalletRequests = useCallback((wc) => {
+    const send = wc.request.bind(wc);
+    const needsUser = ['eth_sendTransaction', 'wallet_switchEthereumChain', 'wallet_addEthereumChain'];
+    wc.request = (args, ...rest) => {
+      const pending = send(args, ...rest);
+      if (!isMobile() || !needsUser.includes(args?.method)) return pending;
+      let toastId;
+      const timer = setTimeout(() => {
+        redirectToWallet();
+        // Brauzer avtomatik ochishni bloklasa, foydalanuvchi o'zi bosadi
+        toastId = toast(
+          <button type="button" className="btn-primary" onClick={redirectToWallet}>
+            {lm("MetaMask'ni ochish")}
+          </button>,
+          { duration: 90000 }
+        );
+      }, 1500);
+      const done = () => { clearTimeout(timer); if (toastId) toast.dismiss(toastId); };
+      pending.then(done, done);
+      return pending;
+    };
+  }, [redirectToWallet]);
 
   const ensureCorrectChain = useCallback(async () => {
     if (walletTypeRef.current === 'readonly') {
@@ -294,6 +322,7 @@ export function Web3Provider({ children }) {
       });
       wcProviderRef.current = wc;
       walletTypeRef.current = 'walletconnect';
+      watchWalletRequests(wc);
 
       closeWcModal = () => {
         try { Promise.resolve(wc.modal?.close?.() ?? wc.modal?.closeModal?.()).catch(() => {}); } catch {}
@@ -365,7 +394,7 @@ export function Web3Provider({ children }) {
       closeWcModal();
       setConnecting(false);
     }
-  }, [initContracts, fetchBalances]);
+  }, [initContracts, fetchBalances, watchWalletRequests]);
 
   // "Manzil bilan ko'rish": faqat o'qish uchun. VoidSigner o'qiy oladi, imzolay olmaydi.
   const connectByAddress = useCallback(async (input) => {

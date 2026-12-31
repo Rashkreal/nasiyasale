@@ -3,6 +3,7 @@
 const IDX = { kr: 0, ru: 1, en: 2 };
 
 const T = {
+"MetaMask'ni ochish": ["MetaMask'ни очиш", "Открыть MetaMask", "Open MetaMask"],
 "Tasdiqlab bo'lmaydi: narx farqi {0}%, e'londagi chegara {1}%. E'lon egasi uni bekor qilib, kattaroq chegara bilan qayta joylashi kerak.": ["Тасдиқлаб бўлмайди: нарх фарқи {0}%, эълондаги чегара {1}%. Эълон эгаси уни бекор қилиб, каттароқ чегара билан қайта жойлаши керак.", "Подтвердить нельзя: отклонение цены {0}%, лимит объявления {1}%. Автор должен отменить его и разместить заново с большим лимитом.", "Cannot approve: price deviation is {0}%, the listing limit is {1}%. Its owner must cancel it and repost with a higher limit."],
   "O'zingiz joylagan e'lon/taklifni o'zingiz bajara olmaysiz — buni faqat boshqa hamyon amalga oshirishi mumkin": ["Ўзингиз жойлаган эълон/таклифни ўзингиз бажара олмайсиз — буни фақат бошқа ҳамён амалга ошириши мумкин", "Нельзя принять собственное объявление или предложение — это может сделать только другой кошелёк", "You cannot accept your own listing or offer — only another wallet can do that"],
   "Bu e'lon/taklif allaqachon tasdiqlangan yoki bekor qilingan": ["Бу эълон/таклиф аллақачон тасдиқланган ёки бекор қилинган", "Это объявление или предложение уже принято или отменено", "This listing or offer has already been accepted or cancelled"],
