@@ -18,6 +18,7 @@ import {
   Clock,
   Ban
 } from 'lucide-react';
+import { publicRead } from '../utils/publicRead';
 
 // ====================================================================
 //  withWalletTimeout — har tx.wait() chaqiruvi uchun timeout o'rovchisi
@@ -148,13 +149,10 @@ export default function Approved() {
   const [actionLoading, setActionLoading] = useState(null);
 
   const fetchApproved = useCallback(async () => {
-    const c = contract || readOnlyContract;
-    if (!c) return;
-
     setLoading(true);
 
     try {
-      const rows = await c.getApprovedListings(0, 100);
+      const rows = await publicRead('getApprovedListings', 0, 100);
       setListings(rows);
     } catch (e) {
       console.error('fetchApproved error:', e);
@@ -162,7 +160,7 @@ export default function Approved() {
     } finally {
       setLoading(false);
     }
-  }, [contract, readOnlyContract, t]);
+  }, [t]);
 
   const fetchDefaultListings = useCallback(async () => {
     const c = contract || readOnlyContract;

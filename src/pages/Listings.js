@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { saveLocalTxHistory } from '../utils/localTxHistory';
 import { loadDeviationBps } from './Settings';
 import { List, RefreshCw, CheckCircle, Copy, Check, XCircle, Lock, AlertCircle, Search } from 'lucide-react';
+import { publicRead } from '../utils/publicRead';
 
 // withWalletTimeout — tx.wait() ga timeout o'rovchisi (mobile WC sessiyada
 // wallet javob bermay qolsa, foydalanuvchini cheksiz kutishdan qutqaradi).
@@ -344,15 +345,12 @@ export default function Listings() {
   const [currentPrices, setCurrentPrices] = useState({});
 
   const fetchListings = useCallback(async () => {
-    const c = readOnlyContract || contract;
-    if (!c) return;
-
     setLoading(true);
 
     try {
       const [seller, buyer] = await Promise.all([
-        c.getPendingSellerListings(0, 100),
-        c.getPendingBuyerListings(0, 100)
+        publicRead('getPendingSellerListings', 0, 100),
+        publicRead('getPendingBuyerListings', 0, 100)
       ]);
 
       setSellerListings(seller);
@@ -363,7 +361,7 @@ export default function Listings() {
     } finally {
       setLoading(false);
     }
-  }, [contract, readOnlyContract, t]);
+  }, [t]);
 
   useEffect(() => {
     fetchListings();
