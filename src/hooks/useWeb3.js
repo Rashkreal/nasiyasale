@@ -262,6 +262,8 @@ export function Web3Provider({ children }) {
 
   const connectWalletConnect = useCallback(async () => {
     setConnecting(true);
+    // WalletConnect oynasi ("All Wallets") ulanganidan keyin o'zi yopilmay qolishi mumkin
+    let closeWcModal = () => {};
     try {
       const WalletConnectProvider = (await import('@walletconnect/ethereum-provider')).default;
       const wc = await WalletConnectProvider.init({
@@ -278,12 +280,18 @@ export function Web3Provider({ children }) {
       wcProviderRef.current = wc;
       walletTypeRef.current = 'walletconnect';
 
+      closeWcModal = () => {
+        try { Promise.resolve(wc.modal?.close?.() ?? wc.modal?.closeModal?.()).catch(() => {}); } catch {}
+      };
+      wc.on?.('connect', closeWcModal);
+
       // Eski/mos kelmaydigan sessiya qolgan bo'lsa, uni uzib toza boshlaymiz.
       try {
         if (wc.session) await wc.disconnect();
       } catch {}
 
       await wc.enable();
+      closeWcModal();
       const accounts = wc.accounts;
       if (!accounts || accounts.length === 0) {
         toast.error('WalletConnect hisob topilmadi');
@@ -339,6 +347,7 @@ export function Web3Provider({ children }) {
       if (reloadOnChunkError(e)) return; // sayt yangilangan — sahifa qayta yuklanadi
       toast.error(e?.shortMessage || e?.message || 'Ulanishda xato');
     } finally {
+      closeWcModal();
       setConnecting(false);
     }
   }, [initContracts, fetchBalances]);
