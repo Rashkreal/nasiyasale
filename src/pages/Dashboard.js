@@ -1,3 +1,4 @@
+import { lm } from '../i18nLM';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useWeb3 } from '../hooks/useWeb3';
 import { ethers } from 'ethers';
@@ -89,12 +90,12 @@ export default function Dashboard() {
         <div className="stat-card" style={{ position: 'relative' }}>
           <div className="stat-label">
             <Wifi size={12} style={{ display: 'inline', marginRight: 4, color: 'var(--success)' }} />
-            Online Users
+            {lm("Onlayn foydalanuvchilar")}
           </div>
           <div className="stat-value" style={{ color: 'var(--success)' }}>
             {onlineCount}
           </div>
-          <div className="stat-sub">Currently active</div>
+          <div className="stat-sub">{lm("Hozir faol")}</div>
 
         </div>
         <div className="stat-card">

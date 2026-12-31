@@ -1,3 +1,4 @@
+import { lm } from '../i18nLM';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useWeb3 } from '../hooks/useWeb3';
 import { useLang } from '../hooks/useLang';
@@ -1110,7 +1111,7 @@ const txPromise = contract.connect(signer).approveListing(listingId, chosenToken
                           }}
                         >
                           <Lock size={11} color="var(--warning)" />
-                          Collateral amounts at listing-time price:
+                          {lm("E'lon joylangan vaqtdagi garov miqdorlari:")}
                         </div>
                         
                         <div
@@ -1183,7 +1184,7 @@ const txPromise = contract.connect(signer).approveListing(listingId, chosenToken
                           }}
                         >
                           <AlertCircle size={10} />
-                          Prices were locked when the listing was created — may differ from the current market price
+                          {lm("Narxlar e'lon yaratilganda qotirilgan — hozirgi bozor narxidan farq qilishi mumkin")}
                         </div>
                       </div>
                     )}
@@ -1206,7 +1207,7 @@ const txPromise = contract.connect(signer).approveListing(listingId, chosenToken
                             color: 'var(--text-muted)'
                           }}
                         >
-                          Collateral in contract:
+                          {lm("Kontraktdagi garov:")}
                         </span>
 
                         <span
@@ -1261,7 +1262,7 @@ const txPromise = contract.connect(signer).approveListing(listingId, chosenToken
                             color: 'var(--text-muted)'
                           }}
                         >
-                          Select collateral token:
+                          {lm("Garov tokenini tanlang:")}
                         </div>
 
                         <div
@@ -1402,7 +1403,7 @@ const txPromise = contract.connect(signer).approveListing(listingId, chosenToken
                           : <XCircle size={13} />
                         }
 
-                        Cancel
+                        {lm("Bekor qilish")}
                       </button>
                     )}
                   </div>

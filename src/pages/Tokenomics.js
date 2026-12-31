@@ -112,7 +112,7 @@ function TokenCard({ symbol, color, price, loading, t }) {
           <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Arbitrum One</div>
         </div>
         <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>Price</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>{lm("Narx")}</div>
           <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 16, fontWeight: 700, color }}>
             {loading ? "..." : priceUSD > 0 ? "$" + priceUSD.toFixed(6) : "—"}
           </div>
@@ -123,7 +123,7 @@ function TokenCard({ symbol, color, price, loading, t }) {
         <div className="stat-card" style={{ padding: 14 }}>
           <div className="stat-label">{t("tokenTotalSupply")}</div>
           <div className="stat-value" style={{ fontSize: 20 }}>{fmtNum(TOTAL_SUPPLY, 0)}</div>
-          <div className="stat-sub">{symbol} · fixed</div>
+          <div className="stat-sub">{symbol} · {lm("qat'iy miqdor")}</div>
         </div>
         <div className="stat-card" style={{ padding: 14 }}>
           <div className="stat-label">FDV (fully diluted)</div>
@@ -166,7 +166,7 @@ export default function Tokenomics() {
         <div>
           <h1 className="page-title">Tokenomics</h1>
           <p className="page-subtitle">
-            Full details on DUR token — supply, locks, and market value
+            {lm("DUR tokeni haqida to'liq ma'lumot — miqdor, qulflar va bozor qiymati")}
           </p>
         </div>
         <button className="btn btn-outline btn-sm" onClick={fetchPrices} disabled={loading}>
@@ -187,20 +187,18 @@ export default function Tokenomics() {
             <div style={{ fontSize: 36, fontWeight: 700, fontFamily: 'Space Mono, monospace', color: 'var(--warning)' }}>100M</div>
             <div style={{ fontWeight: 600, marginBottom: 4 }}>{t("tokenTotalSupply")}</div>
             <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-              Immutable — no mint function
+              {lm("O'zgarmas — yangi token chiqarish funksiyasi yo'q")}
             </div>
           </div>
           <div style={{ flex: 1, minWidth: 240, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-            Total DUR supply is <strong>100,000,000</strong> — fixed and cannot be increased.
-            Distribution is confirmed: <strong>95% locked in the Vault</strong>.
+            {lm("DUR umumiy miqdori 100,000,000 — qat'iy, ko'paytirib bo'lmaydi. Taqsimot tasdiqlangan: 95% Vault'da qulflangan.")}
             <div style={{ marginTop: 10 }}>
-              <div>• <strong>50M (50%)</strong> — stream, vests from year 5 to year 10</div>
-              <div>• <strong>30M (30%)</strong> — stream, vests from year 3 to year 5</div>
-              <div>• <strong>15M (15%)</strong> — stream, vests from year 2 to year 3</div>
+              <div>• <strong>50M (50%)</strong> — {lm("oqim, 5-yildan 10-yilgacha ochiladi")}</div>
+              <div>• <strong>30M (30%)</strong> — {lm("oqim, 3-yildan 5-yilgacha ochiladi")}</div>
+              <div>• <strong>15M (15%)</strong> — {lm("oqim, 2-yildan 3-yilgacha ochiladi")}</div>
             </div>
             <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-muted)' }}>
-              Each lock's on-chain transaction link is listed in the Whitepaper's
-              "Security &amp; Locks" section.
+              {lm("Har bir qulfning on-chain tranzaksiya havolasi Whitepaper'ning \"Xavfsizlik va qulflar\" bo'limida keltirilgan.")}
             </div>
           </div>
         </div>

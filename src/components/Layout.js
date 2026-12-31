@@ -208,7 +208,7 @@ export default function Layout({ children }) {
                 </button>
               )}
               <div className="addr-chip">
-                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                <span className="desktop-only" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                   {walletType === 'metamask' ? 'MetaMask' : walletType === 'walletconnect' ? 'WalletConnect' : 'View'}
                 </span>
                 <span className="mono" style={{ fontSize: '12px' }}>{shortAddr(account)}</span>

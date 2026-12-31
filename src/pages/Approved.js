@@ -1,3 +1,4 @@
+import { lm } from '../i18nLM';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useWeb3 } from '../hooks/useWeb3';
 import { useLang } from '../hooks/useLang';
@@ -1057,7 +1058,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
 
       <div style={{ marginBottom: '28px' }}>
         <h2 style={{ fontSize: '18px', marginBottom: '12px' }}>
-          Active Contracts
+          {lm("Faol shartnomalar")}
         </h2>
 
         {loading ? (
@@ -1087,7 +1088,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
 
       <div>
         <h2 style={{ fontSize: '18px', marginBottom: '12px' }}>
-          Unpaid Uncollateralized Contracts
+          {lm("To'lanmagan garovsiz shartnomalar")}
         </h2>
 
         {defaultLoading ? (
@@ -1107,7 +1108,7 @@ toast.success(t('approvedClaimDefaultSuccess') || 'Default claim muvaffaqiyatli 
           <div className="card" style={{ textAlign: 'center', padding: '32px' }}>
             <CheckCircle size={32} color="var(--text-muted)" style={{ marginBottom: 12 }} />
             <p style={{ color: 'var(--text-secondary)' }}>
-              No unpaid uncollateralized contracts.
+              {lm("To'lanmagan garovsiz shartnomalar yo'q.")}
             </p>
           </div>
         ) : (

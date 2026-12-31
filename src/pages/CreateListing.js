@@ -1,3 +1,4 @@
+import { lm } from '../i18nLM';
 import React, { useState, useEffect } from 'react';
 import { useWeb3 } from '../hooks/useWeb3';
 import { useLang } from '../hooks/useLang';
@@ -603,10 +604,10 @@ priceRaw
 {isCollateralType && (
   <div className="card" style={{ marginBottom: '16px', padding: '20px' }}>
     <div style={{ fontWeight: 600, fontSize: '14px', marginBottom: '8px' }}>
-      Price Deviation Limit (your tolerance)
+      {lm("Narx farqi chegarasi (sizning ruxsatingiz)")}
     </div>
     <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-      If the price differs by more than this at approval time, the transaction reverts.
+      {lm("Tasdiqlash vaqtida narx shundan ko'proq farq qilsa, tranzaksiya bekor bo'ladi.")}
     </div>
     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
       {[0.01, 0.05, 0.1, 0.5, 1, 3, 5, 10, 20].map(pct => (
@@ -634,11 +635,11 @@ priceRaw
           {isCollateralType && (
             <div className="card" style={{ marginBottom: '16px', padding: '20px' }}>
               <div style={{ fontWeight: 600, fontSize: '14px', marginBottom: '8px' }}>
-                Extra Collateral Buffer
+                {lm("Qo'shimcha garov zaxirasi")}
               </div>
 
               <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                0-20%. Increases the collateral value by the selected percentage.
+                {lm("0-20%. Garov qiymatini tanlangan foizga oshiradi.")}
               </div>
 
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -666,11 +667,7 @@ priceRaw
                     background: 'var(--bg-secondary)'
                   }}
                 >
-                  {form.priceUSDC} USDC savdo uchun garov taxminan{' '}
-                  <span className="mono" style={{ fontWeight: 700, color: 'var(--accent-bright)' }}>
-                    {(parseFloat(form.priceUSDC) * (1 + Number(collateralBufferPct) / 100)).toFixed(2)} USDC
-                  </span>{' '}
-                  qiymatida hisoblanadi.
+                  {lm("{0} USDC savdo uchun garov taxminan {1} USDC qiymatida hisoblanadi.", form.priceUSDC, (parseFloat(form.priceUSDC) * (1 + Number(collateralBufferPct) / 100)).toFixed(2))}
                 </div>
               )}
             </div>

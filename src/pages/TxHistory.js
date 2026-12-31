@@ -1,3 +1,4 @@
+import { lm } from '../i18nLM';
 import React, { useEffect, useState } from 'react';
 import { useLang } from '../hooks/useLang';
 import { useWeb3 } from '../hooks/useWeb3';
@@ -234,7 +235,7 @@ export default function TxHistory() {
                   </a>
                 ) : (
                   <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                    No tx hash
+                    {lm("Tranzaksiya xeshi yo'q")}
                   </span>
                 )}
               </div>
@@ -260,7 +261,7 @@ export default function TxHistory() {
         <div>
           <h1 className="page-title">{t('txTitle') || 'Transaction History'}</h1>
           <p className="page-subtitle">
-            The last 20 actions are stored in this browser. RPC log scanning is not used.
+            {lm("Oxirgi 20 ta amal shu brauzerda saqlanadi. RPC log skanerlash ishlatilmaydi.")}
           </p>
         </div>
 
@@ -272,7 +273,7 @@ export default function TxHistory() {
 
           <button className="btn btn-outline btn-sm" onClick={clearHistory} type="button">
             <Trash2 size={14} />
-            Clear
+            {lm("Tozalash")}
           </button>
         </div>
       </div>
@@ -302,7 +303,7 @@ export default function TxHistory() {
 
             <button className="btn btn-outline btn-sm" onClick={clearGlobal} type="button">
               <Trash2 size={14} />
-              Clear Global
+              {lm("Umumiy tarixni tozalash")}
             </button>
           </div>
 
@@ -311,7 +312,7 @@ export default function TxHistory() {
       )}
 
       <div>
-        <h2 className="section-title">Browser History</h2>
+        <h2 className="section-title">{lm("Brauzer tarixi")}</h2>
         {renderList(items, 'local')}
       </div>
     </div>
