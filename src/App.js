@@ -1,8 +1,8 @@
 import React from 'react';
 import Snapshot from './pages/Snapshot';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import toast, { Toaster, useToasterStore } from 'react-hot-toast';
-import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import toast, { Toaster, ToastBar, useToasterStore } from 'react-hot-toast';
+import { useEffect, useRef } from 'react';
 import { Web3Provider } from './hooks/useWeb3';
 import { LangProvider } from './hooks/useLang';
 import { ThemeProvider } from './hooks/useTheme';
@@ -31,6 +31,15 @@ import './App.css';
 // Ekranda bir vaqtda faqat eng oxirgi xabar turadi ("MetaMask'ni ochish" tugmasi bundan mustasno)
 function SingleToast() {
   const { toasts } = useToasterStore();
+  const { pathname } = useLocation();
+  const latest = useRef(toasts);
+  latest.current = toasts;
+  // Boshqa sahifaga o'tilganda eski xabarlar yopiladi (davom etayotgan amal xabari qoladi)
+  useEffect(() => {
+    latest.current
+      .filter((t) => t.type !== 'loading' && t.id !== 'open-wallet')
+      .forEach((t) => toast.dismiss(t.id));
+  }, [pathname]);
   useEffect(() => {
     toasts
       .filter((t) => t.visible && t.id !== 'open-wallet')
@@ -53,7 +62,14 @@ export default function App() {
               style: { background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border)', fontSize: '14px' },
               success: { iconTheme: { primary: 'var(--success)', secondary: 'white' } },
               error: { iconTheme: { primary: 'var(--danger)', secondary: 'white' } },
-            }} />
+            }}>
+              {(item) => (
+                // Xabar ustiga bosilsa yopiladi
+                <div onClick={() => { if (item.type !== 'loading') toast.dismiss(item.id); }} style={{ cursor: 'pointer' }}>
+                  <ToastBar toast={item} />
+                </div>
+              )}
+            </Toaster>
             <Layout>
               <Routes>
                 <Route path="/" element={<Dashboard />} />
