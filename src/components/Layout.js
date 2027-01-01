@@ -71,7 +71,14 @@ export default function Layout({ children }) {
   ];
 
   // Pastki tab uchun asosiy 5 ta sahifa
-  const bottomNavItems = [
+  // Pastki menyu qaysi bo'limda ekaningizga qarab o'zgaradi
+  const isListingMarket = location.pathname.startsWith('/listing-market');
+  const bottomNavItems = isListingMarket ? [
+    { to: '/', icon: LayoutDashboard, label: t('navDashboard') },
+    { to: '/listing-market', icon: Tag, label: lm("E'lon joylash") },
+    { to: '/listing-market-listings', icon: ShoppingCart, label: lm("E'lonlar") },
+    { to: '/listing-market-positions', icon: Briefcase, label: lm("Pozitsiyalarim") },
+  ] : [
     { to: '/', icon: LayoutDashboard, label: t('navDashboard') },
     { to: '/create', icon: PlusSquare, label: t('navCreate') },
     { to: '/listings', icon: List, label: t('navListings') },
@@ -301,7 +308,7 @@ export default function Layout({ children }) {
       {/* в•ђв•ђв•ђ MOBILE BOTTOM NAV в•ђв•ђв•ђ */}
       <nav className="bottom-nav mobile-only">
         {bottomNavItems.map(({ to, icon: Icon, label }) => (
-          <NavLink key={to} to={to} end={to === '/'} className="bottom-nav-item">
+          <NavLink key={to} to={to} end={to === '/' || to === '/listing-market'} className="bottom-nav-item">
             {({ isActive }) => (
               <>
                 <Icon size={20} color={isActive ? 'var(--accent-bright)' : 'var(--text-muted)'} />
