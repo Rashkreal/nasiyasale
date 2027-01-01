@@ -224,7 +224,7 @@ function fmt(raw, decimals, sigFigs = 4) {
 
 export default function ListingMarket() {
   useLang(); // til almashganda qayta chizish
-  const { account, signer, isCorrectNetwork, ensureCorrectChain, openWalletForRequest, refreshBalances } = useWeb3();
+  const { account, signer, ensureCorrectChain, openWalletForRequest, refreshBalances } = useWeb3();
 
   const [mode, setMode] = useState('sell'); // 'sell' = WBTC sotish, 'buy' = WBTC sotib olish taklifi
   const [wbtcAmount, setWbtcAmount] = useState('');
@@ -291,7 +291,7 @@ export default function ListingMarket() {
     }
   }, [fairPriceRaw, wbtcAmount, priceUSDC, feeBps]);
 
-  const canSubmit = account && isCorrectNetwork && fairPriceRaw && wbtcAmount && priceUSDC && periodDays
+  const canSubmit = account && fairPriceRaw && wbtcAmount && priceUSDC && periodDays
     && parseFloat(wbtcAmount) > 0 && parseFloat(priceUSDC) > 0
     && Number(periodDays) >= 1 && Number(periodDays) <= 30
     && preview && !preview.overCap && !loading;
