@@ -70,7 +70,7 @@ function AddrCell({ addr }) {
 function durFmt(r) {
   try {
     return parseFloat(ethers.formatUnits(r, 18)).toLocaleString(undefined, {
-      maximumFractionDigits: 4
+      maximumFractionDigits: 8
     });
   } catch {
     return '0';

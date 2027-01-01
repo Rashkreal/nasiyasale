@@ -62,7 +62,7 @@ function shortAddr(a) {
 
 function durFmt(r) {
   try {
-    return parseFloat(ethers.formatUnits(r, 18)).toLocaleString(undefined, { maximumFractionDigits: 4 });
+    return parseFloat(ethers.formatUnits(r, 18)).toLocaleString(undefined, { maximumFractionDigits: 8 });
   } catch {
     return '?';
   }
