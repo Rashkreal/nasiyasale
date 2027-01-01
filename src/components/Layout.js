@@ -78,6 +78,7 @@ export default function Layout({ children }) {
     { to: '/listing-market', icon: Tag, label: lm("E'lon joylash") },
     { to: '/listing-market-listings', icon: ShoppingCart, label: lm("E'lonlar") },
     { to: '/listing-market-positions', icon: Briefcase, label: lm("Pozitsiyalarim") },
+    { to: '/listing-market-chart', icon: BarChart3, label: lm("Grafik") },
   ] : [
     { to: '/', icon: LayoutDashboard, label: t('navDashboard') },
     { to: '/create', icon: PlusSquare, label: t('navCreate') },

@@ -314,7 +314,7 @@ export default function ListingMarketChart() {
   const [showIntervals, setShowIntervals] = useState(false);
   const [showIndicators, setShowIndicators] = useState(false);
   const [indicators, setIndicators] = useState(() => {
-    const defaults = { ma: true, period: 14, fractal: true };
+    const defaults = { ma: true, period: 14, fractal: true, liqLine: true, liqText: true, tradeBar: true, timer: true };
     try { return { ...defaults, ...JSON.parse(localStorage.getItem('ns_chart_ind')) }; } catch { return defaults; }
   });
   const indicatorsRef = useRef(indicators);
@@ -796,7 +796,7 @@ export default function ListingMarketChart() {
       const y = last ? seriesRef.current?.priceToCoordinate(last.close) : null;
       if (!el) return;
       const left = last && seconds ? last.time + seconds - Math.floor(Date.now() / 1000) : -1;
-      if (y === null || y === undefined || left < 0 || left >= 86400) { el.style.display = 'none'; return; }
+      if (indicatorsRef.current.timer === false || y === null || y === undefined || left < 0 || left >= 86400) { el.style.display = 'none'; return; }
       const two = (n) => String(n).padStart(2, '0');
       const h = Math.floor(left / 3600);
       el.textContent = (h ? `${h}:` : '') + `${two(Math.floor((left % 3600) / 60))}:${two(left % 60)}`;
@@ -818,7 +818,7 @@ export default function ListingMarketChart() {
     const series = seriesRef.current;
     if (!series) return undefined;
     const lines = positions
-      .filter((p) => p.collateralTokenId === TOKEN_WBTC && p.liqPrice)
+      .filter((p) => indicators.liqLine && p.collateralTokenId === TOKEN_WBTC && p.liqPrice)
       .map((p) => series.createPriceLine({
         price: Number(ethers.formatUnits(p.liqPrice, TOKEN_DECIMALS.USDC)),
         color: '#f59e0b',
@@ -828,7 +828,7 @@ export default function ListingMarketChart() {
         title: `#${p.id.toString()} LIQ`,
       }));
     return () => lines.forEach((line) => { try { series.removePriceLine(line); } catch { /* grafik yopilgan */ } });
-  }, [positions]);
+  }, [positions, indicators.liqLine]);
 
   const toggleFullscreen = useCallback(() => {
     if (!fullscreenWrapperRef.current) return;
@@ -936,6 +936,10 @@ export default function ListingMarketChart() {
               <button key={n} style={compact} className={toolBtn(indicators.period === n)} onClick={() => setIndicators((v) => ({ ...v, period: n }))}>{n}</button>
             ))}
             <button className={toolBtn(indicators.fractal)} onClick={() => setIndicators((v) => ({ ...v, fractal: !v.fractal }))}>{lm("Fraktal")}</button>
+            <div style={{ width: '100%', fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{lm("Grafikdagi belgilar")}</div>
+            {[['liqLine', lm("LIQ chizig'i")], ['liqText', lm("LIQ yozuvi")], ['tradeBar', 'SELL / BUY'], ['timer', lm("Sham taymeri")]].map(([key, label]) => (
+              <button key={key} className={toolBtn(indicators[key])} onClick={() => setIndicators((v) => ({ ...v, [key]: !v[key] }))}>{label}</button>
+            ))}
           </div>
         )}
 
@@ -955,6 +959,7 @@ export default function ListingMarketChart() {
           </div>
         )}
 
+        {indicators.tradeBar && (
         <div className="mt5-trade">
           <button className="mt5-sell" onClick={() => navigate('/listing-market')}>
             <small>SELL</small>{lastPrice ? lastPrice.toFixed(2) : '—'}
@@ -964,13 +969,14 @@ export default function ListingMarketChart() {
             <small>BUY</small>{lastPrice ? lastPrice.toFixed(2) : '—'}
           </button>
         </div>
+        )}
 
         <div style={{ position: 'relative', width: '100%', flex: 1, minHeight: 0, touchAction: 'none', overscrollBehavior: 'none' }}>
           <div ref={chartContainerRef} style={{ width: '100%', height: '100%' }} />
           <div style={{ position: 'absolute', top: 6, left: 8, zIndex: 3, pointerEvents: 'none', fontSize: 14, color: 'var(--text-primary)' }}>
             <b style={{ color: '#3b82f6' }}>BTCUSDC</b> {INTERVALS.find((iv) => iv.value === interval)?.label}
             <div style={{ fontSize: 13 }}>Bitcoin vs USD Coin</div>
-            {positions.filter((q) => q.collateralTokenId === TOKEN_WBTC && q.liqPrice).map((q) => (
+            {indicators.liqText && positions.filter((q) => q.collateralTokenId === TOKEN_WBTC && q.liqPrice).map((q) => (
               <div key={q.id.toString()} style={{ fontSize: 12, color: '#f59e0b' }}>
                 #{q.id.toString()} LIQ {Number(ethers.formatUnits(q.liqPrice, TOKEN_DECIMALS.USDC)).toFixed(2)}
               </div>
