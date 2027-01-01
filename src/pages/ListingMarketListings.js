@@ -651,7 +651,7 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
         {previewLoading && lm("Hisoblanmoqda...")}
         {!previewLoading && garovPreview !== null && (
           tab === 'listings'
-            ? lm("Garov: {0} WBTC · sizdan: {1} WBTC (komissiya bilan)", fmt(garovPreview, TOKEN_DECIMALS.WBTC), fmt(amountRaw + (feeRaw || 0n), TOKEN_DECIMALS.WBTC))
+            ? lm("Garov: {0} WBTC · sizdan: {1} WBTC (komissiya bilan)", fmt(garovPreview, TOKEN_DECIMALS.WBTC), fmt(garovPreview + (feeRaw || 0n), TOKEN_DECIMALS.WBTC))
             : lm("Garov (sizga tegishli emas): {0} WBTC · sizdan: {1} WBTC (komissiya bilan)", fmt(garovPreview, TOKEN_DECIMALS.WBTC), fmt(amountRaw + (feeRaw || 0n), TOKEN_DECIMALS.WBTC))
         )}
         {!previewLoading && garovPreview === null && belowMin && minFillWbtc !== null &&
