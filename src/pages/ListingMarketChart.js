@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ethers } from 'ethers';
 import { createChart, ColorType, CandlestickSeries, LineSeries, createSeriesMarkers, CrosshairMode } from 'lightweight-charts';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import { useWeb3 } from '../hooks/useWeb3';
 import { TOKEN_ADDRESSES, TOKEN_DECIMALS, ERC20_ABI } from '../abi/contract';
 import ChartWheel from '../components/ChartWheel';
@@ -293,6 +294,8 @@ export default function ListingMarketChart() {
   const [interval, setInterval_] = useState('1h');
   const [chartLoading, setChartLoading] = useState(true);
   const [lastPrice, setLastPrice] = useState(null);
+  const navigate = useNavigate();
+  const countdownRef = useRef(null);
   const [priceChange, setPriceChange] = useState(null);
   // WebSocket orqali real vaqtda kelayotgan narxlar uchun — foiz
   // o'zgarishini hisoblash bazasi (yuklangan ma'lumotlarning birinchi
@@ -325,6 +328,7 @@ export default function ListingMarketChart() {
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
         textColor: '#9ca3af',
+        fontSize: 11,
       },
       grid: {
         vertLines: { color: 'rgba(128,128,128,0.35)', style: 2 },
@@ -343,8 +347,8 @@ export default function ListingMarketChart() {
         borderColor: 'rgba(255,255,255,0.1)',
         timeVisible: true,
         secondsVisible: false,
-        rightOffset: 12,      // o'ng tomonda bo'sh joy — yangi shamlar uchun
-        barSpacing: 8,
+        rightOffset: 2,       // o'ng tomonda bo'sh joy — yangi shamlar uchun
+        barSpacing: 10,
         fixLeftEdge: false,   // chapga cheksiz surish mumkin
         lockVisibleTimeRangeOnResize: true,
       },
@@ -616,8 +620,9 @@ export default function ListingMarketChart() {
       if (savedRange) {
         chartRef.current?.timeScale().setVisibleLogicalRange(savedRange);
       } else {
-        // MT5 kabi: oxirgi ~70 ta sham
-        chartRef.current?.timeScale().setVisibleLogicalRange({ from: candles.length - 70, to: candles.length + 8 });
+        // MT5 kabi: yirik shamlar, ekran kengligiga qarab
+        const shown = Math.max(30, Math.round((chartContainerRef.current?.clientWidth || 360) / 11));
+        chartRef.current?.timeScale().setVisibleLogicalRange({ from: candles.length - shown, to: candles.length + 2 });
       }
 
       if (candles.length >= 2) {
@@ -782,6 +787,27 @@ export default function ListingMarketChart() {
   // To'liq ekran holatini brauzerning o'zi bilan sinxronlab turadi
   // (masalan foydalanuvchi Esc bosib chiqib ketsa ham, tugma holati
   // to'g'ri yangilanadi).
+  // MT5 kabi: narx yorlig'i ostida joriy sham yopilishiga qolgan vaqt
+  useEffect(() => {
+    const seconds = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800 }[interval];
+    const tick = () => {
+      const el = countdownRef.current;
+      const last = candlesRef.current[candlesRef.current.length - 1];
+      const y = last ? seriesRef.current?.priceToCoordinate(last.close) : null;
+      if (!el) return;
+      const left = last && seconds ? last.time + seconds - Math.floor(Date.now() / 1000) : -1;
+      if (y === null || y === undefined || left < 0 || left >= 86400) { el.style.display = 'none'; return; }
+      const two = (n) => String(n).padStart(2, '0');
+      const h = Math.floor(left / 3600);
+      el.textContent = (h ? `${h}:` : '') + `${two(Math.floor((left % 3600) / 60))}:${two(left % 60)}`;
+      el.style.width = `${chartRef.current?.priceScale('right').width() || 60}px`;
+      el.style.top = `${y + 10}px`;
+      el.style.display = 'block';
+    };
+    const id = window.setInterval(tick, 500);
+    return () => window.clearInterval(id);
+  }, [interval]);
+
   useEffect(() => {
     const handleFsChange = () => setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', handleFsChange);
@@ -801,18 +827,6 @@ export default function ListingMarketChart() {
         axisLabelVisible: true,
         title: `#${p.id.toString()} LIQ`,
       }));
-    // Likvidatsiya chizig'i shamlardan pastda qolsa ham ko'rinib tursin
-    const prices = lines.map((line) => line.options().price);
-    series.applyOptions({
-      autoscaleInfoProvider: (original) => {
-        const res = original();
-        if (res && prices.length) {
-          res.priceRange.minValue = Math.min(res.priceRange.minValue, ...prices);
-          res.priceRange.maxValue = Math.max(res.priceRange.maxValue, ...prices);
-        }
-        return res;
-      },
-    });
     return () => lines.forEach((line) => { try { series.removePriceLine(line); } catch { /* grafik yopilgan */ } });
   }, [positions]);
 
@@ -941,12 +955,28 @@ export default function ListingMarketChart() {
           </div>
         )}
 
+        <div className="mt5-trade">
+          <button className="mt5-sell" onClick={() => navigate('/listing-market')}>
+            <small>SELL</small>{lastPrice ? lastPrice.toFixed(2) : '—'}
+          </button>
+          <span>WBTC</span>
+          <button className="mt5-buy" onClick={() => navigate('/listing-market-listings')}>
+            <small>BUY</small>{lastPrice ? lastPrice.toFixed(2) : '—'}
+          </button>
+        </div>
+
         <div style={{ position: 'relative', width: '100%', flex: 1, minHeight: 0, touchAction: 'none', overscrollBehavior: 'none' }}>
           <div ref={chartContainerRef} style={{ width: '100%', height: '100%' }} />
           <div style={{ position: 'absolute', top: 6, left: 8, zIndex: 3, pointerEvents: 'none', fontSize: 14, color: 'var(--text-primary)' }}>
             <b style={{ color: '#3b82f6' }}>BTCUSDC</b> {INTERVALS.find((iv) => iv.value === interval)?.label}
             <div style={{ fontSize: 13 }}>Bitcoin vs USD Coin</div>
+            {positions.filter((q) => q.collateralTokenId === TOKEN_WBTC && q.liqPrice).map((q) => (
+              <div key={q.id.toString()} style={{ fontSize: 12, color: '#f59e0b' }}>
+                #{q.id.toString()} LIQ {Number(ethers.formatUnits(q.liqPrice, TOKEN_DECIMALS.USDC)).toFixed(2)}
+              </div>
+            ))}
           </div>
+          <div ref={countdownRef} className="mt5-countdown" />
           {showWheel && (
             <ChartWheel
               onClose={() => setShowWheel(false)}
