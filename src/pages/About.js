@@ -74,7 +74,7 @@ export default function About() {
             </ul>
           </li>
           <li><strong>{lm("Qanday ishlaydi?")}</strong> {lm("Xaridor garovsiz e'lon joylaydi va BL band qilinadi. Sotuvchi tasdiqlagach, DUR xaridorga o'tkaziladi. Xaridor vaqtida to'lasa, BL yana oshadi.")}</li>
-          <li><strong>{lm("To'lanmasa:")}</strong> {lm("Xaridorning shu sotuvchidagi BL'i nolga tushadi, u qora ro'yxatga kiradi va yangi garovsiz e'lon joylay olmaydi. Qora ro'yxatdan chiqish uchun qarzni Pay After Default orqali USDC bilan to'lash kerak (BL tiklanmaydi, lekin garovsiz savdo qilish imkoni qaytadi).")}</li>
+          <li><strong>{lm("To'lanmasa:")}</strong> {lm("Xaridorning shu sotuvchidagi BL'i nolga tushadi, u qora ro'yxatga kiradi va yangi garovsiz e'lon joylay olmaydi. Qora ro'yxatdan chiqish uchun qarzni Pay After Default orqali USDC bilan to'lash kerak (BL tiklanmaydi, lekin garovsiz savdo qilish imkoni qaytadi).")} {lm("Boshqa sotuvchilardagi BL saqlanadi, ammo qora ro'yxatda turgan vaqtda uni garovsiz savdoda ishlatib bo'lmaydi.")}</li>
           <li><strong>{lm("BL limiti:")}</strong> {lm("Bitta sotuvchidagi faol garovsiz qarzlar yig'indisi BL'ning o'ndan biridan oshmaydi. Bu xavfni cheklaydi.")}</li>
         </ul>
       </section>
