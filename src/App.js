@@ -1,7 +1,8 @@
 import React from 'react';
 import Snapshot from './pages/Snapshot';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
+import toast, { Toaster, useToasterStore } from 'react-hot-toast';
+import { useEffect } from 'react';
 import { Web3Provider } from './hooks/useWeb3';
 import { LangProvider } from './hooks/useLang';
 import { ThemeProvider } from './hooks/useTheme';
@@ -27,6 +28,19 @@ import Whitepaper from './pages/Whitepaper';
 import Visits from './pages/Visits';
 import { VisitLogger } from './hooks/useVisitLog';
 import './App.css';
+// Ekranda bir vaqtda faqat eng oxirgi xabar turadi ("MetaMask'ni ochish" tugmasi bundan mustasno)
+function SingleToast() {
+  const { toasts } = useToasterStore();
+  useEffect(() => {
+    toasts
+      .filter((t) => t.visible && t.id !== 'open-wallet')
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(1)
+      .forEach((t) => toast.dismiss(t.id));
+  }, [toasts]);
+  return null;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -34,6 +48,7 @@ export default function App() {
         <Web3Provider>
           <BrowserRouter>
             <VisitLogger />
+            <SingleToast />
             <Toaster position="top-right" toastOptions={{
               style: { background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border)', fontSize: '14px' },
               success: { iconTheme: { primary: 'var(--success)', secondary: 'white' } },

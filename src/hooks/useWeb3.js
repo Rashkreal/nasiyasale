@@ -191,7 +191,7 @@ export function Web3Provider({ children }) {
           <button type="button" className="btn-primary" onClick={redirectToWallet}>
             {lm("MetaMask'ni ochish")}
           </button>,
-          { duration: 90000 }
+          { id: 'open-wallet', duration: 90000 }
         );
       }, 1500);
       const done = () => { clearTimeout(timer); if (toastId) toast.dismiss(toastId); };
@@ -537,9 +537,14 @@ export function Web3Provider({ children }) {
         `${tokenKey} approval oynasi chiqmadi yoki wallet javob bermadi`
       );
       await withTimeout(tx.wait(), 90000, `${tokenKey} approval tasdiqlanmadi`);
-      toast.success(lm("{0} ruxsat berildi! Endi tugmani yana bosing.", tokenKey), { id: tid });
+      // RPC yangi ruxsatni ko'rguncha qisqa kutamiz, keyin amal o'zi davom etadi
+      for (let i = 0; i < 5; i++) {
+        if ((await tokenReadOnly.allowance(account, CONTRACT_ADDRESS).catch(() => 0n)) >= amountRaw) break;
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+      toast.success(lm("{0} ruxsat berildi! Davom etilmoqda, hamyonda tasdiqlang.", tokenKey), { id: tid });
       activeToastRef.current = null;
-      return false;
+      return true;
     } catch (e) {
       const msg = (e?.message || '').toLowerCase();
       if (msg.includes('rejected') || msg.includes('denied')) {

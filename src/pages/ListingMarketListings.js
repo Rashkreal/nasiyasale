@@ -190,8 +190,12 @@ async function ensureDexApproval(tokenKey, signer, account, amountRaw, openWalle
       lm("{0} approval oynasi chiqmadi yoki wallet javob bermadi", tokenKey)
     );
     await withWalletTimeout(tx.wait(), 90000, lm("{0} approval tasdiqlanmadi", tokenKey));
-    toast.success(lm("{0} ruxsat berildi! Endi tugmani yana bosing.", tokenKey), { id: tid });
-    return false;
+    for (let i = 0; i < 5; i++) {
+      if ((await token.allowance(account, DEX_ADDRESS).catch(() => 0n)) >= amountRaw) break;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    toast.success(lm("{0} ruxsat berildi! Davom etilmoqda, hamyonda tasdiqlang.", tokenKey), { id: tid });
+    return true;
   } catch (e) {
     console.error('approval error:', e);
     toast.error(translateContractError(e), { id: tid });

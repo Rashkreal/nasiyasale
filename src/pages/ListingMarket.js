@@ -174,10 +174,7 @@ const CHAIN_STAGES = [
   [40000, "Hali kutilmoqda — Arbitrum tarmog'i band bo'lishi mumkin"],
 ];
 
-// @returns true agar ruxsat allaqachon yetarli bo'lsa (chaqiruvchi darhol
-//          davom etishi mumkin); false agar HOZIRGINA yangi ruxsat
-//          so'ralgan bo'lsa (chaqiruvchi TO'XTASHI kerak — MetaMask
-//          ketma-ket ikkinchi so'rovni ko'rsatmasligi mumkin).
+// Ruxsat yetmasa so'raydi va tasdiqlangach true qaytaradi (amal o'zi davom etadi).
 async function ensureDexApproval(tokenKey, signer, account, amountRaw, openWalletForRequest) {
   const token = new ethers.Contract(TOKEN_ADDRESSES[tokenKey], ERC20_ABI, signer);
   const allowance = await token.allowance(account, DEX_ADDRESS);
@@ -194,8 +191,12 @@ async function ensureDexApproval(tokenKey, signer, account, amountRaw, openWalle
       lm("{0} approval oynasi chiqmadi yoki wallet javob bermadi", tokenKey)
     );
     await withWalletTimeout(tx.wait(), 90000, lm("{0} approval tasdiqlanmadi", tokenKey));
-    toast.success(lm("{0} ruxsat berildi! Endi tugmani yana bosing.", tokenKey), { id: tid });
-    return false;
+    for (let i = 0; i < 5; i++) {
+      if ((await token.allowance(account, DEX_ADDRESS).catch(() => 0n)) >= amountRaw) break;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    toast.success(lm("{0} ruxsat berildi! Davom etilmoqda, hamyonda tasdiqlang.", tokenKey), { id: tid });
+    return true;
   } catch (e) {
     console.error('approval error:', e);
     toast.error(translateContractError(e), { id: tid });
