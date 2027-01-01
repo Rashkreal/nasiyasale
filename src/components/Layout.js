@@ -22,7 +22,7 @@ function shortAddr(addr) {
 export default function Layout({ children }) {
   const { account, disconnect, isCorrectNetwork, walletType, switchToArbitrum } = useWeb3();
   const VAULT_OWNER = "0x0e86d8afaa0B77D732d89BD5ceC3dC9003b321dA";
-  const isOwner = account?.toLowerCase() === VAULT_OWNER.toLowerCase();
+  const isOwner = walletType !== 'readonly' && account?.toLowerCase() === VAULT_OWNER.toLowerCase();
   const location = useLocation();
   const isVaultPage = location.pathname === '/vault';
   const { t } = useLang();

@@ -543,6 +543,7 @@ const T = {
   "Hali global saqlangan amal yo‘q.": ["Ҳали глобал сақланган амал йўқ.","В общей истории пока нет операций.","No global actions saved yet."],
   "Hali bu browserda saqlangan amal yo‘q.": ["Ҳали бу браузерда сақланган амал йўқ.","В этом браузере пока нет операций.","No actions saved in this browser yet."],
   "Bu bo‘lim faqat owner wallet uchun ko‘rinadi. Barcha userlardan Firebase orqali kelgan oxirgi amallar.": ["Бу бўлим фақат эга ҳамён учун кўринади. Барча фойдаланувчилардан Firebase орқали келган охирги амаллар.","Этот раздел виден только кошельку владельца. Последние действия всех пользователей из Firebase.","This section is visible only to the owner wallet. Latest actions from all users via Firebase."],
+  "Owner global oxirgi 20 amal": ["Эганинг охирги 20 та глобал амали","Последние 20 глобальных операций владельца","Owner: last 20 global actions"],
   "NFT ID va kun soni kiriting": ["NFT ID ва кун сони киритинг","Введите NFT ID и количество дней","Enter the NFT ID and number of days"],
   "Token, miqdor va tugash kunini kiriting": ["Токен, миқдор ва тугаш кунини киритинг","Введите токен, сумму и дату окончания","Enter the token, amount and end date"],
   "Tugash kuni boshlanishdan katta bo'lishi kerak": ["Тугаш куни бошланишдан катта бўлиши керак","Окончание должно быть позже начала","The end must be after the start"],

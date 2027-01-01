@@ -39,10 +39,12 @@ class FallbackRpcProvider extends ethers.JsonRpcProvider {
   }
 }
 
+export const publicProvider = new FallbackRpcProvider(RPCS);
+
 export const publicContract = new ethers.Contract(
   CONTRACT_ADDRESS,
   CONTRACT_ABI,
-  new FallbackRpcProvider(RPCS)
+  publicProvider
 );
 
 export const publicRead = (method, ...args) => publicContract[method](...args);

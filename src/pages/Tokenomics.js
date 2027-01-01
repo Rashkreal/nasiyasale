@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 import { lm } from '../i18nLM';
+import { publicProvider } from '../utils/publicRead';
 import { useLang } from '../hooks/useLang';
 import { ExternalLink, Copy, Check, Coins, BarChart3, RefreshCw } from 'lucide-react';
 
 // ─── Konstantalar (Arbitrum One) ───────────────────────────────────────────────
-const RPC = "https://arb1.arbitrum.io/rpc";
 
 // Uniswap V4 — DUR jonli narxi uchun (Vault kontraktidan o'qilgan)
 const STATE_VIEW   = "0x76Fd297e2D437cd7f76d50F01AfE6160f86e9990";
@@ -144,8 +144,7 @@ export default function Tokenomics() {
   const fetchPrices = async () => {
     setLoading(true);
     try {
-      const provider = new ethers.JsonRpcProvider(RPC, undefined, { batchMaxCount: 1 });
-      const sv = new ethers.Contract(STATE_VIEW, STATE_VIEW_ABI, provider);
+      const sv = new ethers.Contract(STATE_VIEW, STATE_VIEW_ABI, publicProvider);
       const [sqrtP] = await sv.getSlot0(DUR_POOL_ID);
       const price = priceFromSqrt(sqrtP);
       setDurPrice(price > 0 ? price : null);

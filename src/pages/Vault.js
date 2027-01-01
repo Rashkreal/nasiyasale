@@ -49,11 +49,12 @@ const formatAmt = (val, dec) => {
   } catch { return "—"; }
 };
 
+const pad2 = (n) => String(n).padStart(2, "0");
+const dayText = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
 const formatDate = (ts) => {
   if (!ts) return "—";
-  return new Date(Number(ts) * 1000).toLocaleDateString("uz", {
-    year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
-  });
+  const d = new Date(Number(ts) * 1000);
+  return `${dayText(d)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 };
 
 // +60 sekund zaxira
@@ -397,9 +398,7 @@ function DepositForm({ signer, provider, account, onSuccess, approveMode }) {
   const hasBalance    = rawAmount > 0n && walletBalance >= rawAmount;
 
   const previewDate = lockDays && Number(lockDays) >= 1
-    ? new Date(Date.now() + Number(lockDays) * 86400000).toLocaleDateString("uz", {
-        year: "numeric", month: "short", day: "numeric"
-      })
+    ? dayText(new Date(Date.now() + Number(lockDays) * 86400000))
     : null;
 
   const handleApprove = async () => {
@@ -528,9 +527,10 @@ function DepositForm({ signer, provider, account, onSuccess, approveMode }) {
 
 // ─── Asosiy komponent ────────────────────────────────────────────────────────
 export default function Vault() {
-  const { account, signer, provider } = useWeb3();
+  const { account, signer, provider, walletType } = useWeb3();
   const { t } = useLang();
-  const isOwner = account?.toLowerCase() === OWNER_ADDRESS.toLowerCase();
+  // Ko'rish rejimida istalgan manzilni yozish mumkin, shuning uchun egasi paneli faqat haqiqiy hamyonga ochiladi
+  const isOwner = walletType !== 'readonly' && account?.toLowerCase() === OWNER_ADDRESS.toLowerCase();
   const location = useLocation();
   const navigate = useNavigate();
   const activeTab = new URLSearchParams(location.search).get('tab') || 'statistika';
@@ -584,7 +584,15 @@ export default function Vault() {
         vault.totalLocks(),
         vault.totalNFTLocks(),
       ]);
-      setBalances(bals);
+      // Streamlarda qulflangan tokenlar ham ko'rinsin: kontraktdagi haqiqiy balans o'qiladi
+      const realOr = async (symbol, fallback) => {
+        const tk = TOKEN_LIST.find(x => x.symbol === symbol);
+        try { return await vault.getRealBalance(tk.address); } catch { return fallback; }
+      };
+      const [durBalance, wbtcBalance, usdcBalance] = await Promise.all([
+        realOr("DUR", bals.durBalance), realOr("WBTC", bals.wbtcBalance), realOr("USDC", bals.usdcBalance),
+      ]);
+      setBalances({ durBalance, wbtcBalance, usdcBalance });
       setTotalL(Number(totalLocks));
       setTotalN(Number(totalNFTs));
 
@@ -1199,9 +1207,9 @@ export default function Vault() {
           {streamEndDays && Number(streamEndDays) >= 1 && (
             <div style={{fontSize:12,color:"var(--text-muted)",marginTop:6}}>
               {(Number(streamStartDays) || 0) > 0 && (
-                <>Cliff: {new Date(Date.now() + (Number(streamStartDays)||0)*86400000).toLocaleDateString("uz")}{' '}{lm("gacha 0%, keyin ochila boshlaydi.")}{' '}<br/></>
+                <>Cliff: {dayText(new Date(Date.now() + (Number(streamStartDays)||0)*86400000))}{' '}{lm("gacha 0%, keyin ochila boshlaydi.")}{' '}<br/></>
               )}
-              {lm("To'liq ochilish:")}{' '}{new Date(Date.now() + Number(streamEndDays)*86400000).toLocaleDateString("uz")}
+              {lm("To'liq ochilish:")}{' '}{dayText(new Date(Date.now() + Number(streamEndDays)*86400000))}
             </div>
           )}
         </div>
@@ -1229,7 +1237,7 @@ export default function Vault() {
           {depositNFTDays && Number(depositNFTDays) >= 1 && (
             <div className="form-hint">
               Unlock: <span style={{color:"var(--accent)"}}>
-                {new Date(Date.now() + Number(depositNFTDays)*86400000).toLocaleDateString("uz")}
+                {dayText(new Date(Date.now() + Number(depositNFTDays)*86400000))}
               </span>
             </div>
           )}

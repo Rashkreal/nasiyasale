@@ -20,12 +20,12 @@ const TX_TYPE_TO_I18N_KEY = {
 
 export default function TxHistory() {
   const { t } = useLang();
-  const { account } = useWeb3();
+  const { account, walletType } = useWeb3();
 
   const [items, setItems] = useState([]);
   const [globalItems, setGlobalItems] = useState([]);
 
-  const isOwner = isOwnerAddress(account);
+  const isOwner = walletType !== 'readonly' && isOwnerAddress(account);
 
   const loadHistory = () => {
     setItems(loadLocalTxHistory());
@@ -294,7 +294,7 @@ export default function TxHistory() {
             <div>
               <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Globe2 size={16} />
-                Owner global oxirgi 20 amal
+                {lm("Owner global oxirgi 20 amal")}
               </h2>
               <p className="page-subtitle">
                 {lm("Bu bo‘lim faqat owner wallet uchun ko‘rinadi. Barcha userlardan Firebase orqali kelgan oxirgi amallar.")}
