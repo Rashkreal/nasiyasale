@@ -640,6 +640,9 @@ export default function ListingMarketChart() {
     }
   }, [interval]);
 
+  const loadChartRef = useRef(loadChart);
+  loadChartRef.current = loadChart;
+
   // Vaqt oralig'ini almashtirish: AVVAL joriy oraliqning kattalashtirish
   // holatini saqlab qolamiz, keyin yangi oraliqqa o'tamiz.
   const handleIntervalChange = useCallback((newInterval) => {
@@ -668,37 +671,40 @@ export default function ListingMarketChart() {
   // (M1, H1...) o'zgarganda, eski ulanishni yopib, yangisini ochamiz.
   useEffect(() => {
     let reconnectTimer = null;
+    let stopped = false;
+    let lastMessageAt = 0;
+    let polling = false;
+    let attempt = 0;
+    // Ayrim tarmoqlarda :9443 porti to'silgan, shuning uchun navbatma-navbat sinaymiz
+    const streams = ['wss://data-stream.binance.vision', 'wss://stream.binance.com:9443'];
+
+    const applyCandle = (candle) => {
+      const list = candlesRef.current;
+      const lastTime = list.length ? list[list.length - 1].time : 0;
+      if (!list.length || candle.time < lastTime) return; // tarix hali yuklanmagan yoki eski sham
+      seriesRef.current?.update(candle);
+      if (candle.time === lastTime) list[list.length - 1] = candle; else list.push(candle);
+      drawIndicators();
+      setLastPrice(candle.close);
+      if (referenceOpenRef.current) {
+        setPriceChange(((candle.close - referenceOpenRef.current) / referenceOpenRef.current) * 100);
+      }
+    };
+    const toCandle = (t, o, h, l, c) => ({
+      time: Math.floor(t / 1000), open: parseFloat(o), high: parseFloat(h), low: parseFloat(l), close: parseFloat(c),
+    });
 
     function connect() {
-      const ws = new WebSocket(`wss://stream.binance.com:9443/ws/btcusdc@kline_${interval}`);
+      const ws = new WebSocket(`${streams[attempt++ % streams.length]}/ws/btcusdc@kline_${interval}`);
       wsRef.current = ws;
 
       ws.onmessage = (event) => {
+        if (wsRef.current !== ws) return;
         try {
-          const msg = JSON.parse(event.data);
-          const k = msg.k;
+          const k = JSON.parse(event.data).k;
           if (!k) return;
-
-          const candle = {
-            time: Math.floor(k.t / 1000),
-            open: parseFloat(k.o),
-            high: parseFloat(k.h),
-            low: parseFloat(k.l),
-            close: parseFloat(k.c),
-          };
-          seriesRef.current?.update(candle);
-          const list = candlesRef.current;
-          const lastTime = list.length ? list[list.length - 1].time : 0;
-          if (list.length && candle.time >= lastTime) {
-            if (candle.time === lastTime) list[list.length - 1] = candle; else list.push(candle);
-            drawIndicators();
-          }
-
-
-          setLastPrice(candle.close);
-          if (referenceOpenRef.current) {
-            setPriceChange(((candle.close - referenceOpenRef.current) / referenceOpenRef.current) * 100);
-          }
+          lastMessageAt = Date.now();
+          applyCandle(toCandle(k.t, k.o, k.h, k.l, k.c));
         } catch (e) {
           console.error('websocket message parse error:', e);
         }
@@ -708,8 +714,7 @@ export default function ListingMarketChart() {
         console.error('websocket error:', e);
       };
 
-      // Ulanish uzilib qolsa (tarmoq muammosi, server qayta ishga
-      // tushishi va h.k.), 3 soniyadan keyin avtomatik qayta ulanadi.
+      // Ulanish uzilib qolsa, 3 soniyadan keyin avtomatik qayta ulanadi.
       ws.onclose = () => {
         if (wsRef.current === ws) {
           reconnectTimer = setTimeout(connect, 3000);
@@ -719,7 +724,29 @@ export default function ListingMarketChart() {
 
     connect();
 
+    // Zaxira yo'l: jonli ulanishdan 5 soniya xabar kelmasa, narxni so'rab olamiz
+    const pollTimer = window.setInterval(async () => {
+      if (polling || document.hidden || Date.now() - lastMessageAt < 5000 || !candlesRef.current.length) return;
+      polling = true;
+      try {
+        const res = await fetch(`${KLINE_HOSTS[0]}/api/v3/klines?symbol=BTCUSDC&interval=${interval}&limit=10`);
+        if (!res.ok) return;
+        const rows = (await res.json()).map((k) => toCandle(k[0], k[1], k[2], k[3], k[4]));
+        const list = candlesRef.current;
+        if (stopped || !rows.length || !list.length) return;
+        const lastTime = list[list.length - 1].time;
+        if (rows[0].time > lastTime) loadChartRef.current?.(); // uzoq uzilish - hammasini qayta yuklaymiz
+        else rows.forEach(applyCandle);
+      } catch (e) {
+        console.error('price poll error:', e);
+      } finally {
+        polling = false;
+      }
+    }, 2000);
+
     return () => {
+      stopped = true;
+      window.clearInterval(pollTimer);
       if (reconnectTimer) clearTimeout(reconnectTimer);
       if (wsRef.current) {
         const ws = wsRef.current;
