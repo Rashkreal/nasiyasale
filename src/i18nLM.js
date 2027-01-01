@@ -408,6 +408,8 @@ const T = {
   "LIQ chizig'i": ["LIQ чизиғи", "Линия LIQ", "LIQ line"],
   "LIQ yozuvi": ["LIQ ёзуви", "Надпись LIQ", "LIQ text"],
   "Sham taymeri": ["Шам таймери", "Таймер свечи", "Candle timer"],
+  "WBTC garovli ochiq pozitsiya yo'q": ["WBTC гаровли очиқ позиция йўқ", "Нет открытой позиции с залогом в WBTC", "No open position with WBTC collateral"],
+  "USDC garovli ochiq pozitsiya yo'q. Avval SELL orqali WBTC'ni USDC'ga aylantiring.": ["USDC гаровли очиқ позиция йўқ. Аввал SELL орқали WBTC'ни USDC'га айлантиринг.", "Нет открытой позиции с залогом в USDC. Сначала через SELL обменяйте WBTC на USDC.", "No open position with USDC collateral. First use SELL to swap WBTC to USDC."],
   "Grafik": ["График", "График", "Chart"],
   "Indikatorlar": ["Индикаторлар", "Индикаторы", "Indicators"],
   "Fraktal": ["Фрактал", "Фрактал", "Fractals"],

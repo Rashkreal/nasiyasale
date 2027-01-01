@@ -5,7 +5,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ethers } from 'ethers';
 import { createChart, ColorType, CandlestickSeries, LineSeries, createSeriesMarkers, CrosshairMode } from 'lightweight-charts';
 import toast from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
 import { useWeb3 } from '../hooks/useWeb3';
 import { TOKEN_ADDRESSES, TOKEN_DECIMALS, ERC20_ABI } from '../abi/contract';
 import ChartWheel from '../components/ChartWheel';
@@ -294,7 +293,6 @@ export default function ListingMarketChart() {
   const [interval, setInterval_] = useState('1h');
   const [chartLoading, setChartLoading] = useState(true);
   const [lastPrice, setLastPrice] = useState(null);
-  const navigate = useNavigate();
   const countdownRef = useRef(null);
   const [priceChange, setPriceChange] = useState(null);
   // WebSocket orqali real vaqtda kelayotgan narxlar uchun — foiz
@@ -888,6 +886,20 @@ export default function ListingMarketChart() {
   const free = positions.reduce((sum, p) => sum + (p.value !== null && p.floor !== null && p.value > p.floor ? p.value - p.floor : 0n), 0n);
   const level = debt > 0n ? Number((equity * 10000n) / debt) / 100 : null;
 
+  // SELL: garovdagi WBTC'ni USDC'ga, BUY: USDC'ni WBTC'ga almashtirish joyini ochadi.
+  // Svop o'zi bajarilmaydi - foydalanuvchi tugmani bosib, hamyonda tasdiqlaydi.
+  const openSwap = (fromToken) => {
+    if (!account) { toast.error(lm("Avval hamyonni ulang")); return; }
+    setTab('trade');
+    const match = positions.find((p) => p.collateralTokenId === fromToken);
+    if (match) { setExpandedId(match.id.toString()); return; }
+    if (!positionsLoading) {
+      toast(fromToken === TOKEN_WBTC
+        ? lm("WBTC garovli ochiq pozitsiya yo'q")
+        : lm("USDC garovli ochiq pozitsiya yo'q. Avval SELL orqali WBTC'ni USDC'ga aylantiring."), { duration: 6000 });
+    }
+  };
+
   const toolBtn = (active) => `btn btn-sm ${active ? 'btn-primary' : 'btn-outline'}`;
   const compact = { padding: '4px 8px', minWidth: 0 };
   const muted = { fontSize: 12, color: 'var(--text-muted)' };
@@ -961,11 +973,11 @@ export default function ListingMarketChart() {
 
         {indicators.tradeBar && (
         <div className="mt5-trade">
-          <button className="mt5-sell" onClick={() => navigate('/listing-market')}>
+          <button className="mt5-sell" onClick={() => openSwap(TOKEN_WBTC)}>
             <small>SELL</small>{lastPrice ? lastPrice.toFixed(2) : '—'}
           </button>
           <span>WBTC</span>
-          <button className="mt5-buy" onClick={() => navigate('/listing-market-listings')}>
+          <button className="mt5-buy" onClick={() => openSwap(TOKEN_USDC)}>
             <small>BUY</small>{lastPrice ? lastPrice.toFixed(2) : '—'}
           </button>
         </div>
