@@ -479,60 +479,32 @@ export default function Listings() {
     const status = Number(listing.status);
     const lid = listing?.id ?? listing?.listingId ?? null;
 
-    // ====================================================================
-    // BL/blacklist precheck — FAQAT xaridor tasdiqlanda.
-    //
-    // Kontrakt qoidalari:
-    //   status === 2 (pendingSellerN): sotuvchi garovsiz e'lon bergan
-    //                                  -> tasdiqlovchi = XARIDOR
-    //                                  -> BL kerak (DUR x 10)
-    //   status === 3 (pendingBuyerN):  xaridor garovsiz e'lon bergan
-    //                                  -> tasdiqlovchi = SOTUVCHI
-    //                                  -> BL kerak EMAS
-    // ====================================================================
-    const isApproverBuyer = !listing.isCollateral && status === 2;
-
-    if (isApproverBuyer) {
-      const c0 = readOnlyContract || contract;
-      if (c0) {
-        try {
-          // 1) Blacklist tekshirish
-          let isBL = false;
-          try {
-            isBL = await c0.isBlacklisted(account);
-          } catch (_) {}
-
-          if (isBL) {
-            toast.error(
-              lm("Wallet blacklist holatida. Avval mavjud default qarzlarni to'lang.")
-            );
-            return;
-          }
-
-          // 2) Required BL = DUR × 10
-          const durRaw = listing.durAmount;
-          const requiredBLRaw = durRaw * 10n;
-
-          // 3) freeTotalBL — band qilinmagan BL
-          const freeBLRaw = await c0.freeTotalBL(account);
-
-          if (freeBLRaw < requiredBLRaw) {
-            const freeFmt = parseFloat(
-              ethers.formatUnits(freeBLRaw, 18)
-            ).toFixed(2);
-            const needFmt = parseFloat(
-              ethers.formatUnits(requiredBLRaw, 18)
-            ).toFixed(2);
-
-            toast.error(
-              lm("BL yetarli emas. Sizning bo'sh BL: {0}, kerak: {1}.", freeFmt, needFmt)
-            );
-            return;
-          }
-        } catch (precheckErr) {
-          // Precheck o'zi xato bersa — to'xtatmaymiz
-          console.warn('BL precheck failed (davom etamiz):', precheckErr);
+    // Garovsiz e'lonni tasdiqlash: kontrakt AYNAN shu xaridor-sotuvchi
+    // juftligining BL'ini tekshiradi (status 2 da ham, 3 da ham):
+    // (ochiq qarz + DUR) x 10 <= pairwiseBL
+    if (!listing.isCollateral && (status === 2 || status === 3)) {
+      const buyer = status === 2 ? account : listing.buyer;
+      const seller = status === 2 ? listing.seller : account;
+      try {
+        if (await publicRead('isBlacklisted', buyer)) {
+          toast.error(lm("Wallet blacklist holatida. Avval mavjud default qarzlarni to'lang."));
+          return;
         }
+        const [pairBL, exposure] = await Promise.all([
+          publicRead('pairwiseBL', buyer, seller),
+          publicRead('activePairwiseExposure', buyer, seller),
+        ]);
+        const needed = (exposure + listing.durAmount) * 10n;
+        if (needed > pairBL) {
+          toast.error(
+            lm("BL yetarli emas. Shu sotuvchi bilan xaridorning BL'i: {0}, kerak: {1}. Bu BL faqat shu ikki hamyon o'rtasidagi to'langan savdolardan yig'iladi.", ethers.formatUnits(pairBL, 18), ethers.formatUnits(needed, 18)),
+            { duration: 12000 }
+          );
+          return;
+        }
+      } catch (precheckErr) {
+        // Precheck o'zi xato bersa — to'xtatmaymiz
+        console.warn('BL precheck failed (davom etamiz):', precheckErr);
       }
     }
 

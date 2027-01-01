@@ -295,20 +295,16 @@ priceRaw
             // Required BL = DUR miqdori \u00d7 10 (raw wei, 18 decimals)
             const requiredBLRaw = durRaw * 10n;
 
-            // freeTotalBL — band qilinmagan BL
-            // (totalBL - barcha pending va aktiv garovsiz qarzlardagi BL)
-            const freeBLRaw = await c0.freeTotalBL(account);
+            // Kontrakt qoidasi: kutayotgan so'rovlar + yangi so'rov <= jami BL
+            const [totalRaw, pendingRaw] = await Promise.all([
+              c0.totalBL(account),
+              c0.pendingBuyNoCollateralBL(account),
+            ]);
+            const freeBLRaw = totalRaw > pendingRaw ? totalRaw - pendingRaw : 0n;
 
             if (freeBLRaw < requiredBLRaw) {
-              const freeFmt = parseFloat(
-                ethers.formatUnits(freeBLRaw, 18)
-              ).toFixed(2);
-              const needFmt = parseFloat(
-                ethers.formatUnits(requiredBLRaw, 18)
-              ).toFixed(2);
-
               toast.error(
-                lm("BL yetarli emas. Sizning bo'sh BL: {0}, kerak: {1}.", freeFmt, needFmt),
+                lm("BL yetarli emas. Sizning bo'sh BL: {0}, kerak: {1}.", ethers.formatUnits(freeBLRaw, 18), ethers.formatUnits(requiredBLRaw, 18)),
                 { id: tid }
               );
               setLoading(false);
