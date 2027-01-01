@@ -211,7 +211,7 @@ const vaultStyles = `
 .balance-item {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 14px;
-  background: var(--bg-input, #0d1117);
+  background: var(--bg-primary);
   border-radius: 8px;
   border: 1px solid var(--border, #2a3040);
 }
@@ -262,7 +262,7 @@ const vaultStyles = `
 }
 .form-input, .form-select {
   width: 100%; padding: 12px 14px;
-  background: var(--bg-input, #0d1117);
+  background: var(--bg-primary);
   border: 1px solid var(--border, #2a3040);
   border-radius: 8px; color: var(--text-primary, #e8edf5);
   font-family: 'JetBrains Mono', monospace; font-size: 14px;
