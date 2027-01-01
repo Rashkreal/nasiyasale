@@ -140,7 +140,7 @@ const creatorDevBps = Math.min(
       info: [
         { label: t('infoYouPut'), value: t('clInfoDURFromWallet') },
         { label: t('infoBuyerPut'), value: t('clInfoOnlyBLNeeded') },
-        { label: t('infoRequiredBL'), value: 'DUR \u0413\u2014 10' },
+        { label: t('infoRequiredBL'), value: 'DUR \u00d7 10' },
         { label: t('infoBuyerPaid'), value: t('clInfoBuyerPaidNoColl') },
         { label: t('infoBuyerNotPaid'), value: t('clInfoBuyerNotPaidNoColl') },
         { label: t('infoRisk'), value: t('clInfoRiskHigh') },
@@ -151,7 +151,7 @@ const creatorDevBps = Math.min(
       title: t('lt4Title'), desc: t('lt4Desc'), fn: 'postListingNoCollateralBuy',
       info: [
         { label: t('infoYouPut'), value: t('clInfoOnlyBLNeeded') },
-        { label: t('infoRequiredBL'), value: 'DUR \u0413\u2014 10' },
+        { label: t('infoRequiredBL'), value: 'DUR \u00d7 10' },
         { label: t('infoWhereBL'), value: t('clInfoBLFromPrevious') },
         { label: t('infoIfPaid'), value: t('clInfoYouPaidNoColl') },
         { label: t('infoIfNotPaid'), value: t('clInfoYouNotPaidNoColl') },
