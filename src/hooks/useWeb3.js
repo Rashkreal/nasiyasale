@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { ethers } from 'ethers';
+import { publicContract } from '../utils/publicRead';
 import {
   CONTRACT_ADDRESS,
   CONTRACT_ABI,
@@ -612,7 +613,7 @@ export function Web3Provider({ children }) {
         account,
         chainId,
         contract,
-        readOnlyContract: contract,
+        readOnlyContract: publicContract,
         tokens,
         connecting,
         isCorrectNetwork,

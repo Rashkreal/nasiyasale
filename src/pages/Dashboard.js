@@ -16,7 +16,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
 
   const fetchStats = useCallback(() => {
-    let c = contract || readOnlyContract;
+    let c = readOnlyContract || contract;
     if (!c) {
       try {
         const p = new ethers.JsonRpcProvider('https://rpc.ankr.com/arbitrum/e531710028d0852baae1e1de9993017d4025b2d30d21d0ac5f812150724416b5');

@@ -163,7 +163,7 @@ export default function Approved() {
   }, [t]);
 
   const fetchDefaultListings = useCallback(async () => {
-    const c = contract || readOnlyContract;
+    const c = readOnlyContract || contract;
     if (!c) return;
 
     setDefaultLoading(true);
