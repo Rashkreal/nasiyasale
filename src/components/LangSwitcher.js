@@ -7,6 +7,7 @@ export default function LangSwitcher() {
   const { lang, changeLang } = useLang();
   const [open, setOpen]       = useState(false);
   const ref                   = useRef(null);
+  const [pos, setPos]         = useState({ up: false, left: false });
   const current               = LANGUAGES.find(l => l.code === lang);
 
   useEffect(() => {
@@ -19,7 +20,12 @@ export default function LangSwitcher() {
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => {
+          // Pastda yoki chapda joy yetmasa, ro'yxat ekran ichida qoladigan tomonga ochiladi
+          const r = ref.current.getBoundingClientRect();
+          setPos({ up: window.innerHeight - r.bottom < 220 && r.top > 220, left: r.right < 160 });
+          setOpen(o => !o);
+        }}
         style={{
           display: 'flex', alignItems: 'center', gap: '6px',
           background: 'var(--bg-card)', border: '1px solid var(--border)',
@@ -36,7 +42,9 @@ export default function LangSwitcher() {
 
       {open && (
         <div style={{
-          position: 'absolute', top: 'calc(100% + 6px)', right: 0,
+          position: 'absolute',
+          ...(pos.up ? { bottom: 'calc(100% + 6px)' } : { top: 'calc(100% + 6px)' }),
+          ...(pos.left ? { left: 0 } : { right: 0 }),
           background: 'var(--bg-card)', border: '1px solid var(--border-bright)',
           borderRadius: '10px', overflow: 'hidden',
           boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
