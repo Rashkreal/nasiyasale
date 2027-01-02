@@ -31,7 +31,7 @@ import { RefreshCw, ArrowRightLeft, ChevronDown, ChevronUp, Pencil, Maximize2, M
 //  ko'rsatadi.
 // ══════════════════════════════════════════════════════════════════════
 
-const DEX_ADDRESS = '0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e';
+const DEX_ADDRESS = '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91';
 
 const TOKEN_WBTC = 0;
 const TOKEN_WETH = 1;
@@ -69,6 +69,9 @@ const DEX_ABI = [
   'error NoPriceAvailable()',
   'error NotBuyer()',
   'error PositionNotOpen()',
+  'error BadBuffer()',
+  'error CollateralBelowDebt(uint256 usdcAvailable, uint256 owed)',
+  'error NotEnoughGas()',
   'error PositionWouldBeLiquidatable()',
   'error SameToken()',
   'error SequencerDown()',
@@ -89,6 +92,9 @@ const ERROR_MESSAGES = {
   NoPriceAvailable: "Hech qanday narx manbai topilmadi",
   NotBuyer: "Bu amalni faqat pozitsiya xaridori bajara oladi",
   PositionNotOpen: "Bu pozitsiya endi ochiq emas",
+  BadBuffer: "Garov zaxirasi 4% dan 20% gacha bo'lishi kerak",
+  CollateralBelowDebt: "Garov qarzni to'liq qoplamaydi — hamyondagi USDC bilan to'lang",
+  NotEnoughGas: "Gaz limiti yetarli emas — qayta urinib ko'ring",
   SequencerDown: "Arbitrum sequencer vaqtincha ishlamayapti — birozdan keyin urinib ko'ring",
   SequencerGracePeriod: "Sequencer yaqinda tiklandi — bir necha daqiqa kutish kerak",
   SequencerFeedDead: "Sequencer holatini tekshirib bo'lmadi",

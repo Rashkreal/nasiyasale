@@ -25,7 +25,7 @@ import {
 //  yo'q — shuning uchun bu yerda ham unga oid ogohlantirish yo'q.
 // ══════════════════════════════════════════════════════════════════════
 
-const DEX_ADDRESS = '0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e';
+const DEX_ADDRESS = '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91';
 
 const TOKEN_WBTC = 0;
 const TOKEN_WETH = 1;
@@ -57,6 +57,7 @@ const DEX_ABI = [
   'function removeMargin(uint256 positionId, uint256 amount) external',
   'function swapCollateral(uint256 positionId, uint8 targetTokenId, uint256 minAmountOut) external',
   'function repay(uint256 positionId) external',
+  'function repayFromCollateral(uint256 positionId, uint256 minUsdcOut) external',
   'function liquidate(uint256 positionId) external',
   // Kontraktning BARCHA maxsus xatolari
   'error TooLittleReceived(uint256 minOut, uint256 actualOut)',
@@ -72,10 +73,12 @@ const DEX_ABI = [
   'error NoPriceAvailable()',
   'error NotBuyer()',
   'error NotLiquidatable()',
-  'error NotPoolManager()',
   'error NotSeller()',
   'error PositionNotFound()',
   'error PositionNotOpen()',
+  'error BadBuffer()',
+  'error CollateralBelowDebt(uint256 usdcAvailable, uint256 owed)',
+  'error NotEnoughGas()',
   'error PositionWouldBeLiquidatable()',
   'error PriceTooHigh(uint256 narx, uint256 maxAllowed)',
   'error ReentrancyGuardReentrantCall()',
@@ -107,6 +110,9 @@ const ERROR_MESSAGES = {
   SameToken: "Garov allaqachon shu tokenda",
   PositionNotFound: "Bunday pozitsiya topilmadi",
   PositionNotOpen: "Bu pozitsiya endi ochiq emas",
+  BadBuffer: "Garov zaxirasi 4% dan 20% gacha bo'lishi kerak",
+  CollateralBelowDebt: "Garov qarzni to'liq qoplamaydi — hamyondagi USDC bilan to'lang",
+  NotEnoughGas: "Gaz limiti yetarli emas — qayta urinib ko'ring",
   NotBuyer: "Bu amalni faqat pozitsiya xaridori bajara oladi",
   NotSeller: "Bu amalni faqat e'lon egasi bajara oladi",
   NotLiquidatable: "Bu pozitsiya hali likvidatsiya qilinishi mumkin emas",
@@ -508,6 +514,44 @@ export default function ListingMarketPositions() {
     }
   };
 
+  // Qarzni kontraktdagi garovdan to'lash: garov USDC'ga aylanadi, qarz
+  // sotuvchiga, qoldig'i xaridorga ketadi. Hamyondan USDC kerak emas.
+  const handleRepayFromCollateral = async (position) => {
+    setActionLoading(position.id.toString() + '-repay');
+    const tid = toast.loading(lm("Tekshirilmoqda..."));
+    try {
+      await ensureCorrectChain();
+      const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, signer);
+      const minOut = position.collateralTokenId === TOKEN_USDC
+        ? 0n
+        : await swapMinOut(DEX_ADDRESS, signer, position.id, TOKEN_USDC);
+      toast.loading(lm("To'lanmoqda..."), { id: tid });
+      openWalletForRequest();
+      const tx = await withProgressToast(
+        withWalletTimeout(dex.repayFromCollateral(position.id, minOut), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
+        tid, WALLET_STAGES
+      );
+      await withProgressToast(withWalletTimeout(tx.wait(), 180000, lm("Tranzaksiya juda uzoq tasdiqlanmoqda")), tid, CHAIN_STAGES);
+
+      toast.success(lm("Qarz garovdan to'landi! Qoldiq hamyoningizga qaytdi."), { id: tid });
+      saveLocalTxHistory({
+        type: 'listingMarketRepay',
+        label: lm("ListingMarket: Qarz garovdan to'landi"),
+        listingId: position.id.toString(),
+        txHash: tx.hash,
+        status: 'success',
+        account,
+        extra: `${fmt(position.priceUSDC, TOKEN_DECIMALS.USDC)} USDC`,
+      });
+      refreshBalances();
+      load();
+    } catch (e) {
+      reportTxError(e, tid);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const handleLiquidate = async (position) => {
     setActionLoading(position.id.toString() + '-liquidate');
     const tid = toast.loading(lm("Likvidatsiya qilinmoqda..."));
@@ -668,6 +712,17 @@ export default function ListingMarketPositions() {
                       <button className="btn btn-primary btn-sm" disabled={actionLoading === idStr + '-repay'} onClick={() => handleRepay(p)}>
                         <CheckCircle2 size={14} />{' '}{lm("To'lash ({0} USDC)", fmt(p.priceUSDC, TOKEN_DECIMALS.USDC))}
                       </button>
+
+                      {p.value !== null && p.value > p.priceUSDC && (
+                        <div>
+                          <button className="btn btn-outline btn-sm" style={{ width: '100%' }} disabled={actionLoading === idStr + '-repay'} onClick={() => handleRepayFromCollateral(p)}>
+                            <ArrowRightLeft size={14} />{' '}{lm("Garovdan to'lash")}
+                          </button>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, textAlign: 'center' }}>
+                            {lm("Garov USDC'ga aylanadi, qarz to'lanadi, qoldig'i hamyoningizga qaytadi.")}
+                          </div>
+                        </div>
+                      )}
 
                       {p.liquidatable && (
                         <button className="btn btn-sm" style={{ background: 'var(--danger)', color: '#fff' }} disabled={actionLoading === idStr + '-liquidate'} onClick={() => handleLiquidate(p)}>

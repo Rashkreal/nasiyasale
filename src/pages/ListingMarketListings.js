@@ -1,5 +1,6 @@
 import { useLang } from '../hooks/useLang';
 import { lm } from '../i18nLM';
+import BufferSelect from '../components/BufferSelect';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
 import toast from 'react-hot-toast';
@@ -29,15 +30,15 @@ import LiqInfo from '../components/LiqInfo';
 //  garov/komissiya hisob-kitoblari WBTC'da.
 // ══════════════════════════════════════════════════════════════════════
 
-const DEX_ADDRESS = '0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e';
+const DEX_ADDRESS = '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91';
 
 const DEX_ABI = [
   'function getPendingListings(uint256 offset, uint256 limit) external view returns (tuple(address seller, uint256 wbtcAmount, uint256 priceUSDC, uint256 wbtcAmountRemaining, uint256 paymentPeriodDays, uint8 status)[] result, uint256[] ids)',
-  'function getPendingBuyOffers(uint256 offset, uint256 limit) external view returns (tuple(address buyer, uint256 wbtcAmount, uint256 priceUSDC, uint256 paymentPeriodDays, uint256 garov, uint256 wbtcAmountRemaining, uint8 status)[] result, uint256[] ids)',
+  'function getPendingBuyOffers(uint256 offset, uint256 limit) external view returns (tuple(address buyer, uint256 wbtcAmount, uint256 priceUSDC, uint256 paymentPeriodDays, uint256 garov, uint256 wbtcAmountRemaining, uint8 status, uint16 bufferBps)[] result, uint256[] ids)',
   'function totalPendingListings() external view returns (uint256)',
   'function totalPendingBuyOffers() external view returns (uint256)',
-  'function previewGarov(uint256 listingId, uint256 wbtcAmountToTake) external view returns (uint256)',
-  'function approveListing(uint256 listingId, uint256 wbtcAmountToTake) external returns (uint256 positionId)',
+  'function previewGarov(uint256 listingId, uint256 wbtcAmountToTake, uint16 bufferBps) external view returns (uint256)',
+  'function approveListing(uint256 listingId, uint256 wbtcAmountToTake, uint16 bufferBps) external returns (uint256 positionId)',
   'function fulfillBuyOffer(uint256 offerId, uint256 wbtcAmountToFulfill) external returns (uint256 positionId)',
   'function cancelListing(uint256 listingId) external',
   'function cancelBuyOffer(uint256 offerId) external',
@@ -59,10 +60,12 @@ const DEX_ABI = [
   'error NoPriceAvailable()',
   'error NotBuyer()',
   'error NotLiquidatable()',
-  'error NotPoolManager()',
   'error NotSeller()',
   'error PositionNotFound()',
   'error PositionNotOpen()',
+  'error BadBuffer()',
+  'error CollateralBelowDebt(uint256 usdcAvailable, uint256 owed)',
+  'error NotEnoughGas()',
   'error PositionWouldBeLiquidatable()',
   'error PriceTooHigh(uint256 narx, uint256 maxAllowed)',
   'error ReentrancyGuardReentrantCall()',
@@ -95,6 +98,9 @@ const ERROR_MESSAGES = {
   SameToken: "Garov allaqachon shu tokenda",
   PositionNotFound: "Bunday pozitsiya topilmadi",
   PositionNotOpen: "Bu pozitsiya endi ochiq emas",
+  BadBuffer: "Garov zaxirasi 4% dan 20% gacha bo'lishi kerak",
+  CollateralBelowDebt: "Garov qarzni to'liq qoplamaydi — hamyondagi USDC bilan to'lang",
+  NotEnoughGas: "Gaz limiti yetarli emas — qayta urinib ko'ring",
   NotBuyer: "Bu amalni faqat pozitsiya xaridori bajara oladi",
   NotSeller: "Bu amalni faqat e'lon egasi bajara oladi",
   NotLiquidatable: "Bu pozitsiya hali likvidatsiya qilinishi mumkin emas",
@@ -297,7 +303,7 @@ export default function ListingMarketListings() {
     return () => clearInterval(id);
   }, [load]);
 
-  const handleApproveListing = async (listing, amountRaw) => {
+  const handleApproveListing = async (listing, amountRaw, bufferBps) => {
     if (!account) { toast.error(lm("Avval hamyonni ulang")); return; }
     setActionLoading(listing.id.toString());
     const tid = toast.loading(lm("E'lon tasdiqlanmoqda..."));
@@ -307,7 +313,7 @@ export default function ListingMarketListings() {
       // previewGarov endi WBTC miqdorini qaytaradi. Ochilish komissiyasi
       // ham WBTC'da — narxning USD qiymatidan hisoblanib, joriy WBTC
       // narxi orqali aylantiriladi (_chargeOpenFee bilan bir xil formula).
-      const garovRaw = await dex.previewGarov(listing.id, amountRaw);
+      const garovRaw = await dex.previewGarov(listing.id, amountRaw, bufferBps);
       const partialPriceUSDC = (listing.priceUSDC * amountRaw) / listing.wbtcAmount;
       const feeUsd = (partialPriceUSDC * BigInt(feeBps)) / 10000n;
       const feeRaw = wbtcPrice && wbtcPrice > 0n ? (feeUsd * (10n ** 8n)) / wbtcPrice : 0n;
@@ -317,7 +323,7 @@ export default function ListingMarketListings() {
 
       openWalletForRequest();
       const tx = await withProgressToast(
-        withWalletTimeout(dex.approveListing(listing.id, amountRaw), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
+        withWalletTimeout(dex.approveListing(listing.id, amountRaw, bufferBps), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
         tid, WALLET_STAGES
       );
       await withProgressToast(
@@ -498,10 +504,10 @@ export default function ListingMarketListings() {
           // qat'iylashtirilgan pot, faqat proportsional bo'linadi —
           // kontrakt chaqiruvi shart emas.
           const previewFn = tab === 'listings'
-            ? async (amountRaw) => {
+            ? async (amountRaw, bufferBps) => {
                 const provider = await getReadProvider();
                 const dex = new ethers.Contract(DEX_ADDRESS, DEX_ABI, provider);
-                return dex.previewGarov(item.id, amountRaw);
+                return dex.previewGarov(item.id, amountRaw, bufferBps);
               }
             : async (amountRaw) => (item.garov * amountRaw) / item.wbtcAmount;
 
@@ -532,6 +538,7 @@ export default function ListingMarketListings() {
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                     {lm("Muddat: {0} kun", item.paymentPeriodDays.toString())}
+                    {tab !== 'listings' && ` · ${lm("Garov zaxirasi")}: ${Number(item.bufferBps) / 100}%`}
                   </div>
                 </div>
 
@@ -558,7 +565,7 @@ export default function ListingMarketListings() {
                   disabled={actionLoading === idKey}
                   actionLabel={tab === 'listings' ? lm("WBTC sotib olish") : lm("WBTC sotish")}
                   actionIcon={tab === 'listings' ? <ShoppingCart size={14} /> : <Tag size={14} />}
-                  onSubmit={(amountRaw) => (tab === 'listings' ? handleApproveListing(item, amountRaw) : handleFulfillOffer(item, amountRaw))}
+                  onSubmit={(amountRaw, bufferBps) => (tab === 'listings' ? handleApproveListing(item, amountRaw, bufferBps) : handleFulfillOffer(item, amountRaw))}
                 />
               )}
             </div>
@@ -581,6 +588,7 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
   useLang(); // til almashganda qayta chizish
   const [amountStr, setAmountStr] = useState(() => ethers.formatUnits(remaining, TOKEN_DECIMALS.WBTC));
   const [garovPreview, setGarovPreview] = useState(null);
+  const [bufferBps, setBufferBps] = useState(400);
   const [previewLoading, setPreviewLoading] = useState(false);
 
   let amountRaw = null;
@@ -608,7 +616,7 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
     setPreviewLoading(true);
     const t = setTimeout(async () => {
       try {
-        const g = await previewFn(amountRaw);
+        const g = await previewFn(amountRaw, bufferBps);
         if (!cancelled) setGarovPreview(g);
       } catch {
         if (!cancelled) setGarovPreview(null);
@@ -617,10 +625,15 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
       }
     }, 400);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [amountStr, valid]);
+  }, [amountStr, valid, bufferBps]);
 
   return (
     <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--bg-secondary)' }}>
+      {tab === 'listings' && (
+        <div style={{ marginBottom: 10 }}>
+          <BufferSelect value={bufferBps} onChange={(v) => { setGarovPreview(null); setBufferBps(v); }} />
+        </div>
+      )}
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 120 }}>
           <label className="input-label" style={{ fontSize: 12 }}>{lm("Miqdor (WBTC)")}</label>
@@ -642,7 +655,7 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
         <button
           className="btn btn-primary btn-sm"
           disabled={disabled || !valid}
-          onClick={() => onSubmit(amountRaw)}
+          onClick={() => onSubmit(amountRaw, bufferBps)}
         >
           {actionIcon} {actionLabel}
         </button>

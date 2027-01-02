@@ -36,7 +36,7 @@ const { ethers } = require('ethers');
 const https = require('https');
 
 // ── Sozlamalar ──────────────────────────────────────────────────────────
-const CONTRACT_ADDRESS = '0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e';
+const CONTRACT_ADDRESS = '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91';
 const RPC_URL = process.env.RPC_URL
   || 'https://rpc.ankr.com/arbitrum/e531710028d0852baae1e1de9993017d4025b2d30d21d0ac5f812150724416b5';
 const RPC_BACKUP = 'https://arb1.arbitrum.io/rpc';
@@ -73,7 +73,6 @@ const ABI = [
   'error NoPriceAvailable()',
   'error NotBuyer()',
   'error NotLiquidatable()',
-  'error NotPoolManager()',
   'error NotSeller()',
   'error PositionNotFound()',
   'error PositionNotOpen()',

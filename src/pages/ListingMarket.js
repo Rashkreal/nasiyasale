@@ -1,5 +1,6 @@
 import { useLang } from '../hooks/useLang';
 import { lm } from '../i18nLM';
+import BufferSelect from '../components/BufferSelect';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ethers } from 'ethers';
 import toast from 'react-hot-toast';
@@ -33,7 +34,7 @@ import { Tag, ShoppingCart, Info, AlertCircle, Loader2 } from 'lucide-react';
 //  WBTC ushlab turishi kerak, USDC emas.
 // ══════════════════════════════════════════════════════════════════════
 
-const DEX_ADDRESS = '0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e';
+const DEX_ADDRESS = '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91';
 
 const TOKEN_WBTC = 0;
 const TOKEN_WETH = 1;
@@ -41,7 +42,7 @@ const TOKEN_USDC = 2;
 
 const DEX_ABI = [
   'function postListing(uint256 wbtcAmount, uint256 priceUSDC, uint256 paymentPeriodDays) external returns (uint256 listingId)',
-  'function postBuyOffer(uint256 wbtcAmount, uint256 priceUSDC, uint256 paymentPeriodDays) external returns (uint256 offerId)',
+  'function postBuyOffer(uint256 wbtcAmount, uint256 priceUSDC, uint256 paymentPeriodDays, uint16 bufferBps) external returns (uint256 offerId)',
   'function getTokenPriceUSDC(uint8 tokenId) external view returns (uint256)',
   'function PROTOCOL_FEE_BPS() external view returns (uint16)',
   // Kontraktning BARCHA maxsus xatolari
@@ -59,10 +60,12 @@ const DEX_ABI = [
   'error NoPriceAvailable()',
   'error NotBuyer()',
   'error NotLiquidatable()',
-  'error NotPoolManager()',
   'error NotSeller()',
   'error PositionNotFound()',
   'error PositionNotOpen()',
+  'error BadBuffer()',
+  'error CollateralBelowDebt(uint256 usdcAvailable, uint256 owed)',
+  'error NotEnoughGas()',
   'error PositionWouldBeLiquidatable()',
   'error PriceTooHigh(uint256 narx, uint256 maxAllowed)',
   'error ReentrancyGuardReentrantCall()',
@@ -93,6 +96,9 @@ const ERROR_MESSAGES = {
   SameToken: "Garov allaqachon shu tokenda",
   PositionNotFound: "Bunday pozitsiya topilmadi",
   PositionNotOpen: "Bu pozitsiya endi ochiq emas",
+  BadBuffer: "Garov zaxirasi 4% dan 20% gacha bo'lishi kerak",
+  CollateralBelowDebt: "Garov qarzni to'liq qoplamaydi — hamyondagi USDC bilan to'lang",
+  NotEnoughGas: "Gaz limiti yetarli emas — qayta urinib ko'ring",
   NotBuyer: "Bu amalni faqat pozitsiya xaridori bajara oladi",
   NotSeller: "Bu amalni faqat e'lon egasi bajara oladi",
   NotLiquidatable: "Bu pozitsiya hali likvidatsiya qilinishi mumkin emas",
@@ -230,6 +236,7 @@ export default function ListingMarket() {
   const [wbtcAmount, setWbtcAmount] = useState('');
   const [priceUSDC, setPriceUSDC] = useState('');
   const [periodDays, setPeriodDays] = useState('7');
+  const [bufferBps, setBufferBps] = useState(400);
   const [loading, setLoading] = useState(false);
 
   // Chainlink WBTC narxi — checkpoint kerak emas, doim darhol mavjud.
@@ -277,7 +284,8 @@ export default function ListingMarket() {
         priceRaw = ethers.parseUnits(priceUSDC, TOKEN_DECIMALS.USDC);
         overCap = priceRaw > maxAllowedRaw;
         const ustamaRaw = priceRaw > fairValueRaw ? priceRaw - fairValueRaw : 0n;
-        const bufferUsdRaw = (priceRaw * 400n) / 10000n; // DEFAULT_BUFFER_BPS = 4%
+        // Sotuvda zaxirani keyin xaridor tanlaydi: bu yerda eng kami (4%).
+        const bufferUsdRaw = (priceRaw * BigInt(mode === 'buy' ? bufferBps : 400)) / 10000n;
         const garovUsdRaw = bufferUsdRaw + ustamaRaw;
         // USD qiymatini joriy narx orqali WBTC xom miqdoriga aylantiramiz
         // (kontraktning _tokenAmountAt(TOKEN_WBTC, ...) bilan bir xil).
@@ -289,7 +297,7 @@ export default function ListingMarket() {
     } catch {
       return null; // foydalanuvchi hali yozib tugatmagan bo'lishi mumkin
     }
-  }, [fairPriceRaw, wbtcAmount, priceUSDC, feeBps]);
+  }, [fairPriceRaw, wbtcAmount, priceUSDC, feeBps, mode, bufferBps]);
 
   const canSubmit = account && fairPriceRaw && wbtcAmount && priceUSDC && periodDays
     && parseFloat(wbtcAmount) > 0 && parseFloat(priceUSDC) > 0
@@ -347,7 +355,7 @@ export default function ListingMarket() {
         if (!approved) { toast.dismiss(tid); return; }
         openWalletForRequest();
         tx = await withProgressToast(
-          withWalletTimeout(dex.postBuyOffer(wbtcRaw, priceRaw, period), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
+          withWalletTimeout(dex.postBuyOffer(wbtcRaw, priceRaw, period, bufferBps), 90000, lm("MetaMask ochilmadi yoki wallet javob bermadi")),
           tid, WALLET_STAGES
         );
       }
@@ -464,11 +472,13 @@ export default function ListingMarket() {
           />
         </div>
 
+        {mode === 'buy' && <BufferSelect value={bufferBps} onChange={setBufferBps} />}
+
         {preview && preview.garovRaw !== null && !preview.overCap && (
           <div className="card" style={{ background: 'var(--bg-secondary)', display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
               <Info size={14} />
-              {mode === 'sell' ? lm("Xaridor to'laydigan garov") : lm("Escrow qilinadigan garov")}
+              {mode === 'sell' ? lm("Xaridor to'laydigan eng kam garov") : lm("Escrow qilinadigan garov")}
             </div>
             <div style={{ fontSize: 18, fontWeight: 700 }}>{fmt(preview.garovRaw, TOKEN_DECIMALS.WBTC)} WBTC</div>
             {mode === 'buy' && (

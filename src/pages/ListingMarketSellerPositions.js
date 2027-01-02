@@ -16,7 +16,7 @@ import { AlertTriangle, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
 //  ishga tushirishi mumkin.
 // ══════════════════════════════════════════════════════════════════════
 
-const DEX_ADDRESS = '0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e';
+const DEX_ADDRESS = '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91';
 
 const TOKEN_WBTC = 0;
 const TOKEN_WETH = 1;
@@ -41,12 +41,18 @@ const DEX_ABI = [
   'function getPositionsBySeller(address seller, uint256 offset, uint256 limit) external view returns (tuple(address buyer, address seller, uint256 priceUSDC, uint256 dueDate, uint8 collateralTokenId, uint256 collateralAmount, uint16 bufferBps, uint8 status)[] result, uint256[] ids)',
   'error PositionNotFound()',
   'error PositionNotOpen()',
+  'error BadBuffer()',
+  'error CollateralBelowDebt(uint256 usdcAvailable, uint256 owed)',
+  'error NotEnoughGas()',
   'error NotLiquidatable()',
 ];
 
 const ERROR_MESSAGES = {
   PositionNotFound: "Bunday pozitsiya topilmadi",
   PositionNotOpen: "Bu pozitsiya endi ochiq emas",
+  BadBuffer: "Garov zaxirasi 4% dan 20% gacha bo'lishi kerak",
+  CollateralBelowDebt: "Garov qarzni to'liq qoplamaydi — hamyondagi USDC bilan to'lang",
+  NotEnoughGas: "Gaz limiti yetarli emas — qayta urinib ko'ring",
   NotLiquidatable: "Bu pozitsiya hali likvidatsiya qilinishi mumkin emas",
 };
 

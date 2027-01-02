@@ -30,7 +30,7 @@ import { RefreshCw, ExternalLink, AlertTriangle, Info } from 'lucide-react';
 //  uchun bizning RPC cheklovlarimiz unga taalluqli emas.
 // ══════════════════════════════════════════════════════════════════════
 
-const DEX_ADDRESS = '0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e';
+const DEX_ADDRESS = '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91';
 
 const CONTRACT_ABI = [
   'function totalPositions() external view returns (uint256)',
