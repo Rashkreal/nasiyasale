@@ -21,7 +21,7 @@ const ALL_TOKENS = ['DUR', 'USDC', 'WBTC', 'WETH'];
 // "Barcha approve'larni bekor qilish" tekshiradigan kontraktlar
 const REVOKE_SPENDERS = [
   { name: 'CreditSale', address: CONTRACT_ADDRESS },
-  { name: 'ListingMarket', address: '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91' },
+  { name: 'ListingMarket', address: '0x554b8dCF5Eb73fa7d0811e803296223DfACEDa91' },
   { name: 'ListingMarket (eski)', address: '0x3F405B4203540474Cd8E45AFbdEa63Ea9d6c187e' },
   { name: 'Vault', address: '0x334ABa8643C7B7C97d5CeF5b73991e2af7D43462' },
 ];

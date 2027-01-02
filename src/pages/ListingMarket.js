@@ -34,7 +34,7 @@ import { Tag, ShoppingCart, Info, AlertCircle, Loader2 } from 'lucide-react';
 //  WBTC ushlab turishi kerak, USDC emas.
 // ══════════════════════════════════════════════════════════════════════
 
-const DEX_ADDRESS = '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91';
+const DEX_ADDRESS = '0x554b8dCF5Eb73fa7d0811e803296223DfACEDa91';
 
 const TOKEN_WBTC = 0;
 const TOKEN_WETH = 1;

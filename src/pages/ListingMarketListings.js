@@ -30,7 +30,7 @@ import LiqInfo from '../components/LiqInfo';
 //  garov/komissiya hisob-kitoblari WBTC'da.
 // ══════════════════════════════════════════════════════════════════════
 
-const DEX_ADDRESS = '0x554b8DcF5Eb73FA7d0811e803296223DfAceDa91';
+const DEX_ADDRESS = '0x554b8dCF5Eb73fa7d0811e803296223DfACEDa91';
 
 const DEX_ABI = [
   'function getPendingListings(uint256 offset, uint256 limit) external view returns (tuple(address seller, uint256 wbtcAmount, uint256 priceUSDC, uint256 wbtcAmountRemaining, uint256 paymentPeriodDays, uint8 status)[] result, uint256[] ids)',
