@@ -601,6 +601,8 @@ const T = {
   "Garov zaxirasi 4% dan 20% gacha bo'lishi kerak": ["Гаров захираси 4% дан 20% гача бўлиши керак", "Запас залога должен быть от 4% до 20%", "The buffer must be between 4% and 20%"],
   "Garov qarzni to'liq qoplamaydi — hamyondagi USDC bilan to'lang": ["Гаров қарзни тўлиқ қопламайди — ҳамёндаги USDC билан тўланг", "Залог не покрывает весь долг — погасите USDC из кошелька", "The collateral does not cover the debt — repay with USDC from your wallet"],
   "Gaz limiti yetarli emas — qayta urinib ko'ring": ["Газ лимити етарли эмас — қайта уриниб кўринг", "Недостаточный лимит газа — попробуйте ещё раз", "Gas limit too low — try again"],
+  "{0} garovli ochiq pozitsiya yo'q": ["{0} гаровли очиқ позиция йўқ", "Нет открытой позиции с залогом в {0}", "No open position with {0} collateral"],
+  "USDC garovli ochiq pozitsiya yo'q. Avval SELL orqali garovni USDC'ga aylantiring.": ["USDC гаровли очиқ позиция йўқ. Аввал SELL орқали гаровни USDC'га айлантиринг.", "Нет открытой позиции с залогом в USDC. Сначала обменяйте залог на USDC кнопкой SELL.", "No open position with USDC collateral. Swap your collateral to USDC with SELL first."],
 };
 
 export function lm(text, ...vals) {

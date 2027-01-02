@@ -221,13 +221,22 @@ async function loadCloseEvents() {
 // ikkinchi urinish.
 const KLINE_HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com'];
 
-async function fetchKlines(interval) {
+// Grafikda ko'rsatiladigan juftliklar: garov WBTC yoki WETH bo'lishi mumkin
+const CHART_SYMBOLS = {
+  BTC: { pair: 'BTCUSDC', token: TOKEN_WBTC, coll: 'WBTC' },
+  ETH: { pair: 'ETHUSDC', token: TOKEN_WETH, coll: 'WETH' },
+};
+const savedSymbol = () => {
+  try { return localStorage.getItem('ns_chart_symbol') === 'ETH' ? 'ETH' : 'BTC'; } catch { return 'BTC'; }
+};
+
+async function fetchKlines(pair, interval) {
   let lastError;
   for (const host of [...KLINE_HOSTS, ...KLINE_HOSTS]) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch(`${host}/api/v3/klines?symbol=BTCUSDC&interval=${interval}&limit=500`, { signal: controller.signal });
+      const res = await fetch(`${host}/api/v3/klines?symbol=${pair}&interval=${interval}&limit=500`, { signal: controller.signal });
       if (!res.ok) throw new Error(lm("Binance API xato: {0}", res.status));
       return await res.json();
     } catch (e) {
@@ -297,6 +306,10 @@ export default function ListingMarketChart() {
   const [awaitingSecondPoint, setAwaitingSecondPoint] = useState(false); // faqat ko'rsatkich matni uchun
 
   const [interval, setInterval_] = useState('1h');
+  const [symbol, setSymbol] = useState(savedSymbol);
+  const symbolRef = useRef(symbol); // loadChart eski qiymatni ushlab qolmasin
+  const shownSymbolRef = useRef(symbol); // hozir ekrandagi shamlar qaysi juftlikniki
+  const chartSymbol = CHART_SYMBOLS[symbol];
   const [chartLoading, setChartLoading] = useState(true);
   const [lastPrice, setLastPrice] = useState(null);
   const countdownRef = useRef(null);
@@ -450,7 +463,7 @@ export default function ListingMarketChart() {
 
     const timeScale = chart.timeScale();
 
-    for (const d of drawings) {
+    for (const d of drawings.filter((x) => x.symbol === symbol)) {
       ctx.strokeStyle = 'rgba(96,165,250,0.9)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash(d.type === 'diagonal' ? [] : [4, 4]);
@@ -485,7 +498,7 @@ export default function ListingMarketChart() {
       }
     }
     ctx.setLineDash([]);
-  }, [drawings]);
+  }, [drawings, symbol]);
 
   useEffect(() => {
     redrawOverlayRef.current = redrawOverlay;
@@ -525,10 +538,10 @@ export default function ListingMarketChart() {
     if (!tp) return;
 
     if (activeDrawTool === 'horizontal') {
-      setDrawings((prev) => [...prev, { id: Date.now(), type: 'horizontal', price: tp.price }]);
+      setDrawings((prev) => [...prev, { id: Date.now(), type: 'horizontal', symbol, price: tp.price }]);
       setActiveDrawTool(null);
     } else if (activeDrawTool === 'vertical') {
-      setDrawings((prev) => [...prev, { id: Date.now(), type: 'vertical', time: tp.time }]);
+      setDrawings((prev) => [...prev, { id: Date.now(), type: 'vertical', symbol, time: tp.time }]);
       setActiveDrawTool(null);
     } else if (activeDrawTool === 'diagonal') {
       if (!diagonalStartRef.current) {
@@ -539,6 +552,7 @@ export default function ListingMarketChart() {
         setDrawings((prev) => [...prev, {
           id: Date.now(),
           type: 'diagonal',
+          symbol,
           time1: diagonalStartRef.current.time,
           price1: diagonalStartRef.current.price,
           time2: tp.time,
@@ -581,7 +595,11 @@ export default function ListingMarketChart() {
 
   const loadChart = useCallback(async (targetInterval) => {
     const iv = targetInterval || interval;
-    const isIntervalSwitch = targetInterval !== undefined && targetInterval !== interval;
+    const sym = symbolRef.current;
+    const symbolSwitch = shownSymbolRef.current !== sym;
+    shownSymbolRef.current = sym;
+    const zoomKey = `${sym}-${iv}`;
+    const isIntervalSwitch = symbolSwitch || (targetInterval !== undefined && targetInterval !== interval);
 
     // MUHIM: har bir yangilanishda (30 soniyalik avtomatik yangilanish
     // HAM shu yerga kiradi), foydalanuvchi HOZIR ko'rib turgan ko'rinish
@@ -590,7 +608,7 @@ export default function ListingMarketChart() {
     // bir "asl holatga" qaytib ketaverardi.
     const rangeBeforeReload = chartRef.current?.timeScale().getVisibleLogicalRange();
     if (rangeBeforeReload && !isIntervalSwitch) {
-      zoomStateByInterval.current[iv] = rangeBeforeReload;
+      zoomStateByInterval.current[zoomKey] = rangeBeforeReload;
     }
 
     const seq = ++loadSeqRef.current;
@@ -602,7 +620,7 @@ export default function ListingMarketChart() {
     }
     setChartLoading(true);
     try {
-      const raw = await fetchKlines(iv);
+      const raw = await fetchKlines(CHART_SYMBOLS[sym].pair, iv);
       if (seq !== loadSeqRef.current) return; // bu orada yangi so'rov ketgan
 
       const candles = raw.map((k) => ({
@@ -620,7 +638,7 @@ export default function ListingMarketChart() {
       // Shu ANIQ oraliq uchun saqlangan ko'rinish bormi (yoki hozirgina
       // yuqorida saqlangan bo'lsa) — tiklaymiz; bo'lmasa (birinchi marta
       // ko'rilyapti), butun ma'lumotga moslashtiramiz.
-      const savedRange = zoomStateByInterval.current[iv];
+      const savedRange = zoomStateByInterval.current[zoomKey];
       if (savedRange) {
         chartRef.current?.timeScale().setVisibleLogicalRange(savedRange);
       } else {
@@ -655,12 +673,29 @@ export default function ListingMarketChart() {
     if (chartRef.current) {
       const currentRange = chartRef.current.timeScale().getVisibleLogicalRange();
       if (currentRange) {
-        zoomStateByInterval.current[interval] = currentRange;
+        zoomStateByInterval.current[`${symbolRef.current}-${interval}`] = currentRange;
       }
     }
     setInterval_(newInterval);
     loadChart(newInterval);
   }, [interval, loadChart]);
+
+  const handleSymbolChange = (next) => {
+    if (next === symbolRef.current) return;
+    const range = chartRef.current?.timeScale().getVisibleLogicalRange();
+    if (range) zoomStateByInterval.current[`${symbolRef.current}-${interval}`] = range;
+    symbolRef.current = next;
+    setSymbol(next);
+    try { localStorage.setItem('ns_chart_symbol', next); } catch { /* xotira yopiq */ }
+    setLastPrice(null);
+    setPriceChange(null);
+    referenceOpenRef.current = null;
+    diagonalStartRef.current = null;
+    setAwaitingSecondPoint(false);
+    // Narx shkalasi qo'lda o'zgartirilgan bo'lsa, yangi juftlik ko'rinmay qoladi
+    chartRef.current?.priceScale('right').applyOptions({ autoScale: true });
+    loadChart(interval);
+  };
 
   // Tarixiy ma'lumotni FAQAT bir marta, komponent birinchi ochilganda
   // (REST orqali) yuklaymiz — shundan keyin WebSocket o'zi davom
@@ -701,7 +736,7 @@ export default function ListingMarketChart() {
     });
 
     function connect() {
-      const ws = new WebSocket(`${streams[attempt++ % streams.length]}/ws/btcusdc@kline_${interval}`);
+      const ws = new WebSocket(`${streams[attempt++ % streams.length]}/ws/${CHART_SYMBOLS[symbol].pair.toLowerCase()}@kline_${interval}`);
       wsRef.current = ws;
 
       ws.onmessage = (event) => {
@@ -735,7 +770,7 @@ export default function ListingMarketChart() {
       if (polling || document.hidden || Date.now() - lastMessageAt < 5000 || !candlesRef.current.length) return;
       polling = true;
       try {
-        const res = await fetch(`${KLINE_HOSTS[0]}/api/v3/klines?symbol=BTCUSDC&interval=${interval}&limit=10`);
+        const res = await fetch(`${KLINE_HOSTS[0]}/api/v3/klines?symbol=${CHART_SYMBOLS[symbol].pair}&interval=${interval}&limit=10`);
         if (!res.ok) return;
         const rows = (await res.json()).map((k) => toCandle(k[0], k[1], k[2], k[3], k[4]));
         const list = candlesRef.current;
@@ -760,7 +795,7 @@ export default function ListingMarketChart() {
         ws.close();
       }
     };
-  }, [interval]);
+  }, [interval, symbol]);
 
   // ── Pozitsiyalarni yuklash ───────────────────────────────────────────
   const loadPositions = useCallback(async () => {
@@ -849,7 +884,7 @@ export default function ListingMarketChart() {
     const series = seriesRef.current;
     if (!series) return undefined;
     const lines = positions
-      .filter((p) => indicators.liqLine && p.collateralTokenId === TOKEN_WBTC && p.liqPrice)
+      .filter((p) => indicators.liqLine && p.collateralTokenId === chartSymbol.token && p.liqPrice)
       .map((p) => series.createPriceLine({
         price: Number(ethers.formatUnits(p.liqPrice, TOKEN_DECIMALS.USDC)),
         color: '#f59e0b',
@@ -859,7 +894,7 @@ export default function ListingMarketChart() {
         title: `#${p.id.toString()} LIQ`,
       }));
     return () => lines.forEach((line) => { try { series.removePriceLine(line); } catch { /* grafik yopilgan */ } });
-  }, [positions, indicators.liqLine]);
+  }, [positions, indicators.liqLine, chartSymbol]);
 
   const toggleFullscreen = useCallback(() => {
     if (!fullscreenWrapperRef.current) return;
@@ -927,9 +962,9 @@ export default function ListingMarketChart() {
     const match = positions.find((p) => p.collateralTokenId === fromToken);
     if (match) { setExpandedId(match.id.toString()); return; }
     if (!positionsLoading) {
-      toast(fromToken === TOKEN_WBTC
-        ? lm("WBTC garovli ochiq pozitsiya yo'q")
-        : lm("USDC garovli ochiq pozitsiya yo'q. Avval SELL orqali WBTC'ni USDC'ga aylantiring."), { duration: 6000 });
+      toast(fromToken !== TOKEN_USDC
+        ? lm("{0} garovli ochiq pozitsiya yo'q", chartSymbol.coll)
+        : lm("USDC garovli ochiq pozitsiya yo'q. Avval SELL orqali garovni USDC'ga aylantiring."), { duration: 6000 });
     }
   };
 
@@ -947,6 +982,11 @@ export default function ListingMarketChart() {
       >
         <div className="mt5-bar">
           <button className="mt5-icon mobile-only" onClick={() => window.dispatchEvent(new Event('ns-open-menu'))} title="Menu"><Menu size={22} /></button>
+          {Object.keys(CHART_SYMBOLS).map((key) => (
+            <button key={key} className={`btn btn-sm ${symbol === key ? 'btn-primary' : 'btn-outline'}`} style={{ padding: '4px 10px', minWidth: 0, marginRight: 4 }} onClick={() => handleSymbolChange(key)}>
+              {key}
+            </button>
+          ))}
           <div style={{ flex: 1 }} />
           <button className="mt5-icon" style={showDrawTools ? { color: 'var(--accent-bright)' } : undefined} onClick={() => { setShowDrawTools((v) => !v); setActiveDrawTool(null); }} title={lm("Chizish:")}><Pencil size={20} /></button>
           <button className="mt5-icon" style={showIndicators ? { color: 'var(--accent-bright)' } : undefined} onClick={() => setShowIndicators((v) => !v)} title={lm("Indikatorlar")}><Activity size={20} /></button>
@@ -1006,10 +1046,10 @@ export default function ListingMarketChart() {
 
         {indicators.tradeBar && (
         <div className="mt5-trade">
-          <button className="mt5-sell" onClick={() => openSwap(TOKEN_WBTC)}>
+          <button className="mt5-sell" onClick={() => openSwap(chartSymbol.token)}>
             <small>SELL</small>{lastPrice ? lastPrice.toFixed(2) : '—'}
           </button>
-          <span>WBTC</span>
+          <span>{chartSymbol.coll}</span>
           <button className="mt5-buy" onClick={() => openSwap(TOKEN_USDC)}>
             <small>BUY</small>{lastPrice ? lastPrice.toFixed(2) : '—'}
           </button>
@@ -1019,9 +1059,9 @@ export default function ListingMarketChart() {
         <div style={{ position: 'relative', width: '100%', flex: 1, minHeight: 0, touchAction: 'none', overscrollBehavior: 'none' }}>
           <div ref={chartContainerRef} style={{ width: '100%', height: '100%' }} />
           <div style={{ position: 'absolute', top: 6, left: 8, zIndex: 3, pointerEvents: 'none', fontSize: 14, color: 'var(--text-primary)' }}>
-            <b style={{ color: '#3b82f6' }}>BTCUSDC</b> {INTERVALS.find((iv) => iv.value === interval)?.label}
+            <b style={{ color: '#3b82f6' }}>{chartSymbol.pair}</b> {INTERVALS.find((iv) => iv.value === interval)?.label}
             <div style={{ fontSize: 13 }}>Bitcoin vs USD Coin</div>
-            {indicators.liqText && positions.filter((q) => q.collateralTokenId === TOKEN_WBTC && q.liqPrice).map((q) => (
+            {indicators.liqText && positions.filter((q) => q.collateralTokenId === chartSymbol.token && q.liqPrice).map((q) => (
               <div key={q.id.toString()} style={{ fontSize: 12, color: '#f59e0b' }}>
                 #{q.id.toString()} LIQ {Number(ethers.formatUnits(q.liqPrice, TOKEN_DECIMALS.USDC)).toFixed(2)}
               </div>
