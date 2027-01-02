@@ -130,6 +130,13 @@ function translateContractError(e) {
     if (!data || typeof data !== 'string') continue;
     try {
       const parsed = DEX_INTERFACE.parseError(data);
+      // WBTC/USDC kontraktlari xatoni oddiy matn bilan qaytaradi
+      if (parsed?.name === 'Error') {
+        const reason = String(parsed.args[0]);
+        if (reason.includes('exceeds balance')) return lm("Hamyonda token yetarli emas");
+        if (reason.includes('allowance')) return lm("Ruxsat yetarli emas — qayta urinib ko'ring (approve avtomatik so'raladi)");
+        return lm("Kontrakt xatosi: {0}", reason);
+      }
       if (parsed?.name === 'ERC20InsufficientBalance') {
         const balance = ethers.formatUnits(parsed.args.balance, TOKEN_DECIMALS.WBTC);
         const needed = ethers.formatUnits(parsed.args.needed, TOKEN_DECIMALS.WBTC);

@@ -130,6 +130,13 @@ function translateContractError(e) {
     if (!data || typeof data !== 'string') continue;
     try {
       const parsed = DEX_INTERFACE.parseError(data);
+      // WBTC/USDC kontraktlari xatoni oddiy matn bilan qaytaradi
+      if (parsed?.name === 'Error') {
+        const reason = String(parsed.args[0]);
+        if (reason.includes('exceeds balance')) return lm("Hamyonda token yetarli emas");
+        if (reason.includes('allowance')) return lm("Ruxsat yetarli emas — qayta urinib ko'ring (approve avtomatik so'raladi)");
+        return lm("Kontrakt xatosi: {0}", reason);
+      }
       if (parsed?.name === 'ERC20InsufficientBalance') {
         const balance = ethers.formatUnits(parsed.args.balance, TOKEN_DECIMALS.WBTC);
         const needed = ethers.formatUnits(parsed.args.needed, TOKEN_DECIMALS.WBTC);
@@ -590,6 +597,11 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
   const [garovPreview, setGarovPreview] = useState(null);
   const [bufferBps, setBufferBps] = useState(400);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const { account, walletBalances, refreshBalances } = useWeb3();
+
+  useEffect(() => {
+    if (account) refreshBalances();
+  }, [account, refreshBalances]);
 
   let amountRaw = null;
   try { amountRaw = ethers.parseUnits(amountStr || '0', TOKEN_DECIMALS.WBTC); } catch { /* hali yozib tugatmagan */ }
@@ -626,6 +638,14 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
     }, 400);
     return () => { cancelled = true; clearTimeout(t); };
   }, [amountStr, valid, bufferBps]);
+
+  // Hamyondan olinadigan jami WBTC: sotib olishda garov + komissiya,
+  // sotishda sotiladigan miqdor + komissiya
+  const neededRaw = valid && garovPreview !== null
+    ? (tab === 'listings' ? garovPreview : amountRaw) + (feeRaw || 0n)
+    : null;
+  const wbtcBalance = walletBalances.WBTC || '0';
+  const notEnough = neededRaw !== null && ethers.parseUnits(wbtcBalance, TOKEN_DECIMALS.WBTC) < neededRaw;
 
   return (
     <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--bg-secondary)' }}>
@@ -670,6 +690,12 @@ function FillRow({ item, remaining, minFillUsdc, wbtcPrice, feeBps, tab, preview
         {!previewLoading && garovPreview === null && belowMin && minFillWbtc !== null &&
           lm("Qisman olishda kamida ~{0} WBTC kerak (yoki hammasini oling)", fmt(minFillWbtc, TOKEN_DECIMALS.WBTC))}
       </div>
+      {account && (
+        <div style={{ fontSize: 12, marginTop: 4, color: neededRaw === null ? 'var(--text-muted)' : notEnough ? 'var(--danger)' : 'var(--success)' }}>
+          {neededRaw === null ? '' : notEnough ? '\u2717 ' : '\u2713 '}{lm("Hamyoningizda: {0} WBTC", wbtcBalance)}
+          {notEnough && <span> — {lm("yetarli emas")}</span>}
+        </div>
+      )}
       {valid && !previewLoading && garovPreview !== null && (
         <LiqInfo
           priceUSDC={partialPriceUSDC}

@@ -605,6 +605,7 @@ const T = {
   "USDC garovli ochiq pozitsiya yo'q. Avval SELL orqali garovni USDC'ga aylantiring.": ["USDC гаровли очиқ позиция йўқ. Аввал SELL орқали гаровни USDC'га айлантиринг.", "Нет открытой позиции с залогом в USDC. Сначала обменяйте залог на USDC кнопкой SELL.", "No open position with USDC collateral. Swap your collateral to USDC with SELL first."],
   "Hamyoningizda: {0} WBTC": ["Ҳамёнингизда: {0} WBTC", "В кошельке: {0} WBTC", "In your wallet: {0} WBTC"],
   "yetarli emas": ["етарли эмас", "недостаточно", "not enough"],
+  "Hamyonda token yetarli emas": ["Ҳамёнда токен етарли эмас", "Недостаточно токенов в кошельке", "Not enough tokens in your wallet"],
 };
 
 export function lm(text, ...vals) {
