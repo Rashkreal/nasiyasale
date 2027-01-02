@@ -230,7 +230,7 @@ function fmt(raw, decimals, sigFigs = 4) {
 
 export default function ListingMarket() {
   useLang(); // til almashganda qayta chizish
-  const { account, signer, ensureCorrectChain, openWalletForRequest, refreshBalances } = useWeb3();
+  const { account, signer, ensureCorrectChain, openWalletForRequest, refreshBalances, walletBalances } = useWeb3();
 
   const [mode, setMode] = useState('sell'); // 'sell' = WBTC sotish, 'buy' = WBTC sotib olish taklifi
   const [wbtcAmount, setWbtcAmount] = useState('');
@@ -298,6 +298,19 @@ export default function ListingMarket() {
       return null; // foydalanuvchi hali yozib tugatmagan bo'lishi mumkin
     }
   }, [fairPriceRaw, wbtcAmount, priceUSDC, feeBps, mode, bufferBps]);
+
+  // Sahifa ochilganda balansni yangilab olamiz
+  useEffect(() => {
+    if (account) refreshBalances();
+  }, [account, refreshBalances]);
+
+  // Hamyondagi WBTC kerakli miqdorga yetadimi: sotuvda — sotiladigan
+  // miqdor, taklifda — garov.
+  const wbtcBalance = walletBalances.WBTC || '0';
+  const neededWbtc = mode === 'sell'
+    ? parseFloat(wbtcAmount || '0')
+    : preview?.garovRaw != null ? Number(ethers.formatUnits(preview.garovRaw, TOKEN_DECIMALS.WBTC)) : 0;
+  const enoughWbtc = parseFloat(wbtcBalance) >= neededWbtc;
 
   const canSubmit = account && fairPriceRaw && wbtcAmount && priceUSDC && periodDays
     && parseFloat(wbtcAmount) > 0 && parseFloat(priceUSDC) > 0
@@ -436,6 +449,12 @@ export default function ListingMarket() {
             value={wbtcAmount}
             onChange={(e) => setWbtcAmount(e.target.value)}
           />
+          {account && (
+            <div style={{ fontSize: 12, marginTop: 4, color: neededWbtc > 0 ? (enoughWbtc ? 'var(--success)' : 'var(--danger)') : 'var(--text-muted)' }}>
+              {neededWbtc > 0 ? (enoughWbtc ? '\u2713 ' : '\u2717 ') : ''}{lm("Hamyoningizda: {0} WBTC", wbtcBalance)}
+              {!enoughWbtc && <span> — {lm("yetarli emas")}</span>}
+            </div>
+          )}
           {fairPriceRaw && wbtcAmount && preview && (
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
               {lm("Taxminiy tannarx: ~{0} USDC", fmt(preview.fairValueRaw, TOKEN_DECIMALS.USDC))}

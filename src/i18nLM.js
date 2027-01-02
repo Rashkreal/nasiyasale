@@ -603,6 +603,8 @@ const T = {
   "Gaz limiti yetarli emas — qayta urinib ko'ring": ["Газ лимити етарли эмас — қайта уриниб кўринг", "Недостаточный лимит газа — попробуйте ещё раз", "Gas limit too low — try again"],
   "{0} garovli ochiq pozitsiya yo'q": ["{0} гаровли очиқ позиция йўқ", "Нет открытой позиции с залогом в {0}", "No open position with {0} collateral"],
   "USDC garovli ochiq pozitsiya yo'q. Avval SELL orqali garovni USDC'ga aylantiring.": ["USDC гаровли очиқ позиция йўқ. Аввал SELL орқали гаровни USDC'га айлантиринг.", "Нет открытой позиции с залогом в USDC. Сначала обменяйте залог на USDC кнопкой SELL.", "No open position with USDC collateral. Swap your collateral to USDC with SELL first."],
+  "Hamyoningizda: {0} WBTC": ["Ҳамёнингизда: {0} WBTC", "В кошельке: {0} WBTC", "In your wallet: {0} WBTC"],
+  "yetarli emas": ["етарли эмас", "недостаточно", "not enough"],
 };
 
 export function lm(text, ...vals) {
