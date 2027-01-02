@@ -223,8 +223,8 @@ const KLINE_HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com
 
 // Grafikda ko'rsatiladigan juftliklar: garov WBTC yoki WETH bo'lishi mumkin
 const CHART_SYMBOLS = {
-  BTC: { pair: 'BTCUSDC', token: TOKEN_WBTC, coll: 'WBTC' },
-  ETH: { pair: 'ETHUSDC', token: TOKEN_WETH, coll: 'WETH' },
+  BTC: { pair: 'BTCUSDC', token: TOKEN_WBTC, coll: 'WBTC', name: 'Bitcoin' },
+  ETH: { pair: 'ETHUSDC', token: TOKEN_WETH, coll: 'WETH', name: 'Ethereum' },
 };
 const savedSymbol = () => {
   try { return localStorage.getItem('ns_chart_symbol') === 'ETH' ? 'ETH' : 'BTC'; } catch { return 'BTC'; }
@@ -1060,7 +1060,7 @@ export default function ListingMarketChart() {
           <div ref={chartContainerRef} style={{ width: '100%', height: '100%' }} />
           <div style={{ position: 'absolute', top: 6, left: 8, zIndex: 3, pointerEvents: 'none', fontSize: 14, color: 'var(--text-primary)' }}>
             <b style={{ color: '#3b82f6' }}>{chartSymbol.pair}</b> {INTERVALS.find((iv) => iv.value === interval)?.label}
-            <div style={{ fontSize: 13 }}>Bitcoin vs USD Coin</div>
+            <div style={{ fontSize: 13 }}>{chartSymbol.name} vs USD Coin</div>
             {indicators.liqText && positions.filter((q) => q.collateralTokenId === chartSymbol.token && q.liqPrice).map((q) => (
               <div key={q.id.toString()} style={{ fontSize: 12, color: '#f59e0b' }}>
                 #{q.id.toString()} LIQ {Number(ethers.formatUnits(q.liqPrice, TOKEN_DECIMALS.USDC)).toFixed(2)}
