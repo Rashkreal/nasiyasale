@@ -56,6 +56,7 @@ const DEX_ABI = [
   'function getPositionsByBuyer(address buyer, uint256 offset, uint256 limit) external view returns (tuple(address buyer, address seller, uint256 priceUSDC, uint256 dueDate, uint8 collateralTokenId, uint256 collateralAmount, uint16 bufferBps, uint8 status)[] result, uint256[] ids)',
   'function PROTOCOL_FEE_BPS() external view returns (uint16)',
   'function requiredFloor(uint256 positionId) external view returns (uint256)',
+  'function liquidationThreshold(uint256 positionId) external view returns (uint256)',
   'function liquidationPrice(uint256 positionId) external view returns (uint256)',
   'function totalPositionsBySeller(address seller) external view returns (uint256)',
   'function getPositionsBySeller(address seller, uint256 offset, uint256 limit) external view returns (tuple(address buyer, address seller, uint256 priceUSDC, uint256 dueDate, uint8 collateralTokenId, uint256 collateralAmount, uint16 bufferBps, uint8 status)[] result, uint256[] ids)',
@@ -828,8 +829,8 @@ export default function ListingMarketChart() {
       const open = await Promise.all(
         bought.filter((p) => p.status === 0).map(async (p) => {
           const safe = async (fn) => { try { return await dex[fn](p.id); } catch { return null; } };
-          const [value, floor, liqPrice] = await Promise.all([safe('currentValue'), safe('requiredFloor'), safe('liquidationPrice')]);
-          return { ...p, value, floor, liqPrice };
+          const [value, floor, liqPrice, threshold] = await Promise.all([safe('currentValue'), safe('requiredFloor'), safe('liquidationPrice'), safe('liquidationThreshold')]);
+          return { ...p, value, floor, liqPrice, threshold };
         })
       );
       setPositions(open.sort(newestFirst));
@@ -1126,6 +1127,12 @@ export default function ListingMarketChart() {
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 14 }}>#{idStr} <span style={{ color: 'var(--accent-bright)' }}>{fmt(p.collateralAmount, tokenDecimalsFor(p.collateralTokenId))} {collSymbol}</span></div>
                     <div style={muted}>{lm("Qarz:")} {usd(p.priceUSDC)} → {p.value === null ? '—' : usd(p.value)}</div>
+                    {p.collateralTokenId !== TOKEN_USDC && p.threshold !== null && (
+                      <div style={{ fontSize: 12, color: '#f59e0b', fontWeight: 600 }}>
+                        {lm("Likvidatsiya: mablag' {0} bo'lganda", usd(p.threshold))}
+                        {p.liqPrice ? ` (${p.collateralTokenId === TOKEN_WETH ? 'ETH' : 'BTC'} ≈ ${usd(p.liqPrice)})` : ''}
+                      </div>
+                    )}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     {diff !== null && (

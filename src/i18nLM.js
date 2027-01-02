@@ -606,6 +606,7 @@ const T = {
   "Hamyoningizda: {0} WBTC": ["Ҳамёнингизда: {0} WBTC", "В кошельке: {0} WBTC", "In your wallet: {0} WBTC"],
   "yetarli emas": ["етарли эмас", "недостаточно", "not enough"],
   "Hamyonda token yetarli emas": ["Ҳамёнда токен етарли эмас", "Недостаточно токенов в кошельке", "Not enough tokens in your wallet"],
+  "Likvidatsiya: mablag' {0} bo'lganda": ["Ликвидация: маблағ {0} бўлганда", "Ликвидация: при средствах {0}", "Liquidation: when funds reach {0}"],
 };
 
 export function lm(text, ...vals) {
